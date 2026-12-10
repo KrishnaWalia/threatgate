@@ -58,9 +58,13 @@ public class DetectionEngine {
         if (input == null || input.isEmpty()) {
             return "";
         }
-        String current = input.length() > MAX_VALUE_LEN ? input.substring(0, MAX_VALUE_LEN) : input;
+        String current = input;
+        if (current.length() > MAX_VALUE_LEN) {
+            int half = MAX_VALUE_LEN / 2;
+            current = current.substring(0, half) + " " + current.substring(current.length() - half);
+        }
         current = current.replace('+', ' ');
-        for (int round = 0; round < 3; round++) {
+        for (int round = 0; round < 6; round++) {
             String next = decodeOnce(current);
             if (next.equals(current)) {
                 break;
