@@ -22,6 +22,8 @@ import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 
 public class RuleService {
+    public static final String QUOTE_TAUTOLOGY_PATTERN =
+            "['\"]\\s*(?:or|and)\\s+['\"]?\\w+['\"]?\\s*(?:=|like)\\s*['\"]?\\w+|['\"]\\w+['\"]\\s*(?:=|like)\\s*['\"]?\\w+['\"]?";
     public static final String NUMERIC_TAUTOLOGY_PATTERN =
             "\\b(?:or|and)\\s+\\d+\\s*=\\s*\\d+|(?:^|[\\s'\"(;,])\\d+\\s*=\\s*\\d+(?=$|[\\s'\")&;,-])";
 
@@ -46,7 +48,7 @@ public class RuleService {
         List<DetectionRule> defaults = new ArrayList<>();
         defaults.add(new DetectionRule(1, orgId, "sqli", "\\bunion\\b[\\s\\S]{0,40}\\bselect\\b", 80, true,
                 "UNION SELECT - appends attacker query to read other tables", now));
-        defaults.add(new DetectionRule(2, orgId, "sqli", "['\"]\\s*(?:or|and)\\s+['\"]?\\w+['\"]?\\s*(?:=|like)\\s*['\"]?\\w+", 75, true,
+        defaults.add(new DetectionRule(2, orgId, "sqli", QUOTE_TAUTOLOGY_PATTERN, 75, true,
                 "Quote-based tautology - ' OR '1'='1 (breaks out of a string, forces TRUE)", now));
         defaults.add(new DetectionRule(3, orgId, "sqli", NUMERIC_TAUTOLOGY_PATTERN, 70, true,
                 "Numeric tautology - OR 1=1 (injection into a numeric context)", now));

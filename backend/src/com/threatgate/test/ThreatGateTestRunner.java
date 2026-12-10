@@ -199,6 +199,18 @@ public final class ThreatGateTestRunner {
                 rules, compiled);
         assertCondition(!normalQuery.isBlocked() && normalQuery.getRiskScore() == 0,
                 "Test 2.14: Normal key=value query strings are not flagged as tautologies");
+
+        InspectionResult bareQuoteTautology = engine.inspect(
+                new InspectionRequest(1, "10.0.0.14", "POST", "/api/users?id=1' '1'='1", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(bareQuoteTautology.isBlocked() && "sqli".equals(bareQuoteTautology.getCategory()),
+                "Test 2.15: Bare quoted tautology (/api/users?id=1' '1'='1) without OR/AND is blocked as sqli");
+
+        InspectionResult doubleQuoteTautology = engine.inspect(
+                new InspectionRequest(1, "10.0.0.15", "GET", "/api/users?id=1\" \"a\"=\"a\"", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(doubleQuoteTautology.isBlocked() && "sqli".equals(doubleQuoteTautology.getCategory()),
+                "Test 2.16: Double-quoted tautology without OR/AND is blocked as sqli");
     }
 
     private static void runRulesAsDataTests(ThreatGateFacade facade, User admin, User viewer) throws Exception {

@@ -213,7 +213,8 @@ public class SchemaInitializer {
         String updateSql = "UPDATE rules SET pattern = ? WHERE org_id = ? AND description = ? AND pattern <> ?";
         try (PreparedStatement statement = connection.prepareStatement(updateSql)) {
             for (DetectionRule rule : defaultRules) {
-                if (rule.getDescription() == null || !rule.getDescription().startsWith("Numeric tautology")) {
+                String desc = rule.getDescription();
+                if (desc == null || (!desc.startsWith("Numeric tautology") && !desc.startsWith("Quote-based tautology"))) {
                     continue;
                 }
                 statement.setString(1, rule.getPattern());
