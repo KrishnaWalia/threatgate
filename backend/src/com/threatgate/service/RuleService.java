@@ -22,6 +22,9 @@ import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 
 public class RuleService {
+    public static final String NUMERIC_TAUTOLOGY_PATTERN =
+            "\\b(?:or|and)\\s+\\d+\\s*=\\s*\\d+|(?:^|[\\s'\"(;,])\\d+\\s*=\\s*\\d+(?=$|[\\s'\")&;,-])";
+
     private static final Set<String> VALID_CATEGORIES = Set.of("sqli", "xss", "path_traversal", "other");
 
     private final GenericStore<DetectionRule, Integer> ruleStore = new GenericStore<>();
@@ -45,7 +48,7 @@ public class RuleService {
                 "UNION SELECT - appends attacker query to read other tables", now));
         defaults.add(new DetectionRule(2, orgId, "sqli", "['\"]\\s*(?:or|and)\\s+['\"]?\\w+['\"]?\\s*(?:=|like)\\s*['\"]?\\w+", 75, true,
                 "Quote-based tautology - ' OR '1'='1 (breaks out of a string, forces TRUE)", now));
-        defaults.add(new DetectionRule(3, orgId, "sqli", "\\b(?:or|and)\\s+\\d+\\s*=\\s*\\d+", 70, true,
+        defaults.add(new DetectionRule(3, orgId, "sqli", NUMERIC_TAUTOLOGY_PATTERN, 70, true,
                 "Numeric tautology - OR 1=1 (injection into a numeric context)", now));
         defaults.add(new DetectionRule(4, orgId, "sqli", "['\"]\\s*(?:--|#|/\\*)", 60, true,
                 "Quote followed by SQL comment - admin'-- (cuts off the rest of the query)", now));

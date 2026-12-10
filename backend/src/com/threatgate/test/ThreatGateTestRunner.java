@@ -181,6 +181,24 @@ public final class ThreatGateTestRunner {
                 rules, compiled);
         assertCondition(!repeatPayload.isBlocked() && repeatPayload.getRiskScore() == 40,
                 "Test 2.11: Repeating one weak rule across targets counts once (risk=40)");
+
+        InspectionResult bareTautology = engine.inspect(
+                new InspectionRequest(1, "10.0.0.11", "GET", "/api/ 1=1", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(bareTautology.isBlocked() && "sqli".equals(bareTautology.getCategory()),
+                "Test 2.12: Bare numeric tautology (/api/ 1=1) without OR/AND is blocked as sqli");
+
+        InspectionResult queryTautology = engine.inspect(
+                new InspectionRequest(1, "10.0.0.12", "GET", "/api/items?id=5 1=1", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(queryTautology.isBlocked(),
+                "Test 2.13: Bare tautology appended inside a query value is blocked");
+
+        InspectionResult normalQuery = engine.inspect(
+                new InspectionRequest(1, "10.0.0.13", "GET", "/items?id=1&page=2&sort=name", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(!normalQuery.isBlocked() && normalQuery.getRiskScore() == 0,
+                "Test 2.14: Normal key=value query strings are not flagged as tautologies");
     }
 
     private static void runRulesAsDataTests(ThreatGateFacade facade, User admin, User viewer) throws Exception {

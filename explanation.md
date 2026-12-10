@@ -2,6 +2,8 @@
 
 > **What this file is:** A complete, plain-English walkthrough of the entire **ThreatGate** project designed for quick revision and oral **viva** preparation. It explains what ThreatGate does, how every request flows through the system, every database table, all **51 Java files**, every **Java syllabus topic (Lectures 9–30)**, **500-request Try Mode**, the **61 automated test assertions**, and ready-to-speak **Viva Q&As**.
 
+> **Current feature scope (December update):** the console was slimmed to the fully working, low-data features only: Sign-In/RBAC, Inspect Request, Try Mode (500 requests), Dashboard, Live Feed, Detection Rules, Blocked IPs and Database Explorer. The multithreading, thread-state, File I/O and benchmark classes remain in the code and are exercised by Try Mode and `./test-backend.sh` (64 assertions), but they no longer have their own menus. The WAF now blocks bare tautologies like `/api/ 1=1` and fails closed (HTTP 503, blocked) if the database is unreachable.
+
 ---
 
 ## 1. Project Overview & 60-Second Viva Summary
@@ -28,7 +30,7 @@ Think of a WAF like a **security checkpoint** standing in front of a web applica
 | **Block Threshold** | `risk_score >= 50` blocks a request |
 | **Brute-Force Thresholds** | `5` failed logins / `60s`, `> 100` requests / `10s`, or `8` malicious attack strikes / `60s` triggers a `300s` (5-min) IP ban |
 | **Presentation Try Mode** | Generates & inspects **500 realistic HTTP requests** across 4 consumer threads (`[2]` at Sign-In or `[4]` in Console) |
-| **Automated Verification** | `ThreatGateTestRunner` runs **61 assertions** live against Embedded H2 JDBC via `./test-backend.sh` |
+| **Automated Verification** | `ThreatGateTestRunner` runs **64 assertions** live against Embedded H2 JDBC via `./test-backend.sh` |
 | **Strict Code Style Rules** | Zero comments in `.java` files; explicit single-class imports only (zero `*` wildcards); `.sh` files use LF endings and zero comments after `#!/usr/bin/env bash` |
 
 ---
@@ -141,27 +143,27 @@ flowchart TD
     DBMODE --> SWEEPER["Start ExpirySweeperWorker (Daemon Thread, MIN_PRIORITY, every 30s)"]
     CSVMODE --> SWEEPER
 
-    SWEEPER --> AUTH_GATE["Show Sign-In Gate [1-5]"]
+    SWEEPER --> AUTH_GATE["Show Sign-In Gate [1-4]"]
     AUTH_GATE -->|"[1] Sign In"| LOGIN["AuthService.login() verifies salted SHA-256 hash"]
     AUTH_GATE -->|"[2] Try Mode"| TRYMODE["Auto-login as admin + run 500 realistic requests through 4 consumer threads"]
     AUTH_GATE -->|"[3] Register"| REG["Create new 'viewer' account (min 8-char password)"]
-    AUTH_GATE -->|"[4] Configure DB"| DBCFG["Switch Embedded H2 file / Connect MySQL / Re-init schema"]
-    AUTH_GATE -->|"[5] Exit"| SHUTDOWN
+    AUTH_GATE -->|"[4] Exit"| SHUTDOWN
 
-    LOGIN -->|"Success"| CONSOLE["Main Console Loop [1-11]"]
+
+    LOGIN -->|"Success"| CONSOLE["Main Console Loop [1-9]"]
     TRYMODE --> CONSOLE
 
     CONSOLE -->|"[1] Dashboard"| C1["Stat cards, 24h ASCII category chart, 1h timeline"]
     CONSOLE -->|"[2] Live Feed"| C2["Recent logs, Stream filter/pagination, distinct blocked IPs, top high-risk"]
     CONSOLE -->|"[3] Inspect Request"| C3["Test custom HTTP request -> processSingleRequest()"]
-    CONSOLE -->|"[4] Try Mode & Demos"| C4["500-req Try Mode, 20-req showcase, or custom 50-1000 req demo"]
+    CONSOLE -->|"[4] Try Mode"| C4["500-request Try Mode demo dataset"]
     CONSOLE -->|"[5] Detection Rules"| C5["View/filter rules; Admin toggle, re-weight, add, delete"]
     CONSOLE -->|"[6] Blocked IPs (Admin)"| C6["View active blocks, manual block, unblock, purge expired"]
-    CONSOLE -->|"[7] Multithreading"| C7["Start/stop live simulator, 6-state trace, sequential vs concurrent benchmark"]
-    CONSOLE -->|"[8] File I/O Tools"| C8["CSV import/export, StreamTokenizer rules, binary audit snapshot, byte copy"]
-    CONSOLE -->|"[9] DB Explorer"| C9["Extract & list all 5 DB tables, row counts, CSV export, DB switch"]
-    CONSOLE -->|"[10] Sign Out"| AUTH_GATE
-    CONSOLE -->|"[11] Save & Exit"| SHUTDOWN["facade.shutdown(): stop simulation, interrupt & join sweeper, save offline CSV if active"]
+    CONSOLE -->|"[7] DB Explorer"| C9["Extract and list all 5 DB tables, row counts, CSV export"]
+    CONSOLE -->|"[8] Sign Out"| AUTH_GATE
+    CONSOLE -->|"[9] Save and Exit"| SHUTDOWN["facade.shutdown(): stop simulation, interrupt and join sweeper, save offline CSV if active"]
+
+
     SHUTDOWN --> END(["Program Exits Cleanly"])
 ```
 
@@ -652,7 +654,7 @@ classDiagram
 | **`model`** *(15)* | `Identifiable`, `DataRepository`, `GenericStore`, `CsvCodec`, `Organization`, `User`, `DetectionRule`, `AttackLog`, `BlockedIp`, `InspectionRequest`, `RuleMatch`, `InspectionResult`, `CategoryCount`, `TimelineBucket`, `DashboardStats` | Entities (`Identifiable`), generic store, CSV codec, request/result/analytics DTOs |
 | **`db`** *(11)* | `RowMapper`, `StatementBinder`, `JdbcTemplateHelper`, `DatabaseConfig`, `DatabaseConnection`, `SchemaInitializer`, `OrgJdbcDao`, `UserJdbcDao`, `RuleJdbcDao`, `AttackLogJdbcDao`, `BlockedIpJdbcDao` | JDBC driver loading, `db.properties`, auto schema/seed, all 5 table DAOs |
 | **`service`** *(17)* | `PasswordUtil`, `RequestValidator`, `RuleMatcher`, `AuthService`, `RuleService`, `DetectionEngine`, `SlidingWindow`, `BruteForceService`, `AttackLogService`, `DashboardService`, `RequestBuffer`, `TrafficProducerWorker`, `TrafficConsumerWorker`, `ExpirySweeperWorker`, `TrafficPipelineService`, `FilePersistenceService`, `ThreatGateFacade` | Password security, 22 rules, normalization & scoring, brute force windows, Streams analytics, multithreading workers, file I/O, unified facade |
-| **`test`** *(1)* | `ThreatGateTestRunner` | Automated 61-assertion verification suite running live against Embedded H2 JDBC |
+| **`test`** *(1)* | `ThreatGateTestRunner` | Automated 64-assertion verification suite running live against Embedded H2 JDBC |
 
 ### Scripts, Libraries, Config, Schema & Frontend
 
@@ -679,23 +681,23 @@ classDiagram
 
 ### Menu Structure
 
-| Sign-In Gate (`[1–5]`) | Main Console (`[1–11]`) |
+| Sign-In Gate (`[1–4]`) | Main Console (`[1–9]`) |
 | :--- | :--- |
 | `[1]` Sign In | `[1]` **Dashboard Overview** — 4 stat cards, 24h ASCII category bar chart, 1h `HH:mm` timeline |
 | `[2]` **Try Mode** — auto sign-in + 500 demo requests | `[2]` **Live Request Feed** — recent logs, Stream filter/pagination, distinct blocked IPs, high-risk top N |
 | `[3]` Register New Viewer Account | `[3]` **Inspect Single HTTP Request** — test any URL/body/header interactively |
-| `[4]` Configure Database (H2 / MySQL / Re-init) | `[4]` **Try Mode & Attack Demos** — 500-req Try Mode, 20-req showcase, or custom 50–1000 batch |
-| `[5]` Exit | `[5]` **Detection Rules** — view/filter 22 rules; Admin toggle, re-weight, add, delete |
+| `[4]` Exit | `[4]` **Try Mode** — 500-request demo dataset |
+| | `[5]` **Detection Rules** — view/filter 22 rules; Admin toggle, re-weight, add, delete |
 | | `[6]` **Blocked IPs (Admin Only)** — view bans, manual permanent/timed ban, unblock, purge expired |
-| | `[7]` **Multithreaded Simulator & Lifecycle** — start/stop live sim, capture 6 thread states, run benchmark |
-| | `[8]` **File I/O Tools** — CSV export/import, `StreamTokenizer` import, binary snapshot, byte copy |
-| | `[9]` **Database Explorer** — live row counts, extract & list all 5 DB tables, export DB to CSV, switch DB |
-| | `[10]` Sign Out |
-| | `[11]` Save & Exit |
+| | `[7]` **Database Explorer** — live row counts, extract and list all 5 DB tables, export DB to CSV |
+| | `[8]` Sign Out |
+| | `[9]` Save and Exit |
+
+
 
 ### How 500-Request Try Mode Works (`TrafficPipelineService.runTryModeDemo`)
 
-When you trigger Try Mode (Sign-In `[2]` or Console `[4] -> [1]`):
+When you trigger Try Mode (Sign-In `[2]` or Console `[4]`):
 1. `buildTryModeRequests()` builds **500 realistic requests**:
    - ~50% benign requests (`/`, `/api/products`, `/search?q=O'Brien`, `/search?q=select+the+best...`)
    - SQLi payloads (`' OR '1'='1`, `UNION/**/SELECT`, `SLEEP(5)`, `; DROP TABLE`, `information_schema`, `extractvalue`)
@@ -711,13 +713,13 @@ When you trigger Try Mode (Sign-In `[2]` or Console `[4] -> [1]`):
 2. Press **`[2]`** at Sign-In to run **500-Request Try Mode** — populates live MySQL data in under a second.
 3. Open **`[1]` Dashboard Overview** to show the 4 stat cards, ASCII 24h bar chart, and 1h timeline.
 4. Open **`[6]` Blocked IPs Management** to show the 4 auto-banned IPs and unblock one (demonstrating RBAC & window reset).
-5. Open **`[7]` -> `[3]` Capture Thread Lifecycle** to prove all **6 `Thread.State` values live**, then **`[4]` Benchmark** to compare Sequential vs 4-Thread Concurrent execution.
-6. Open **`[9]` Database Explorer -> `[1]` Overview** (or open `mysql>` / MySQL Workbench) to show live rows saved in MySQL (`orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`).
-7. Exit (`[11]`) and run `./test-backend.sh` to show **all 61 automated assertions passing**.
+5. Open **`[3]` Inspect Single HTTP Request** and type `/api/ 1=1` to show it is **BLOCKED (HTTP 403, sqli, risk 70)**, then a clean `/search?q=hello` to show **ALLOWED (HTTP 200)**.
+6. Open **`[7]` Database Explorer -> `[1]` Overview** (or open `mysql>` / MySQL Workbench) to show live rows saved in MySQL (`orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`).
+7. Exit (`[9]`) and run `./test-backend.sh` to show **all 64 automated assertions passing**.
 
 ---
 
-## 10. Automated Verification Suite (`ThreatGateTestRunner` — 61 Assertions)
+## 10. Automated Verification Suite (`ThreatGateTestRunner` — 64 Assertions)
 
 Running `./test-backend.sh` executes `com.threatgate.test.ThreatGateTestRunner` against a clean temporary Embedded H2 database directory (`backend/data/test_suite_run`, deleted automatically after the run):
 

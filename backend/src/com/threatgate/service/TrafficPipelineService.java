@@ -138,8 +138,9 @@ public class TrafficPipelineService {
 
             return new WafDecision(allowedLog, result.getRiskScore(), result.getCategory(), false, 200, "Allowed");
         } catch (DatabaseException e) {
-            AttackLog fallbackLog = buildLog(orgId, ip, method, url, "none", 0, "allowed", null, userAgent);
-            return new WafDecision(fallbackLog, 0, "none", false, 500, "Pipeline warning: " + e.getMessage());
+            AttackLog fallbackLog = buildLog(orgId, ip, method, url, "none", 100, "blocked", null, userAgent);
+            return new WafDecision(fallbackLog, 100, "none", true, 503,
+                    "Inspection unavailable - blocked by default: " + e.getMessage());
         }
     }
 

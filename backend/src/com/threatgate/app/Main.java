@@ -16,7 +16,6 @@ import com.threatgate.model.Organization;
 import com.threatgate.model.TimelineBucket;
 import com.threatgate.model.User;
 import com.threatgate.service.AuthService;
-import com.threatgate.service.FilePersistenceService;
 import com.threatgate.service.ThreatGateFacade;
 import com.threatgate.service.TrafficPipelineService;
 import java.io.File;
@@ -92,19 +91,17 @@ public final class Main {
         System.out.println("  [1] Sign In");
         System.out.println("  [2] Try Mode - Launch with 500-Request Demo Dataset");
         System.out.println("  [3] Register New Viewer Account");
-        System.out.println("  [4] Configure Database (Local H2 DB File / Custom JDBC)");
-        System.out.println("  [5] Exit");
+        System.out.println("  [4] Exit");
         System.out.println(LINE_WIDE);
-        System.out.print("  Select an option [1-5]: ");
+        System.out.print("  Select an option [1-4]: ");
 
-        int choice = readMenuChoice(1, 5, 5);
+        int choice = readMenuChoice(1, 4, 4);
         System.out.println();
         switch (choice) {
             case 1 -> handleSignIn();
             case 2 -> handleQuickTryMode();
             case 3 -> handleRegister();
-            case 4 -> handleDatabaseSwitchMenu();
-            case 5 -> {
+            case 4 -> {
                 return false;
             }
             default -> System.out.println("  [!] Invalid option.");
@@ -124,7 +121,7 @@ public final class Main {
             System.out.printf("  [TRY MODE] Signed in as %s [%s]%n",
                     currentUser.getEmail(), currentUser.getRole().toUpperCase());
             executeTryMode(TrafficPipelineService.DEFAULT_TRY_MODE_REQUESTS);
-            System.out.println("  Tip: Open [1] Dashboard Overview, [2] Live Feed, [6] Blocked IPs, or [9] DB Explorer.");
+            System.out.println("  Tip: Open [1] Dashboard Overview, [2] Live Feed, [6] Blocked IPs, or [7] DB Explorer.");
         } catch (AuthenticationException | DatabaseException e) {
             System.err.println("  [AUTH ERROR] Could not start Try Mode: " + e.getMessage());
             currentUser = null;
@@ -134,24 +131,22 @@ public final class Main {
     private boolean runConsoleLoop() {
         while (currentUser != null) {
             printMainMenu();
-            int choice = readMenuChoice(1, 11, 11);
+            int choice = readMenuChoice(1, 9, 9);
             System.out.println();
             switch (choice) {
                 case 1 -> handleDashboardOverview();
                 case 2 -> handleLiveRequestFeed();
                 case 3 -> handleInspectRequest();
-                case 4 -> handleRunAttackDemo();
+                case 4 -> executeTryMode(TrafficPipelineService.DEFAULT_TRY_MODE_REQUESTS);
                 case 5 -> handleDetectionRules();
                 case 6 -> handleBlockedIps();
-                case 7 -> handleMultithreadingMenu();
-                case 8 -> handleFileIoMenu();
-                case 9 -> handleDatabaseMenu();
-                case 10 -> {
+                case 7 -> handleDatabaseMenu();
+                case 8 -> {
                     System.out.println("  [AUTH] Signed out: " + currentUser.getEmail());
                     currentUser = null;
                     return true;
                 }
-                case 11 -> {
+                case 9 -> {
                     return false;
                 }
                 default -> System.out.println("  [!] Invalid option.");
@@ -346,46 +341,13 @@ public final class Main {
 
         System.out.println("\n  +----------------------------------------------------------------------+");
         System.out.printf("  | Decision Status : %-50s |%n",
-                decision.isBlocked() ? "BLOCKED (HTTP " + decision.getHttpStatus() + ")" : "ALLOWED (HTTP 200)");
+                decision.isBlocked()
+                        ? "BLOCKED (HTTP " + decision.getHttpStatus() + ")"
+                        : "ALLOWED (HTTP " + decision.getHttpStatus() + ")");
         System.out.printf("  | Category        : %-50s |%n", formatCategoryLabel(decision.getCategory()));
         System.out.printf("  | Risk Score      : %-50d |%n", decision.getRiskScore());
         System.out.printf("  | Reason          : %-50s |%n", truncate(decision.getReason(), 50));
         System.out.println("  +----------------------------------------------------------------------+");
-    }
-
-    private void handleRunAttackDemo() {
-        System.out.println(LINE_THIN);
-        System.out.println("                       TRY MODE & AUTOMATED ATTACK DEMOS");
-        System.out.println(LINE_THIN);
-        System.out.println("  [1] Try Mode: Populate 500 Realistic Requests into DB (Presentation Mode)");
-        System.out.println("  [2] Quick Attack Showcase Batch (20 Requests)");
-        System.out.println("  [3] Custom Demo Dataset Size (50-1000 Requests)");
-        System.out.print("  Select option [1-3]: ");
-        int sub = readMenuChoice(1, 3, 1);
-
-        switch (sub) {
-            case 1 -> executeTryMode(TrafficPipelineService.DEFAULT_TRY_MODE_REQUESTS);
-            case 2 -> {
-                System.out.println("  Dispatching 20-request showcase batch through multithreaded WAF pipeline...");
-                try {
-                    List<TrafficPipelineService.WafDecision> results =
-                            facade.getTrafficPipelineService().runAttackDemoBatch(currentUser.getOrgId());
-                    long blockedCount = results.stream().filter(TrafficPipelineService.WafDecision::isBlocked).count();
-                    long allowedCount = results.size() - blockedCount;
-                    System.out.printf("%n  Processed %d requests: %d allowed, %d blocked.%n%n",
-                            results.size(), allowedCount, blockedCount);
-                    printDecisionSampleTable(results);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    System.err.println("  [INTERRUPTED] Attack demo interrupted.");
-                }
-            }
-            case 3 -> {
-                int count = readInt("Number of requests to generate [50-1000]: ", 50, 1000);
-                executeTryMode(count);
-            }
-            default -> System.out.println("  [!] Unknown option.");
-        }
     }
 
     private void executeTryMode(int totalRequests) {
@@ -545,143 +507,6 @@ public final class Main {
         }
     }
 
-    private void handleMultithreadingMenu() {
-        System.out.println(LINE_THIN);
-        System.out.println("                    MULTITHREADED SIMULATOR & THREAD LIFECYCLE MONITOR");
-        System.out.println(LINE_THIN);
-        System.out.println("  [1] Start Live Producer-Consumer Traffic Simulator");
-        System.out.println("  [2] Stop Live Traffic Simulator");
-        System.out.println("  [3] Capture Thread Lifecycle & All 6 States Report");
-        System.out.println("  [4] Run Sequential vs Concurrent Execution Benchmark");
-        System.out.print("  Select option [1-4]: ");
-        int sub = readMenuChoice(1, 4, 3);
-
-        int orgId = currentUser.getOrgId();
-        try {
-            switch (sub) {
-                case 1 -> {
-                    long interval = readInt("Producer delay between requests (ms) [50-10000]: ", 50, 10000);
-                    facade.getTrafficPipelineService().startLiveSimulation(orgId, interval);
-                    System.out.println("  [THREAD] Live Producer-Consumer simulator started.");
-                }
-                case 2 -> {
-                    facade.getTrafficPipelineService().stopLiveSimulation();
-                    System.out.println("  [THREAD] Live simulator stopped and joined cleanly.");
-                }
-                case 3 -> {
-                    List<String> report = facade.getTrafficPipelineService().captureThreadLifecycleReport();
-                    System.out.println();
-                    report.forEach(line -> System.out.println("  " + line));
-                }
-                case 4 -> {
-                    int count = readInt("Number of requests to benchmark [10-500]: ", 10, 500);
-                    TrafficPipelineService.BenchmarkReport bench =
-                            facade.getTrafficPipelineService().runSequentialVsConcurrentBenchmark(orgId, count);
-                    System.out.println("\n  +--------------------------------------------------------------+");
-                    System.out.printf("  | Total Requests        : %-36d |%n", bench.getTotalRequests());
-                    System.out.printf("  | Sequential Processed  : %-10d (%d ms)                  |%n",
-                            bench.getSequentialProcessed(), bench.getSequentialMs());
-                    System.out.printf("  | Concurrent (%d Threads): %-10d (%d ms)                  |%n",
-                            bench.getWorkerCount(), bench.getConcurrentProcessed(), bench.getConcurrentMs());
-                    System.out.println("  +--------------------------------------------------------------+");
-                }
-                default -> System.out.println("  [!] Unknown option.");
-            }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            System.err.println("  [INTERRUPTED] Thread operation interrupted.");
-        }
-    }
-
-    private void handleFileIoMenu() {
-        System.out.println(LINE_THIN);
-        System.out.println("                  FILE I/O: CSV, BYTE STREAMS & STREAMTOKENIZER");
-        System.out.println(LINE_THIN);
-        System.out.println("  [1] Export Rules, Attack Logs & Blocked IPs to CSV");
-        System.out.println("  [2] Import Rules from CSV (Admin)");
-        System.out.println("  [3] Generate & Parse Tokenized Rules File (StreamTokenizer)");
-        System.out.println("  [4] Write & Read Binary Audit Snapshot (FileOutputStream / FileInputStream)");
-        System.out.println("  [5] Copy Attack Logs CSV Byte-by-Byte (Backup)");
-        System.out.print("  Select option [1-5]: ");
-        int sub = readMenuChoice(1, 5, 1);
-
-        int orgId = currentUser.getOrgId();
-        FilePersistenceService fps = facade.getFilePersistenceService();
-        try {
-            switch (sub) {
-                case 1 -> {
-                    fps.exportRulesToCsv(facade.getRuleService().listRules(orgId), facade.getRulesCsvPath());
-                    fps.exportAttackLogsToCsv(facade.getAttackLogService().listAllLogs(orgId), facade.getAttackLogsCsvPath());
-                    fps.exportBlockedIpsToCsv(facade.getBruteForceService().listActiveBlockedIpsInternal(orgId), facade.getBlockedIpsCsvPath());
-                    System.out.println("  [SUCCESS] Exported CSV files to: " + facade.getDataDirectory());
-                }
-                case 2 -> {
-                    facade.getAuthService().requireRole(currentUser, "admin");
-                    String path = readOptionalString("CSV path [" + facade.getRulesCsvPath() + "]: ");
-                    String target = path.isEmpty() ? facade.getRulesCsvPath() : path;
-                    FilePersistenceService.CsvImportResult<DetectionRule> result = fps.importRulesFromCsv(target);
-                    facade.getRuleService().replaceRules(result.getItems());
-                    System.out.printf("  [SUCCESS] Imported %d rules (skipped %d malformed lines).%n",
-                            result.getItems().size(), result.getSkippedCount());
-                }
-                case 3 -> {
-                    String tokenPath = facade.getDataDirectory() + File.separator + "sample_rules_tokens.txt";
-                    File file = new File(tokenPath);
-                    if (!file.exists()) {
-                        fps.writeSampleTokenizedRulesFile(tokenPath);
-                    }
-                    FilePersistenceService.TokenizedRuleParseResult parsed =
-                            fps.parseTokenizedRulesFile(orgId, tokenPath);
-                    System.out.printf("  [StreamTokenizer] Parsed %d valid rule(s), skipped %d line(s) from %s:%n",
-                            parsed.getRules().size(), parsed.getSkippedCount(), tokenPath);
-                    for (DetectionRule rule : parsed.getRules()) {
-                        System.out.printf("    -> [%s] weight=%d pattern=%s (%s)%n",
-                                rule.getCategory(), rule.getWeight(), rule.getPattern(), rule.getDescription());
-                    }
-                    if (currentUser.isAdmin() && !parsed.getRules().isEmpty()) {
-                        String apply = readOptionalString("Import these tokenized rules into active engine? (y/N): ");
-                        if ("y".equalsIgnoreCase(apply) || "yes".equalsIgnoreCase(apply)) {
-                            int added = 0;
-                            for (DetectionRule rule : parsed.getRules()) {
-                                facade.getRuleService().addRule(
-                                        currentUser, rule.getCategory(), rule.getPattern(), rule.getWeight(), rule.getDescription());
-                                added++;
-                            }
-                            System.out.println("  [SUCCESS] Added " + added + " tokenized rule(s).");
-                        }
-                    }
-                }
-                case 4 -> {
-                    String binPath = facade.getDataDirectory() + File.separator + "audit_snapshot.bin";
-                    DashboardStats stats = facade.getDashboardService().getStats(orgId);
-                    List<AttackLog> logs = facade.getAttackLogService().listRecentLogs(orgId, 100);
-                    fps.writeBinaryAuditSnapshot(stats, logs, binPath);
-                    FilePersistenceService.AuditSnapshotSummary summary = fps.readBinaryAuditSnapshot(binPath);
-                    System.out.println("  [FileOutputStream/FileInputStream] Binary Audit Snapshot Verified:");
-                    System.out.printf("    File=%s | Total=%d | Blocked=%d | Allowed=%d | ActiveBlocks=%d | Previews=%d%n",
-                            binPath,
-                            summary.getTotalRequests(),
-                            summary.getTotalBlocked(),
-                            summary.getTotalAllowed(),
-                            summary.getActiveBlockedIps(),
-                            summary.getLogPreviews().size());
-                }
-                case 5 -> {
-                    String src = facade.getAttackLogsCsvPath();
-                    fps.exportAttackLogsToCsv(facade.getAttackLogService().listAllLogs(orgId), src);
-                    String dst = facade.getDataDirectory() + File.separator + "attack_logs_backup.csv";
-                    long bytes = fps.copyFileByteByByte(src, dst);
-                    System.out.printf("  [Byte Stream Copy] Copied %d bytes to %s%n", bytes, dst);
-                }
-                default -> System.out.println("  [!] Unknown option.");
-            }
-        } catch (UnauthorizedRoleException e) {
-            System.err.println("  [ACCESS DENIED] " + e.getMessage());
-        } catch (InvalidDataException | DatabaseException | IOException e) {
-            System.err.println("  [ERROR] " + e.getMessage());
-        }
-    }
-
     private void handleDatabaseMenu() {
         System.out.println(LINE_WIDE);
         System.out.println("                      DATABASE EXPLORER (EXTRACT & LIST SAVED DB TABLES)");
@@ -714,9 +539,8 @@ public final class Main {
         System.out.println("  [5] Extract & List 'attack_logs' Table from DB");
         System.out.println("  [6] Extract & List 'blocked_ips' Table from DB (Admin)");
         System.out.println("  [7] Export Entire Database to CSV Files (Admin)");
-        System.out.println("  [8] Switch Local H2 DB File or Custom JDBC Connection");
-        System.out.print("  Select option [1-8]: ");
-        int sub = readMenuChoice(1, 8, 1);
+        System.out.print("  Select option [1-7]: ");
+        int sub = readMenuChoice(1, 7, 1);
 
         int orgId = currentUser.getOrgId();
         try {
@@ -746,64 +570,12 @@ public final class Main {
                     facade.exportEntireDatabaseToCsv(orgId, currentUser);
                     System.out.println("  [SUCCESS] Extracted all DB tables to CSV files in " + facade.getDataDirectory());
                 }
-                case 8 -> handleDatabaseSwitchMenu();
                 default -> System.out.println("  [!] Unknown option.");
             }
         } catch (UnauthorizedRoleException e) {
             System.err.println("\n  [ACCESS DENIED] " + e.getMessage());
         } catch (DatabaseException | IOException e) {
             System.err.println("\n  [ERROR] " + e.getMessage());
-        }
-    }
-
-    private void handleDatabaseSwitchMenu() {
-        System.out.println(LINE_THIN);
-        System.out.println("                         DATABASE SETUP (LOCAL H2 / CUSTOM JDBC)");
-        System.out.println(LINE_THIN);
-        System.out.println("  [1] Use / Switch Local Embedded H2 Database File (.mv.db)");
-        System.out.println("  [2] Connect External MySQL JDBC Server");
-        System.out.println("  [3] Re-run Schema Initializer & Default Seed");
-        System.out.print("  Select option [1-3]: ");
-        int choice = readMenuChoice(1, 3, 1);
-
-        switch (choice) {
-            case 1 -> {
-                String defaultPath = facade.getDataDirectory() + File.separator + "threatgate";
-                String filePath = readOptionalString("Local H2 DB base path [" + defaultPath + "]: ");
-                String saveAns = readOptionalString("Save setting to db.properties? (y/N): ");
-                boolean saveConfig = "y".equalsIgnoreCase(saveAns) || "yes".equalsIgnoreCase(saveAns);
-                try {
-                    facade.switchToEmbeddedDatabase(filePath, saveConfig);
-                    System.out.println("\n  [SUCCESS] Connected to Embedded H2 JDBC -> "
-                            + facade.getDatabaseConfig().getDatabaseFilePath());
-                } catch (DatabaseException e) {
-                    System.err.println("\n  [DB ERROR] " + e.getMessage());
-                }
-            }
-            case 2 -> {
-                String host = readOptionalString("MySQL Host [localhost]: ");
-                int port = readInt("MySQL Port [3306]: ", 1, 65535);
-                String dbName = readOptionalString("Database Name [threatgate]: ");
-                String user = readOptionalString("MySQL User [root]: ");
-                String password = readOptionalString("MySQL Password (leave blank if empty): ");
-                String saveAns = readOptionalString("Save credentials to db.properties? (y/N): ");
-                boolean saveConfig = "y".equalsIgnoreCase(saveAns) || "yes".equalsIgnoreCase(saveAns);
-                try {
-                    facade.reconnectDatabase(host, port, dbName, user, password, saveConfig);
-                    System.out.println("\n  [SUCCESS] Connected to MySQL JDBC and initialized ThreatGate schema!");
-                } catch (DatabaseException e) {
-                    System.err.println("\n  [DB ERROR] " + e.getMessage());
-                }
-            }
-            case 3 -> {
-                try {
-                    facade.reinitializeSchema();
-                    System.out.println("  [SUCCESS] Schema initialized and verified for orgId=" + facade.getActiveOrgId());
-                } catch (DatabaseException e) {
-                    System.err.println("  [DB ERROR] " + e.getMessage());
-                }
-            }
-            default -> System.out.println("  [!] Unknown option.");
         }
     }
 
@@ -842,16 +614,14 @@ public final class Main {
         System.out.println("  [1]  Dashboard Overview (Stat Cards, 24h Category Chart, 1h Timeline)");
         System.out.println("  [2]  Live Request Feed (Recent, Stream Filter/Pagination, High-Risk)");
         System.out.println("  [3]  Inspect Single HTTP Request (Interactive WAF Engine)");
-        System.out.println("  [4]  Try Mode & Attack Demos (500-Request Demo / Quick Batch)");
+        System.out.println("  [4]  Try Mode (500-Request Demo Dataset)");
         System.out.println("  [5]  Detection Rules (View & Admin Live Controls)");
         System.out.println("  [6]  Blocked IPs Management (Admin Only)");
-        System.out.println("  [7]  Multithreaded Simulator, Thread Lifecycle & Benchmark");
-        System.out.println("  [8]  File I/O Tools (CSV, Byte Streams & StreamTokenizer)");
-        System.out.println("  [9]  Database Explorer (Extract & List Saved DB Tables / Settings)");
-        System.out.println("  [10] Sign Out");
-        System.out.println("  [11] Save & Exit");
+        System.out.println("  [7]  Database Explorer (Extract & List Saved DB Tables)");
+        System.out.println("  [8]  Sign Out");
+        System.out.println("  [9]  Save & Exit");
         System.out.println(LINE_WIDE);
-        System.out.print("  Select an option [1-11]: ");
+        System.out.print("  Select an option [1-9]: ");
     }
 
     private void printGoodbyeBanner() {

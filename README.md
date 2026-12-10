@@ -9,7 +9,7 @@ ThreatGate inspects HTTP requests against a **rules-as-data detection engine**, 
 |   Main CLI Console (app/Main.java)                                                                |
 |    |-- Auth Gate & RBAC (AuthService: admin / viewer, PasswordUtil SHA-256 + salt)                |
 |    |-- Dashboard Overview & Live Feed (DashboardService & AttackLogService via Stream API)        |
-|    '-- Database Explorer ([9] Extract & List Saved orgs/users/rules/attack_logs/blocked_ips)      |
+|    '-- Database Explorer ([7] Extract & List Saved orgs/users/rules/attack_logs/blocked_ips)      |
 |           |                                                                                       |
 |           v                                                                                       |
 |   TrafficPipelineService                                                                          |
@@ -47,7 +47,7 @@ Or using `run.sh`:
 ./run.sh
 ```
 
-Run the automated verification suite (**61 assertions** running live against Embedded H2 JDBC):
+Run the automated verification suite (**64 assertions** running live against Embedded H2 JDBC):
 
 ```bash
 ./test-backend.sh
@@ -139,7 +139,7 @@ threatgate/
     │   │   ├── FilePersistenceService.java       # CSV, FileInputStream/FileOutputStream & StreamTokenizer
     │   │   └── ThreatGateFacade.java             # Unified facade for Embedded H2 JDBC, extraction & CSV fallback
     │   └── test/
-    │       └── ThreatGateTestRunner.java         # Automated 57-assertion verification suite
+    │       └── ThreatGateTestRunner.java         # Automated 64-assertion verification suite
     ├── data/
     │   └── sample_rules_tokens.txt               # Sample StreamTokenizer rule import file
     ├── lib/
@@ -186,7 +186,7 @@ threatgate/
 
 ## Automated Verification (`ThreatGateTestRunner`)
 
-Run `./test-backend.sh` to execute all **61 assertions** live against an isolated Embedded H2 JDBC database covering:
+Run `./test-backend.sh` to execute all **64 assertions** live against an isolated Embedded H2 JDBC database covering:
 - Embedded H2 auto-initialization, `OrgJdbcDao`, `UserJdbcDao`, `RuleJdbcDao`, `AttackLogJdbcDao`, and `BlockedIpJdbcDao` CRUD + cross-restart `.mv.db` reload verification
 - Admin/Viewer login, anti-enumeration error handling, viewer registration, and RBAC denial (`UnauthorizedRoleException`)
 - All 22 compiled regex rules, false-positive safety (`O'Brien`, single weak signal), double-encoded path traversal, inline SQL comment bypass, HTML-encoded XSS, null-byte traversal, and `User-Agent` inspection

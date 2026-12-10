@@ -91,7 +91,7 @@ Or using root `run.sh`:
 ./run.sh
 ```
 
-Run the automated verification suite (61 assertions live on Embedded H2 JDBC):
+Run the automated verification suite (64 assertions live on Embedded H2 JDBC):
 
 ```bash
 ./test-backend.sh
@@ -127,5 +127,5 @@ From inside `backend/`:
 ## Zero-Server Embedded DB & Optional External JDBC
 
 1. Out of the box, ThreatGate uses `backend/lib/h2-2.3.232.jar` and persists everything to `backend/data/threatgate.mv.db` via JDBC (`jdbc:h2:file:./data/threatgate;MODE=MySQL;DATABASE_TO_LOWER=TRUE;LOCK_TIMEOUT=10000`).
-2. Inside the CLI, open **`[9]` Database Explorer** to see live row counts and extract/list any saved table (`orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`), or export the entire DB to CSVs.
-3. To switch to a different local `.mv.db` file or connect an external MySQL Server later, use menu `[9] -> [8]` or copy `backend/db.properties.example` to `backend/db.properties`.
+2. Inside the CLI, open **`[7]` Database Explorer** to see live row counts and extract/list any saved table (`orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`), or export the entire DB to CSVs.
+3. To switch to a different local `.mv.db` file or connect an external MySQL Server later, edit `backend/db.properties` or copy `backend/db.properties.example` to `backend/db.properties`.

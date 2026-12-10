@@ -110,6 +110,7 @@ public class SchemaInitializer {
             int orgId = ensureDefaultOrg(connection);
             ensureDefaultUsers(connection, orgId, adminEmail, adminHash, viewerEmail, viewerHash);
             ensureDefaultRules(connection, orgId, defaultRules);
+            refreshDefaultRulePatterns(connection, orgId, defaultRules);
             return orgId;
         } catch (SQLException e) {
             throw new DatabaseException("Failed to seed database defaults: " + e.getMessage(), e);
@@ -197,6 +198,28 @@ public class SchemaInitializer {
                 statement.setInt(4, rule.getWeight());
                 statement.setBoolean(5, rule.isActive());
                 statement.setString(6, rule.getDescription());
+                statement.executeUpdate();
+            }
+        }
+    }
+
+    private void refreshDefaultRulePatterns(
+            Connection connection,
+            int orgId,
+            List<DetectionRule> defaultRules) throws SQLException {
+        if (defaultRules == null) {
+            return;
+        }
+        String updateSql = "UPDATE rules SET pattern = ? WHERE org_id = ? AND description = ? AND pattern <> ?";
+        try (PreparedStatement statement = connection.prepareStatement(updateSql)) {
+            for (DetectionRule rule : defaultRules) {
+                if (rule.getDescription() == null || !rule.getDescription().startsWith("Numeric tautology")) {
+                    continue;
+                }
+                statement.setString(1, rule.getPattern());
+                statement.setInt(2, orgId);
+                statement.setString(3, rule.getDescription());
+                statement.setString(4, rule.getPattern());
                 statement.executeUpdate();
             }
         }
