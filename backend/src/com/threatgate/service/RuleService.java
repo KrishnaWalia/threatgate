@@ -86,9 +86,9 @@ public class RuleService {
         defaults.add(new DetectionRule(16, orgId, "xss", "\\b(?:alert|prompt|confirm|eval)\\s*\\(", 40, true,
                 "[CRS 941320] JS probe functions - alert()/eval() (weak alone)", now));
 
-        defaults.add(new DetectionRule(17, orgId, "path_traversal", "\\.\\.[\\\\/]", 55, true,
+        defaults.add(new DetectionRule(17, orgId, "path_traversal", "\\.\\.;?[\\\\/]", 55, true,
                 "[CRS 930100] ../ or ..\\ directory climb", now));
-        defaults.add(new DetectionRule(18, orgId, "path_traversal", "(?:\\.\\.[\\\\/]){2,}", 80, true,
+        defaults.add(new DetectionRule(18, orgId, "path_traversal", "(?:\\.\\.;?[\\\\/]){2,}", 80, true,
                 "[CRS 930105] Repeated ../../ deep traversal toward root", now));
         defaults.add(new DetectionRule(19, orgId, "path_traversal",
                 "(?:^|[\\\\/=])(?:etc[\\\\/](?:passwd|shadow|hosts|group)|proc[\\\\/]self[\\\\/]\\w+|boot\\.ini|windows[\\\\/](?:win\\.ini|system32)|var[\\\\/]log[\\\\/])",
