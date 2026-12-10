@@ -109,7 +109,7 @@ public class RuleService {
                 85, true, "[CRS 932110] Windows cmd / PowerShell command injection", now));
         defaults.add(new DetectionRule(25, orgId, "other",
                 "(?:169\\.254\\.169\\.254|metadata\\.google\\.internal|100\\.100\\.100\\.200|https?://(?:127\\.0\\.0\\.1|localhost|0\\.0\\.0\\.0|\\[::1\\]|10\\.\\d+\\.\\d+\\.\\d+|192\\.168\\.\\d+\\.\\d+|172\\.(?:1[6-9]|2\\d|3[01])\\.\\d+\\.\\d+)(?::\\d+)?)",
-                80, true, "[CRS 934100] SSRF cloud metadata endpoint probe", now));
+                80, true, "[CRS 934100] SSRF cloud metadata / internal network probe", now));
         defaults.add(new DetectionRule(26, orgId, "other",
                 "<\\?(?:php|=)|<%[=@]?|\\{\\{[^{}]*\\}\\}|\\$\\{[^}]{1,120}\\}|\\bRuntime\\.getRuntime\\s*\\(",
                 80, true, "[CRS 933100] Server-side code / SSTI / JNDI injection", now));
