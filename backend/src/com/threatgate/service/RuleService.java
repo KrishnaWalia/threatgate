@@ -123,7 +123,7 @@ public class RuleService {
                 "\\b(?:having\\s+\\d+\\s*=\\s*\\d+|order\\s+by\\s+\\d{1,3}\\b|xp_cmdshell\\b)",
                 75, true, "[CRS 942290] SQL HAVING/ORDER BY enumeration or xp_cmdshell", now));
         defaults.add(new DetectionRule(30, orgId, "other",
-                "(?:\\r|\\n|%0d|%0a)\\s*(?:set-cookie|location|content-type|http/1\\.)",
+                "(?:\\r|\\n|%0d|%0a)\\s*(?:set-cookie|location|content-type|x-forwarded-for|refresh|transfer-encoding|content-length|http/1\\.)",
                 80, true, "[CRS 921110] HTTP header injection / CRLF response splitting", now));
         defaults.add(new DetectionRule(31, orgId, "other",
                 "\\b(?:sqlmap|nikto|nessus|acunetix|dirbuster|gobuster|wfuzz|nuclei|masscan)\\b",
