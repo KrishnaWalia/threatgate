@@ -75,7 +75,7 @@ public class RuleService {
         defaults.add(new DetectionRule(11, orgId, "xss",
                 "\\bon(?:error|load|click|mouseover|mouseenter|focus|blur|toggle|begin|start|animationstart|pointerover)\\s*=",
                 65, true, "[CRS 941110] Inline event handler - onerror=, onload=, onclick=", now));
-        defaults.add(new DetectionRule(12, orgId, "xss", "\\b(?:javascript|vbscript)\\s*:", 70, true,
+        defaults.add(new DetectionRule(12, orgId, "xss", "\\b(?:j\\s*a\\s*v\\s*a\\s*s\\s*c\\s*r\\s*i\\s*p\\s*t|v\\s*b\\s*s\\s*c\\s*r\\s*i\\s*p\\s*t)\\s*:", 70, true,
                 "[CRS 941130] javascript: / vbscript: URL scheme", now));
         defaults.add(new DetectionRule(13, orgId, "xss", "<\\s*(?:iframe|object|embed)\\b", 60, true,
                 "[CRS 941140] <iframe>/<object>/<embed> injection", now));
