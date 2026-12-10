@@ -241,6 +241,67 @@ public final class ThreatGateTestRunner {
                 rules, compiled);
         assertCondition(svgXss.isBlocked() && "xss".equals(svgXss.getCategory()),
                 "Test 2.21: OWASP CRS 941170 SVG inline event XSS blocked");
+
+        InspectionResult mysqlVersionComment = engine.inspect(
+                new InspectionRequest(1, "10.0.0.21", "GET", "/api/users?id=1/*!50000UNION*/SELECT+1,2", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(mysqlVersionComment.isBlocked() && "sqli".equals(mysqlVersionComment.getCategory()),
+                "Test 2.22: MySQL versioned comment SQLi (/*!50000UNION*/SELECT) blocked");
+
+        InspectionResult eqTautology = engine.inspect(
+                new InspectionRequest(1, "10.0.0.22", "GET", "/api/users?id=1=1", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(eqTautology.isBlocked() && "sqli".equals(eqTautology.getCategory()),
+                "Test 2.23: Equals-prefixed tautology (/api/users?id=1=1) blocked");
+
+        InspectionResult tabJsXss = engine.inspect(
+                new InspectionRequest(1, "10.0.0.23", "GET", "/comment?html=<a href=\"jav&#x09;ascript:alert(1)\">", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(tabJsXss.isBlocked() && "xss".equals(tabJsXss.getCategory()),
+                "Test 2.24: Tab-obfuscated javascript: URI XSS blocked");
+
+        InspectionResult matrixTraversal = engine.inspect(
+                new InspectionRequest(1, "10.0.0.24", "GET", "/static/..;/..;/config.yml", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(matrixTraversal.isBlocked() && "path_traversal".equals(matrixTraversal.getCategory()),
+                "Test 2.25: Semicolon matrix path traversal (..;/) blocked");
+
+        InspectionResult quadEncodedTraversal = engine.inspect(
+                new InspectionRequest(1, "10.0.0.25", "GET", "/files?name=%2525252e%2525252e%2525252fsecret.txt", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(quadEncodedTraversal.isBlocked() && "path_traversal".equals(quadEncodedTraversal.getCategory()),
+                "Test 2.26: 4x URL-encoded path traversal blocked");
+
+        InspectionResult envCmd = engine.inspect(
+                new InspectionRequest(1, "10.0.0.26", "GET", "/ping?host=127.0.0.1;env", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(envCmd.isBlocked(),
+                "Test 2.27: Unix ;env command injection blocked");
+
+        InspectionResult ssrfCallback = engine.inspect(
+                new InspectionRequest(1, "10.0.0.27", "GET", "/proxy?callback=http://127.0.0.1:8080/admin", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(ssrfCallback.isBlocked(),
+                "Test 2.28: SSRF internal localhost callback URL blocked");
+
+        InspectionResult elSsti = engine.inspect(
+                new InspectionRequest(1, "10.0.0.28", "GET", "/render?tpl=${7*7}", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(elSsti.isBlocked(),
+                "Test 2.29: EL/SSTI expression (${7*7}) blocked");
+
+        InspectionResult crlfSplit = engine.inspect(
+                new InspectionRequest(1, "10.0.0.29", "GET", "/redirect?url=/home%0d%0aSet-Cookie:admin=1", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(crlfSplit.isBlocked(),
+                "Test 2.30: CRLF HTTP response splitting (%0d%0aSet-Cookie) blocked");
+
+        String paddedBody = " ".repeat(20_050) + "<script>alert(1)</script>";
+        InspectionResult tailPayload = engine.inspect(
+                new InspectionRequest(1, "10.0.0.30", "POST", "/comments", paddedBody, "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(tailPayload.isBlocked() && "xss".equals(tailPayload.getCategory()),
+                "Test 2.31: Padded >20KB body tail XSS payload detected and blocked");
     }
 
     private static void runRulesAsDataTests(ThreatGateFacade facade, User admin, User viewer) throws Exception {
