@@ -47,7 +47,7 @@ Or using `run.sh`:
 ./run.sh
 ```
 
-Run the automated verification suite (**66 assertions** running live against Embedded H2 JDBC):
+Run the automated verification suite (**71 assertions** running live against Embedded H2 JDBC):
 
 ```bash
 ./test-backend.sh
@@ -125,7 +125,7 @@ threatgate/
     │   │   ├── RequestValidator.java             # @FunctionalInterface request validation predicate
     │   │   ├── RuleMatcher.java                  # @FunctionalInterface normalized rule matcher
     │   │   ├── AuthService.java                  # Login, viewer registration, RBAC gate
-    │   │   ├── RuleService.java                  # 22 default rules-as-data + live admin updates
+    │   │   ├── RuleService.java                  # 32 OWASP CRS rules-as-data + live admin updates
     │   │   ├── DetectionEngine.java              # 3-round decoding normalization & risk scoring
     │   │   ├── SlidingWindow.java                # Intrinsic-lock synchronized sliding event counter
     │   │   ├── BruteForceService.java            # 3 sliding windows (login, rate, strikes) + lazy block expiry
@@ -139,7 +139,7 @@ threatgate/
     │   │   ├── FilePersistenceService.java       # CSV, FileInputStream/FileOutputStream & StreamTokenizer
     │   │   └── ThreatGateFacade.java             # Unified facade for Embedded H2 JDBC, extraction & CSV fallback
     │   └── test/
-    │       └── ThreatGateTestRunner.java         # Automated 66-assertion verification suite
+    │       └── ThreatGateTestRunner.java         # Automated 71-assertion verification suite
     ├── data/
     │   └── sample_rules_tokens.txt               # Sample StreamTokenizer rule import file
     ├── lib/
@@ -186,10 +186,10 @@ threatgate/
 
 ## Automated Verification (`ThreatGateTestRunner`)
 
-Run `./test-backend.sh` to execute all **66 assertions** live against an isolated Embedded H2 JDBC database covering:
+Run `./test-backend.sh` to execute all **71 assertions** live against an isolated Embedded H2 JDBC database covering:
 - Embedded H2 auto-initialization, `OrgJdbcDao`, `UserJdbcDao`, `RuleJdbcDao`, `AttackLogJdbcDao`, and `BlockedIpJdbcDao` CRUD + cross-restart `.mv.db` reload verification
 - Admin/Viewer login, anti-enumeration error handling, viewer registration, and RBAC denial (`UnauthorizedRoleException`)
-- All 22 compiled regex rules, false-positive safety (`O'Brien`, single weak signal), double-encoded path traversal, inline SQL comment bypass, HTML-encoded XSS, null-byte traversal, and `User-Agent` inspection
+- All 32 compiled OWASP CRS rules, false-positive safety (`O'Brien`, single weak signal), double-encoded path traversal, inline SQL comment bypass, HTML-encoded XSS, null-byte traversal, and `User-Agent` inspection
 - Rules-as-data live toggle, re-weighting, custom rule addition, and invalid regex rejection
 - `SlidingWindow` eviction, failed-login auto-block, successful-login reset, attack-strike block, short-TTL lazy expiry, and admin unblock reset
 - Stream API analytics (`getStats`, `getPagedLogs`, `getDistinctBlockedIps`, `getTopHighRiskLogs`)

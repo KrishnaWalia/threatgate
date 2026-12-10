@@ -207,21 +207,52 @@ public class SchemaInitializer {
             Connection connection,
             int orgId,
             List<DetectionRule> defaultRules) throws SQLException {
-        if (defaultRules == null) {
+        if (defaultRules == null || defaultRules.isEmpty()) {
             return;
         }
-        String updateSql = "UPDATE rules SET pattern = ? WHERE org_id = ? AND description = ? AND pattern <> ?";
-        try (PreparedStatement statement = connection.prepareStatement(updateSql)) {
+        String upgradeLegacySql = "UPDATE rules SET pattern = ?, description = ? "
+                + "WHERE org_id = ? AND id = ? AND (description IS NULL OR description NOT LIKE '[CRS %')";
+        String updatePatternSql = "UPDATE rules SET pattern = ? WHERE org_id = ? AND description = ? AND pattern <> ?";
+        String existsSql = "SELECT COUNT(*) FROM rules WHERE org_id = ? AND (description = ? OR pattern = ?)";
+        String insertSql = "INSERT INTO rules (org_id, category, pattern, weight, is_active, description) VALUES (?, ?, ?, ?, ?, ?)";
+
+        try (PreparedStatement upgradeStmt = connection.prepareStatement(upgradeLegacySql);
+             PreparedStatement updateStmt = connection.prepareStatement(updatePatternSql);
+             PreparedStatement existsStmt = connection.prepareStatement(existsSql);
+             PreparedStatement insertStmt = connection.prepareStatement(insertSql)) {
             for (DetectionRule rule : defaultRules) {
-                String desc = rule.getDescription();
-                if (desc == null || (!desc.startsWith("Numeric tautology") && !desc.startsWith("Quote-based tautology"))) {
-                    continue;
+                if (rule.getId() <= 22) {
+                    upgradeStmt.setString(1, rule.getPattern());
+                    upgradeStmt.setString(2, rule.getDescription());
+                    upgradeStmt.setInt(3, orgId);
+                    upgradeStmt.setInt(4, rule.getId());
+                    upgradeStmt.executeUpdate();
                 }
-                statement.setString(1, rule.getPattern());
-                statement.setInt(2, orgId);
-                statement.setString(3, rule.getDescription());
-                statement.setString(4, rule.getPattern());
-                statement.executeUpdate();
+
+                updateStmt.setString(1, rule.getPattern());
+                updateStmt.setInt(2, orgId);
+                updateStmt.setString(3, rule.getDescription());
+                updateStmt.setString(4, rule.getPattern());
+                updateStmt.executeUpdate();
+
+                existsStmt.setInt(1, orgId);
+                existsStmt.setString(2, rule.getDescription());
+                existsStmt.setString(3, rule.getPattern());
+                boolean exists = false;
+                try (ResultSet rs = existsStmt.executeQuery()) {
+                    if (rs.next()) {
+                        exists = rs.getLong(1) > 0;
+                    }
+                }
+                if (!exists) {
+                    insertStmt.setInt(1, orgId);
+                    insertStmt.setString(2, rule.getCategory());
+                    insertStmt.setString(3, rule.getPattern());
+                    insertStmt.setInt(4, rule.getWeight());
+                    insertStmt.setBoolean(5, rule.isActive());
+                    insertStmt.setString(6, rule.getDescription());
+                    insertStmt.executeUpdate();
+                }
             }
         }
     }

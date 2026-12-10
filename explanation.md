@@ -2,7 +2,7 @@
 
 > **What this file is:** A complete, plain-English walkthrough of the entire **ThreatGate** project designed for quick revision and oral **viva** preparation. It explains what ThreatGate does, how every request flows through the system, every database table, all **51 Java files**, every **Java syllabus topic (Lectures 9–30)**, **500-request Try Mode**, the **61 automated test assertions**, and ready-to-speak **Viva Q&As**.
 
-> **Current feature scope (December update):** the console was slimmed to the fully working, low-data features only: Sign-In/RBAC, Inspect Request, Try Mode (500 requests), Dashboard, Live Feed, Detection Rules, Blocked IPs and Database Explorer. The multithreading, thread-state, File I/O and benchmark classes remain in the code and are exercised by Try Mode and `./test-backend.sh` (66 assertions), but they no longer have their own menus. The WAF now blocks bare tautologies like `/api/ 1=1` and fails closed (HTTP 503, blocked) if the database is unreachable.
+> **Current feature scope (December update):** the console was slimmed to the fully working, low-data features only: Sign-In/RBAC, Inspect Request, Try Mode (500 requests), Dashboard, Live Feed, Detection Rules, Blocked IPs and Database Explorer. The multithreading, thread-state, File I/O and benchmark classes remain in the code and are exercised by Try Mode and `./test-backend.sh` (71 assertions), but they no longer have their own menus. The WAF now blocks bare tautologies like `/api/ 1=1` and fails closed (HTTP 503, blocked) if the database is unreachable.
 
 ---
 
@@ -26,11 +26,11 @@ Think of a WAF like a **security checkpoint** standing in front of a web applica
 | **Forbidden Packages Avoided** | No `java.util.concurrent.*` and no `java.nio.file.*` — concurrency and file I/O are written directly with Core Java primitives (`Thread`, `Runnable`, `synchronized`, `wait()`/`notifyAll()`, `FileInputStream`/`FileOutputStream`, `FileReader`/`FileWriter`, `StreamTokenizer`) |
 | **Codebase Size** | **51 Java source files** across **6 subpackages** under `com.threatgate` + **5 Bash launch/test scripts** |
 | **Database Support** | **External MySQL 8.0** (`mysql-connector-j-26.10.0.jar`), **Embedded H2** (`h2-2.3.232.jar` stored in `backend/data/threatgate.mv.db`), and **Offline CSV Fallback** |
-| **Default Security Rules** | **22 compiled regex rules** (`9` SQLi, `7` XSS, `6` Path Traversal) stored in the `rules` table and editable at runtime |
+| **Default Security Rules** | **32 compiled OWASP CRS rules** (`9` SQLi, `7` XSS, `6` Path Traversal) stored in the `rules` table and editable at runtime |
 | **Block Threshold** | `risk_score >= 50` blocks a request |
 | **Brute-Force Thresholds** | `5` failed logins / `60s`, `> 100` requests / `10s`, or `8` malicious attack strikes / `60s` triggers a `300s` (5-min) IP ban |
 | **Presentation Try Mode** | Generates & inspects **500 realistic HTTP requests** across 4 consumer threads (`[2]` at Sign-In or `[4]` in Console) |
-| **Automated Verification** | `ThreatGateTestRunner` runs **66 assertions** live against Embedded H2 JDBC via `./test-backend.sh` |
+| **Automated Verification** | `ThreatGateTestRunner` runs **71 assertions** live against Embedded H2 JDBC via `./test-backend.sh` |
 | **Strict Code Style Rules** | Zero comments in `.java` files; explicit single-class imports only (zero `*` wildcards); `.sh` files use LF endings and zero comments after `#!/usr/bin/env bash` |
 
 ---
@@ -135,7 +135,7 @@ flowchart TD
     LOADCFG --> TRYDB{"DatabaseConnection.testConnection() succeeds?"}
 
     TRYDB -->|"Yes (MySQL 8.0 or Embedded H2)"| SCHEMA["SchemaInitializer.initializeTables() creates 5 tables if missing"]
-    SCHEMA --> SEED["seedDefaultsIfEmpty() ensures Demo Org, 2 default users, and 22 default rules"]
+    SCHEMA --> SEED["seedDefaultsIfEmpty() ensures Demo Org, 2 default users, and 32 OWASP CRS rules"]
     SEED --> DBMODE["databaseActive = true, RuleService loads active rules from DB"]
 
     TRYDB -->|"No (Driver or DB unavailable)"| CSVMODE["activateOfflineCsvMode(): loads or creates users_data.csv, rules_data.csv, attack_logs_data.csv, blocked_ips_data.csv"]
@@ -654,7 +654,7 @@ classDiagram
 | **`model`** *(15)* | `Identifiable`, `DataRepository`, `GenericStore`, `CsvCodec`, `Organization`, `User`, `DetectionRule`, `AttackLog`, `BlockedIp`, `InspectionRequest`, `RuleMatch`, `InspectionResult`, `CategoryCount`, `TimelineBucket`, `DashboardStats` | Entities (`Identifiable`), generic store, CSV codec, request/result/analytics DTOs |
 | **`db`** *(11)* | `RowMapper`, `StatementBinder`, `JdbcTemplateHelper`, `DatabaseConfig`, `DatabaseConnection`, `SchemaInitializer`, `OrgJdbcDao`, `UserJdbcDao`, `RuleJdbcDao`, `AttackLogJdbcDao`, `BlockedIpJdbcDao` | JDBC driver loading, `db.properties`, auto schema/seed, all 5 table DAOs |
 | **`service`** *(17)* | `PasswordUtil`, `RequestValidator`, `RuleMatcher`, `AuthService`, `RuleService`, `DetectionEngine`, `SlidingWindow`, `BruteForceService`, `AttackLogService`, `DashboardService`, `RequestBuffer`, `TrafficProducerWorker`, `TrafficConsumerWorker`, `ExpirySweeperWorker`, `TrafficPipelineService`, `FilePersistenceService`, `ThreatGateFacade` | Password security, 22 rules, normalization & scoring, brute force windows, Streams analytics, multithreading workers, file I/O, unified facade |
-| **`test`** *(1)* | `ThreatGateTestRunner` | Automated 66-assertion verification suite running live against Embedded H2 JDBC |
+| **`test`** *(1)* | `ThreatGateTestRunner` | Automated 71-assertion verification suite running live against Embedded H2 JDBC |
 
 ### Scripts, Libraries, Config, Schema & Frontend
 
@@ -715,11 +715,11 @@ When you trigger Try Mode (Sign-In `[2]` or Console `[4]`):
 4. Open **`[6]` Blocked IPs Management** to show the 4 auto-banned IPs and unblock one (demonstrating RBAC & window reset).
 5. Open **`[3]` Inspect Single HTTP Request** and type `/api/ 1=1` to show it is **BLOCKED (HTTP 403, sqli, risk 70)**, then a clean `/search?q=hello` to show **ALLOWED (HTTP 200)**.
 6. Open **`[7]` Database Explorer -> `[1]` Overview** (or open `mysql>` / MySQL Workbench) to show live rows saved in MySQL (`orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`).
-7. Exit (`[9]`) and run `./test-backend.sh` to show **all 66 automated assertions passing**.
+7. Exit (`[9]`) and run `./test-backend.sh` to show **all 71 automated assertions passing**.
 
 ---
 
-## 10. Automated Verification Suite (`ThreatGateTestRunner` — 66 Assertions)
+## 10. Automated Verification Suite (`ThreatGateTestRunner` — 71 Assertions)
 
 Running `./test-backend.sh` executes `com.threatgate.test.ThreatGateTestRunner` against a clean temporary Embedded H2 database directory (`backend/data/test_suite_run`, deleted automatically after the run):
 
@@ -727,7 +727,7 @@ Running `./test-backend.sh` executes `com.threatgate.test.ThreatGateTestRunner` 
 | :--- | :--- |
 | **Test 0** | Embedded H2 JDBC auto-connects and initializes schema + defaults cleanly |
 | **Test 1 (1.1–1.5)** | Admin & Viewer login, identical anti-enumeration error message, viewer-only registration, duplicate email rejection (`InvalidDataException`) |
-| **Test 2 (2.1–2.11)** | All 22 default rules compile; benign `O'Brien` & single weak signal (`risk=40`) stay allowed; two weak signals corroborate (`risk=60` blocked); `UNION/**/SELECT`, HTML entities, double-encoded traversal, `%00` null byte, and `User-Agent` XSS blocked; single rule repeated across fields counts only once |
+| **Test 2 (2.1–2.11)** | All 32 OWASP CRS rules compile; benign `O'Brien` & single weak signal (`risk=40`) stay allowed; two weak signals corroborate (`risk=60` blocked); `UNION/**/SELECT`, HTML entities, double-encoded traversal, `%00` null byte, and `User-Agent` XSS blocked; single rule repeated across fields counts only once |
 | **Test 3 (3.1–3.6)** | Viewer blocked by RBAC (`UnauthorizedRoleException`); live toggle OFF/ON & re-weight take effect immediately; custom regex rule matches; invalid regex rejected; custom rule delete restores count to 22 |
 | **Test 4 (4.1–4.8)** | `SlidingWindow` time eviction; 5 failed logins auto-block IP; successful `POST /login` (`200`) resets failure counter; 8 attack strikes auto-block IP; RBAC on blocked-IP listing; admin unblock clears windows; 120ms short-TTL block expires lazily |
 | **Test 5 (5.1–5.5)** | `DashboardService` totals reconcile (`total == blocked + allowed`), 24h categories & 1h timeline, `AttackLogService` Stream filter/skip/limit, distinct blocked IPs, sorted top high-risk logs |
@@ -742,7 +742,7 @@ Running `./test-backend.sh` executes `com.threatgate.test.ThreatGateTestRunner` 
 ## 11. Top 20 Viva Questions & Ready-to-Speak Answers
 
 1. **Q: In one sentence, what is ThreatGate?**
-   **A:** ThreatGate is a Reverse-Proxy Web Application Firewall in Core Java that inspects incoming HTTP requests against 22 regex rules and 3 sliding-window brute-force trackers, logs every allowed/blocked decision to MySQL or Embedded H2 via JDBC, and provides a multithreaded CLI console for monitoring and testing.
+   **A:** ThreatGate is a Reverse-Proxy Web Application Firewall in Core Java that inspects incoming HTTP requests against 32 OWASP CRS rules and 3 sliding-window brute-force trackers, logs every allowed/blocked decision to MySQL or Embedded H2 via JDBC, and provides a multithreaded CLI console for monitoring and testing.
 
 2. **Q: Why did you store rules in the database instead of hardcoding `if/else` checks?**
    **A:** That is the **Rules-as-Data** design (`rules` table + `RuleService`). An Admin can toggle rules ON/OFF, change weights (`1–100`), or add/delete custom regex patterns at runtime and recompile `Pattern` objects immediately without editing or recompiling Java source code.

@@ -119,8 +119,8 @@ public final class ThreatGateTestRunner {
         List<DetectionRule> rules = ruleService.getActiveRules(1);
         Map<Integer, Pattern> compiled = ruleService.getCompiledPatternsSnapshot();
 
-        assertCondition(rules.size() == 22 && compiled.size() == 22,
-                "Test 2.1: All 22 default ThreatGate rules compiled cleanly");
+        assertCondition(rules.size() == RuleService.DEFAULT_RULE_COUNT && compiled.size() == RuleService.DEFAULT_RULE_COUNT,
+                "Test 2.1: All " + RuleService.DEFAULT_RULE_COUNT + " default OWASP CRS rules compiled cleanly");
 
         InspectionResult clean = engine.inspect(
                 new InspectionRequest(1, "10.0.0.1", "GET", "/search?q=hello", "", "Mozilla/5.0"),
@@ -211,6 +211,36 @@ public final class ThreatGateTestRunner {
                 rules, compiled);
         assertCondition(doubleQuoteTautology.isBlocked() && "sqli".equals(doubleQuoteTautology.getCategory()),
                 "Test 2.16: Double-quoted tautology without OR/AND is blocked as sqli");
+
+        InspectionResult unixCmd = engine.inspect(
+                new InspectionRequest(1, "10.0.0.16", "GET", "/ping?host=127.0.0.1;whoami", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(unixCmd.isBlocked() && unixCmd.getRiskScore() >= 85,
+                "Test 2.17: OWASP CRS 932100 Unix OS command injection blocked");
+
+        InspectionResult winCmd = engine.inspect(
+                new InspectionRequest(1, "10.0.0.17", "POST", "/run", "arg=a&cmd.exe", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(winCmd.isBlocked() && winCmd.getRiskScore() >= 85,
+                "Test 2.18: OWASP CRS 932110 Windows cmd/PowerShell injection blocked");
+
+        InspectionResult ssrfMeta = engine.inspect(
+                new InspectionRequest(1, "10.0.0.18", "GET", "/fetch?url=http://169.254.169.254/latest/meta-data/", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(ssrfMeta.isBlocked() && ssrfMeta.getRiskScore() >= 80,
+                "Test 2.19: OWASP CRS 934100 SSRF cloud metadata probe blocked");
+
+        InspectionResult sstiJndi = engine.inspect(
+                new InspectionRequest(1, "10.0.0.19", "GET", "/hello?name={{7*7}}", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(sstiJndi.isBlocked() && sstiJndi.getRiskScore() >= 80,
+                "Test 2.20: OWASP CRS 933100 SSTI/code injection blocked");
+
+        InspectionResult svgXss = engine.inspect(
+                new InspectionRequest(1, "10.0.0.20", "GET", "/avatar?img=<svg onload=alert(1)>", "", "Mozilla/5.0"),
+                rules, compiled);
+        assertCondition(svgXss.isBlocked() && "xss".equals(svgXss.getCategory()),
+                "Test 2.21: OWASP CRS 941170 SVG inline event XSS blocked");
     }
 
     private static void runRulesAsDataTests(ThreatGateFacade facade, User admin, User viewer) throws Exception {
@@ -255,7 +285,7 @@ public final class ThreatGateTestRunner {
         }
 
         ruleService.deleteRule(admin, custom.getId());
-        assertCondition(ruleService.listRules(1).size() == 22, "Test 3.6: Custom rule deleted cleanly");
+        assertCondition(ruleService.listRules(1).size() == RuleService.DEFAULT_RULE_COUNT, "Test 3.6: Custom rule deleted cleanly");
     }
 
     private static void runBruteForceAndExpiryTests(ThreatGateFacade facade, User admin, User viewer) throws Exception {
@@ -473,7 +503,7 @@ public final class ThreatGateTestRunner {
         Map<String, Long> tableCounts = facade.getDatabaseTableCounts();
         assertCondition(tableCounts.get("orgs") == 1L
                         && tableCounts.get("users") >= 3L
-                        && tableCounts.get("rules") == 22L
+                        && tableCounts.get("rules") == (long) RuleService.DEFAULT_RULE_COUNT
                         && tableCounts.get("attack_logs") > 200L,
                 "Test 9.3: Live JDBC table row counts verified across all saved tables");
 
@@ -503,7 +533,7 @@ public final class ThreatGateTestRunner {
         secondSession.shutdown();
 
         assertCondition("persisted@threatgate.dev".equals(persistedUser.getEmail())
-                        && reloadedRules.size() == 23
+                        && reloadedRules.size() == RuleService.DEFAULT_RULE_COUNT + 1
                         && reloadedLogs.size() == 1
                         && "203.0.113.55".equals(reloadedLogs.get(0).getIpAddress())
                         && reloadedBlocks.stream().anyMatch(b -> "198.51.100.250".equals(b.getIpAddress())),

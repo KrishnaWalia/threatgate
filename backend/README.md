@@ -91,7 +91,7 @@ Or using root `run.sh`:
 ./run.sh
 ```
 
-Run the automated verification suite (66 assertions live on Embedded H2 JDBC):
+Run the automated verification suite (71 assertions live on Embedded H2 JDBC):
 
 ```bash
 ./test-backend.sh

@@ -22,6 +22,7 @@ import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 
 public class RuleService {
+    public static final int DEFAULT_RULE_COUNT = 32;
     public static final String QUOTE_TAUTOLOGY_PATTERN =
             "['\"]\\s*(?:or|and)\\s+['\"]?\\w+['\"]?\\s*(?:=|like)\\s*['\"]?\\w+|['\"]\\w+['\"]\\s*(?:=|like)\\s*['\"]?\\w+['\"]?";
     public static final String NUMERIC_TAUTOLOGY_PATTERN =
@@ -47,58 +48,89 @@ public class RuleService {
         Timestamp now = new Timestamp(System.currentTimeMillis());
         List<DetectionRule> defaults = new ArrayList<>();
         defaults.add(new DetectionRule(1, orgId, "sqli", "\\bunion\\b[\\s\\S]{0,40}\\bselect\\b", 80, true,
-                "UNION SELECT - appends attacker query to read other tables", now));
+                "[CRS 942200] UNION SELECT - appends attacker query to read other tables", now));
         defaults.add(new DetectionRule(2, orgId, "sqli", QUOTE_TAUTOLOGY_PATTERN, 75, true,
-                "Quote-based tautology - ' OR '1'='1 (breaks out of a string, forces TRUE)", now));
+                "[CRS 942100] Quote-based tautology - ' OR '1'='1 / '1'='1'", now));
         defaults.add(new DetectionRule(3, orgId, "sqli", NUMERIC_TAUTOLOGY_PATTERN, 70, true,
-                "Numeric tautology - OR 1=1 (injection into a numeric context)", now));
+                "[CRS 942110] Numeric tautology - OR 1=1 / bare 1=1", now));
         defaults.add(new DetectionRule(4, orgId, "sqli", "['\"]\\s*(?:--|#|/\\*)", 60, true,
-                "Quote followed by SQL comment - admin'-- (cuts off the rest of the query)", now));
+                "[CRS 942120] Quote followed by SQL comment - admin'--", now));
         defaults.add(new DetectionRule(5, orgId, "sqli",
                 ";\\s*(?:drop\\s+(?:table|database)|truncate\\s+table|delete\\s+from|insert\\s+into|update\\s+\\w+\\s+set|alter\\s+table|create\\s+(?:table|user))",
-                85, true, "Stacked query - ; DROP TABLE ... (runs a second, destructive statement)", now));
+                85, true, "[CRS 942260] Stacked SQL query - ; DROP TABLE / DELETE FROM", now));
         defaults.add(new DetectionRule(6, orgId, "sqli",
                 "\\b(?:sleep\\s*\\(\\s*\\d+|benchmark\\s*\\(|pg_sleep\\s*\\(|waitfor\\s+delay)", 80, true,
-                "Time-based blind SQLi - SLEEP()/BENCHMARK()/WAITFOR DELAY", now));
+                "[CRS 942270] Time-based blind SQLi - SLEEP()/BENCHMARK()/WAITFOR DELAY", now));
         defaults.add(new DetectionRule(7, orgId, "sqli",
                 "\\b(?:information_schema|sqlite_master|pg_catalog|mysql\\.user)\\b", 70, true,
-                "Schema reconnaissance - reading the database catalog", now));
+                "[CRS 942360] Schema reconnaissance - reading database catalog", now));
         defaults.add(new DetectionRule(8, orgId, "sqli",
                 "\\b(?:extractvalue|updatexml|load_file)\\s*\\(|into\\s+(?:out|dump)file", 75, true,
-                "Error-based / file-access SQL functions", now));
+                "[CRS 942190] Error-based / file-access SQL functions", now));
         defaults.add(new DetectionRule(9, orgId, "sqli", "\\bselect\\b[\\s\\S]{1,60}\\bfrom\\b", 40, true,
-                "Weak signal - SELECT ... FROM in user input (blocks only with another match)", now));
+                "[CRS 942130] Weak SQL signal - SELECT ... FROM (needs corroboration)", now));
 
         defaults.add(new DetectionRule(10, orgId, "xss", "<\\s*script\\b", 80, true,
-                "<script> tag injection", now));
+                "[CRS 941100] <script> tag injection", now));
         defaults.add(new DetectionRule(11, orgId, "xss",
                 "\\bon(?:error|load|click|mouseover|mouseenter|focus|blur|toggle|begin|start|animationstart|pointerover)\\s*=",
-                65, true, "Inline event handler - onerror=, onload=, onclick= ...", now));
+                65, true, "[CRS 941110] Inline event handler - onerror=, onload=, onclick=", now));
         defaults.add(new DetectionRule(12, orgId, "xss", "\\b(?:javascript|vbscript)\\s*:", 70, true,
-                "javascript: / vbscript: URL scheme", now));
+                "[CRS 941130] javascript: / vbscript: URL scheme", now));
         defaults.add(new DetectionRule(13, orgId, "xss", "<\\s*(?:iframe|object|embed)\\b", 60, true,
-                "<iframe>/<object>/<embed> injection", now));
+                "[CRS 941140] <iframe>/<object>/<embed> injection", now));
         defaults.add(new DetectionRule(14, orgId, "xss", "data\\s*:\\s*text/html", 60, true,
-                "data:text/html URL (inline HTML document)", now));
+                "[CRS 941180] data:text/html inline HTML document", now));
         defaults.add(new DetectionRule(15, orgId, "xss", "document\\s*\\.\\s*(?:cookie|write|location)", 60, true,
-                "Cookie theft / DOM manipulation - document.cookie, .write, .location", now));
+                "[CRS 941160] Cookie theft / DOM manipulation - document.cookie/.write", now));
         defaults.add(new DetectionRule(16, orgId, "xss", "\\b(?:alert|prompt|confirm|eval)\\s*\\(", 40, true,
-                "JS probe functions - alert()/prompt()/eval() (weak alone)", now));
+                "[CRS 941320] JS probe functions - alert()/eval() (weak alone)", now));
 
         defaults.add(new DetectionRule(17, orgId, "path_traversal", "\\.\\.[\\\\/]", 55, true,
-                "../ or ..\\ - directory climb", now));
+                "[CRS 930100] ../ or ..\\ directory climb", now));
         defaults.add(new DetectionRule(18, orgId, "path_traversal", "(?:\\.\\.[\\\\/]){2,}", 80, true,
-                "Repeated ../../ - deep traversal toward the filesystem root", now));
+                "[CRS 930105] Repeated ../../ deep traversal toward root", now));
         defaults.add(new DetectionRule(19, orgId, "path_traversal",
                 "(?:^|[\\\\/=])(?:etc[\\\\/](?:passwd|shadow|hosts|group)|proc[\\\\/]self[\\\\/]\\w+|boot\\.ini|windows[\\\\/](?:win\\.ini|system32)|var[\\\\/]log[\\\\/])",
-                85, true, "Well-known sensitive files - /etc/passwd, win.ini, /proc/self/...", now));
+                85, true, "[CRS 930110] OS restricted files - /etc/passwd, win.ini, /proc/self", now));
         defaults.add(new DetectionRule(20, orgId, "path_traversal",
                 "[\\\\/]\\.(?:env|git|svn|htaccess|htpasswd|ssh|aws)(?:[\\\\/\\s?]|$)", 70, true,
-                "Hidden config/credential files - /.env, /.git/, /.ssh/", now));
+                "[CRS 930120] Restricted dot-files - /.env, /.git/, /.ssh/", now));
         defaults.add(new DetectionRule(21, orgId, "path_traversal", "\\x00", 55, true,
-                "Null byte - used to truncate file extensions (file.php%00.jpg)", now));
+                "[CRS 920270] Null byte extension truncation (%00)", now));
         defaults.add(new DetectionRule(22, orgId, "path_traversal", "\\b(?:file|php|zip|expect|gopher|phar)://", 60, true,
-                "File/protocol wrapper - file://, php://, expect:// (LFI/SSRF)", now));
+                "[CRS 930130] LFI/SSRF protocol wrapper - file://, php://, expect://", now));
+
+        defaults.add(new DetectionRule(23, orgId, "other",
+                "(?:;|&&|\\|\\||\\|)\\s*(?:cat|ls|id|whoami|uname|pwd|wget|curl|nc|ncat|bash|sh|chmod|chown|python|perl|ruby)\\b|`[^`]+`|\\$\\([^)]+\\)|/bin/(?:ba)?sh\\b",
+                85, true, "[CRS 932100] Unix OS command injection (; cat, | whoami, $(...))", now));
+        defaults.add(new DetectionRule(24, orgId, "other",
+                "(?:&|\\||&&)\\s*(?:dir|type|whoami|net\\s+user|ipconfig|systeminfo)\\b|\\b(?:cmd\\.exe|powershell(?:\\.exe)?|wscript|cscript)\\b",
+                85, true, "[CRS 932110] Windows cmd / PowerShell command injection", now));
+        defaults.add(new DetectionRule(25, orgId, "other",
+                "(?:169\\.254\\.169\\.254|metadata\\.google\\.internal|100\\.100\\.100\\.200)",
+                80, true, "[CRS 934100] SSRF cloud metadata endpoint probe", now));
+        defaults.add(new DetectionRule(26, orgId, "other",
+                "<\\?(?:php|=)|<%[=@]?|\\{\\{[^{}]*\\}\\}|\\$\\{jndi:|\\bRuntime\\.getRuntime\\s*\\(",
+                80, true, "[CRS 933100] Server-side code / SSTI / JNDI injection", now));
+        defaults.add(new DetectionRule(27, orgId, "xss",
+                "<\\s*(?:svg|body|marquee|details|video|audio)\\b[^>]*\\bon\\w+\\s*=",
+                75, true, "[CRS 941170] HTML5 tag with inline event vector (<svg onload=...>)", now));
+        defaults.add(new DetectionRule(28, orgId, "sqli",
+                "\\b(?:char|nchar|varchar|concat|group_concat|concat_ws)\\s*\\(|0x[0-9a-f]{6,}",
+                75, true, "[CRS 942140] SQL hex / char() / concat() evasion", now));
+        defaults.add(new DetectionRule(29, orgId, "sqli",
+                "\\b(?:having\\s+\\d+\\s*=\\s*\\d+|order\\s+by\\s+\\d{1,3}\\b|xp_cmdshell\\b)",
+                75, true, "[CRS 942290] SQL HAVING/ORDER BY enumeration or xp_cmdshell", now));
+        defaults.add(new DetectionRule(30, orgId, "other",
+                "(?:\\r|\\n|%0d|%0a)\\s*(?:set-cookie|location|content-type|http/1\\.)",
+                80, true, "[CRS 921110] HTTP header injection / CRLF response splitting", now));
+        defaults.add(new DetectionRule(31, orgId, "other",
+                "\\b(?:sqlmap|nikto|nessus|acunetix|dirbuster|gobuster|wfuzz|nuclei|masscan)\\b",
+                70, true, "[CRS 913100] Automated security scanner User-Agent", now));
+        defaults.add(new DetectionRule(32, orgId, "path_traversal",
+                "(?:file|page|include|template|path|doc|url)\\s*=\\s*https?://",
+                70, true, "[CRS 931100] Remote File Inclusion (RFI) URL parameter", now));
         return defaults;
     }
 

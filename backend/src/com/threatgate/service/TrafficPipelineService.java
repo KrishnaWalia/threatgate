@@ -76,7 +76,7 @@ public class TrafficPipelineService {
                         ip,
                         method,
                         url,
-                        result.getCategory(),
+                        toAttackLogCategory(result.getCategory()),
                         result.getRiskScore(),
                         "blocked",
                         result.getMatchedRuleId(),
@@ -115,7 +115,7 @@ public class TrafficPipelineService {
                     ip,
                     method,
                     url,
-                    result.getCategory(),
+                    toAttackLogCategory(result.getCategory()),
                     result.getRiskScore(),
                     "allowed",
                     result.getMatchedRuleId(),
@@ -142,6 +142,16 @@ public class TrafficPipelineService {
             return new WafDecision(fallbackLog, 100, "none", true, 503,
                     "Inspection unavailable - blocked by default: " + e.getMessage());
         }
+    }
+
+    private String toAttackLogCategory(String category) {
+        if (category == null) {
+            return "none";
+        }
+        return switch (category.toLowerCase()) {
+            case "sqli", "xss", "path_traversal", "brute_force", "none" -> category.toLowerCase();
+            default -> "none";
+        };
     }
 
     private AttackLog buildLog(
