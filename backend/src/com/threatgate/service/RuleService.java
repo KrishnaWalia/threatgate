@@ -108,7 +108,7 @@ public class RuleService {
                 "(?:&|\\||&&)\\s*(?:dir|type|whoami|net\\s+user|ipconfig|systeminfo)\\b|\\b(?:cmd\\.exe|powershell(?:\\.exe)?|wscript|cscript)\\b",
                 85, true, "[CRS 932110] Windows cmd / PowerShell command injection", now));
         defaults.add(new DetectionRule(25, orgId, "other",
-                "(?:169\\.254\\.169\\.254|metadata\\.google\\.internal|100\\.100\\.100\\.200)",
+                "(?:169\\.254\\.169\\.254|metadata\\.google\\.internal|100\\.100\\.100\\.200|https?://(?:127\\.0\\.0\\.1|localhost|0\\.0\\.0\\.0|\\[::1\\]|10\\.\\d+\\.\\d+\\.\\d+|192\\.168\\.\\d+\\.\\d+|172\\.(?:1[6-9]|2\\d|3[01])\\.\\d+\\.\\d+)(?::\\d+)?)",
                 80, true, "[CRS 934100] SSRF cloud metadata endpoint probe", now));
         defaults.add(new DetectionRule(26, orgId, "other",
                 "<\\?(?:php|=)|<%[=@]?|\\{\\{[^{}]*\\}\\}|\\$\\{jndi:|\\bRuntime\\.getRuntime\\s*\\(",
@@ -129,7 +129,7 @@ public class RuleService {
                 "\\b(?:sqlmap|nikto|nessus|acunetix|dirbuster|gobuster|wfuzz|nuclei|masscan)\\b",
                 70, true, "[CRS 913100] Automated security scanner User-Agent", now));
         defaults.add(new DetectionRule(32, orgId, "path_traversal",
-                "(?:file|page|include|template|path|doc|url)\\s*=\\s*https?://",
+                "(?:file|page|include|template|path|doc|url|uri|callback|webhook|redirect|next|dest|target|src)\\s*=\\s*https?://",
                 70, true, "[CRS 931100] Remote File Inclusion (RFI) URL parameter", now));
         return defaults;
     }
