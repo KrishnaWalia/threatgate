@@ -102,7 +102,7 @@ public class RuleService {
                 "[CRS 930130] LFI/SSRF protocol wrapper - file://, php://, expect://", now));
 
         defaults.add(new DetectionRule(23, orgId, "other",
-                "(?:;|&&|\\|\\||\\|)\\s*(?:cat|ls|id|whoami|uname|pwd|wget|curl|nc|ncat|bash|sh|chmod|chown|python|perl|ruby)\\b|`[^`]+`|\\$\\([^)]+\\)|/bin/(?:ba)?sh\\b",
+                "(?:;|&&|\\|\\||\\|)\\s*(?:cat|ls|id|whoami|uname|pwd|env|head|tail|awk|sed|grep|find|ps|kill|ping|echo|tar|wget|curl|nc|ncat|bash|sh|zsh|dash|chmod|chown|touch|mkdir|rm|cp|mv|tee|xargs|python|perl|ruby|php)\\b|`[^`]+`|\\$\\([^)]+\\)|/bin/(?:ba)?sh\\b",
                 85, true, "[CRS 932100] Unix OS command injection (; cat, | whoami, $(...))", now));
         defaults.add(new DetectionRule(24, orgId, "other",
                 "(?:&|\\||&&)\\s*(?:dir|type|whoami|net\\s+user|ipconfig|systeminfo)\\b|\\b(?:cmd\\.exe|powershell(?:\\.exe)?|wscript|cscript)\\b",
