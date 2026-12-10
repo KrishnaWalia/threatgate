@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 
 public class BruteForceService {
     private static final Pattern LOGIN_PATH_PATTERN =
-            Pattern.compile("/(login|signin|sign-in|auth)\\b", Pattern.CASE_INSENSITIVE);
+            Pattern.compile("/(login|signin|sign-in|auth(?:enticate)?)\\b", Pattern.CASE_INSENSITIVE);
 
     private final SlidingWindow failedLogins;
     private final SlidingWindow requestRate;
