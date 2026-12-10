@@ -25,6 +25,7 @@ public class DetectionEngine {
     private static final Pattern HTML_DEC_PATTERN = Pattern.compile("&#(\\d+);?");
     private static final Pattern HTML_NAMED_PATTERN = Pattern.compile("&(lt|gt|quot|apos|amp|sol|bsol);", Pattern.CASE_INSENSITIVE);
     private static final Pattern SQL_INLINE_COMMENT_PATTERN = Pattern.compile("/\\*[\\s\\S]*?\\*/");
+    private static final Pattern MYSQL_VERSION_COMMENT_PATTERN = Pattern.compile("/\\*!\\d*([\\s\\S]*?)\\*/");
     private static final Pattern WHITESPACE_COLLAPSE_PATTERN = Pattern.compile("\\s+");
 
     private static final Map<String, String> NAMED_ENTITIES = createNamedEntities();
@@ -66,6 +67,7 @@ public class DetectionEngine {
             }
             current = next;
         }
+        current = MYSQL_VERSION_COMMENT_PATTERN.matcher(current).replaceAll(" $1 ");
         current = SQL_INLINE_COMMENT_PATTERN.matcher(current).replaceAll(" ");
         return WHITESPACE_COLLAPSE_PATTERN.matcher(current).replaceAll(" ");
     }
