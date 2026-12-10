@@ -26,7 +26,7 @@ public class RuleService {
     public static final String QUOTE_TAUTOLOGY_PATTERN =
             "['\"]\\s*(?:or|and)\\s+['\"]?\\w+['\"]?\\s*(?:=|like)\\s*['\"]?\\w+|['\"]\\w+['\"]\\s*(?:=|like)\\s*['\"]?\\w+['\"]?";
     public static final String NUMERIC_TAUTOLOGY_PATTERN =
-            "\\b(?:or|and)\\s+\\d+\\s*=\\s*\\d+|(?:^|[\\s'\"(;,])\\d+\\s*=\\s*\\d+(?=$|[\\s'\")&;,-])";
+            "\\b(?:or|and)\\s+\\d+\\s*=\\s*\\d+|(?:^|[\\s'\"(;,=])\\d+\\s*=\\s*\\d+(?=$|[\\s'\")&;,-])";
 
     private static final Set<String> VALID_CATEGORIES = Set.of("sqli", "xss", "path_traversal", "other");
 
