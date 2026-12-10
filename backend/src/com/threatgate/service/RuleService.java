@@ -111,7 +111,7 @@ public class RuleService {
                 "(?:169\\.254\\.169\\.254|metadata\\.google\\.internal|100\\.100\\.100\\.200|https?://(?:127\\.0\\.0\\.1|localhost|0\\.0\\.0\\.0|\\[::1\\]|10\\.\\d+\\.\\d+\\.\\d+|192\\.168\\.\\d+\\.\\d+|172\\.(?:1[6-9]|2\\d|3[01])\\.\\d+\\.\\d+)(?::\\d+)?)",
                 80, true, "[CRS 934100] SSRF cloud metadata endpoint probe", now));
         defaults.add(new DetectionRule(26, orgId, "other",
-                "<\\?(?:php|=)|<%[=@]?|\\{\\{[^{}]*\\}\\}|\\$\\{jndi:|\\bRuntime\\.getRuntime\\s*\\(",
+                "<\\?(?:php|=)|<%[=@]?|\\{\\{[^{}]*\\}\\}|\\$\\{[^}]{1,120}\\}|\\bRuntime\\.getRuntime\\s*\\(",
                 80, true, "[CRS 933100] Server-side code / SSTI / JNDI injection", now));
         defaults.add(new DetectionRule(27, orgId, "xss",
                 "<\\s*(?:svg|body|marquee|details|video|audio)\\b[^>]*\\bon\\w+\\s*=",
