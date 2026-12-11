@@ -25,6 +25,14 @@ export default function Sidebar() {
             Live Feed
           </NavLink>
           <NavLink
+            to="/inspect"
+            className={({ isActive }) =>
+              `${linkBase} ${isActive ? 'bg-surface2 text-ink' : 'text-muted hover:text-ink hover:bg-surface2'}`
+            }
+          >
+            Inspect Request
+          </NavLink>
+          <NavLink
             to="/rules"
             className={({ isActive }) =>
               `${linkBase} ${isActive ? 'bg-surface2 text-ink' : 'text-muted hover:text-ink hover:bg-surface2'}`

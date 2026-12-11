@@ -16,6 +16,8 @@ export default function Rules() {
   const [rules, setRules] = useState([]);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [newRule, setNewRule] = useState({ category: 'other', pattern: '', weight: '75', description: '' });
+  const [adding, setAdding] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -29,8 +31,6 @@ export default function Rules() {
 
   useEffect(() => { load(); }, [load]);
 
-  // Rules are data: flipping a switch here changes how the very next
-  // proxied request is judged — no restart.
   async function patch(id, body) {
     setBusyId(id);
     try {
@@ -44,17 +44,108 @@ export default function Rules() {
     }
   }
 
+  async function handleAddRule(e) {
+    e.preventDefault();
+    setAdding(true);
+    try {
+      const { data } = await http.post('/api/dashboard/rules', {
+        category: newRule.category,
+        pattern: newRule.pattern,
+        weight: parseInt(newRule.weight, 10) || 50,
+        description: newRule.description,
+      });
+      setRules((prev) => [...prev, data.rule]);
+      setNewRule({ category: 'other', pattern: '', weight: '75', description: '' });
+      setError('');
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not add rule.');
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  async function handleDelete(id) {
+    setBusyId(id);
+    try {
+      await http.delete(`/api/dashboard/rules/${id}`);
+      setRules((prev) => prev.filter((r) => r.id !== id));
+      setError('');
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not delete rule.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   return (
     <div className="flex min-h-screen bg-base">
       <Sidebar />
-      <main className="flex-1 p-6 space-y-5 max-w-[1100px]">
+      <main className="flex-1 p-6 space-y-5 max-w-[1150px]">
         <div>
           <h1 className="text-lg font-semibold">Detection rules</h1>
           <p className="text-sm text-muted">
-            The regex rules the WAF runs on every request. A request is blocked when its combined risk score reaches the threshold.
-            {isAdmin ? ' Toggle a rule or change its weight — it applies instantly.' : ' Read-only for viewers.'}
+            OWASP CRS regex rules run on every request. A request is blocked when its combined risk score reaches 50.
+            {isAdmin ? ' Toggle a rule, change its weight, or add a custom regex — it applies instantly.' : ' Read-only for viewers.'}
           </p>
         </div>
+
+        {isAdmin && (
+          <form onSubmit={handleAddRule} className="bg-surface border border-border rounded-lg p-4 grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+            <div>
+              <label className="block text-xs font-mono text-muted mb-1">Category</label>
+              <select
+                value={newRule.category}
+                onChange={(e) => setNewRule({ ...newRule, category: e.target.value })}
+                className="w-full bg-surface2 border border-border rounded-md px-2.5 py-1.5 text-sm font-mono text-ink"
+              >
+                <option value="sqli">sqli</option>
+                <option value="xss">xss</option>
+                <option value="path_traversal">path_traversal</option>
+                <option value="other">other</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-mono text-muted mb-1">Regex pattern</label>
+              <input
+                type="text"
+                required
+                value={newRule.pattern}
+                onChange={(e) => setNewRule({ ...newRule, pattern: e.target.value })}
+                placeholder="\bforbidden\b"
+                className="w-full bg-surface2 border border-border rounded-md px-2.5 py-1.5 text-sm font-mono text-ink"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-mono text-muted mb-1">Description</label>
+              <input
+                type="text"
+                required
+                value={newRule.description}
+                onChange={(e) => setNewRule({ ...newRule, description: e.target.value })}
+                placeholder="Custom probe"
+                className="w-full bg-surface2 border border-border rounded-md px-2.5 py-1.5 text-sm text-ink"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-mono text-muted mb-1">Weight (1–100)</label>
+              <input
+                type="number"
+                min="1"
+                max="100"
+                value={newRule.weight}
+                onChange={(e) => setNewRule({ ...newRule, weight: e.target.value })}
+                className="w-full bg-surface2 border border-border rounded-md px-2.5 py-1.5 text-sm font-mono text-ink"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={adding}
+              className="bg-brand hover:bg-brand/90 text-base font-medium rounded-md px-4 py-1.5 text-sm transition-colors disabled:opacity-60"
+            >
+              {adding ? 'Adding…' : 'Add rule'}
+            </button>
+          </form>
+        )}
 
         {error && (
           <div className="text-sm text-danger bg-danger/10 border border-danger/30 rounded-md px-3 py-2">{error}</div>
@@ -69,7 +160,7 @@ export default function Rules() {
                 <th className="px-4 py-3">What it catches</th>
                 <th className="px-4 py-3">Pattern</th>
                 <th className="px-4 py-3 w-20">Weight</th>
-                <th className="px-4 py-3 w-20">Active</th>
+                <th className="px-4 py-3 w-24">Active</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -82,7 +173,7 @@ export default function Rules() {
                     </span>
                   </td>
                   <td className="px-4 py-3">{r.description}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-muted max-w-[280px] truncate" title={r.pattern}>{r.pattern}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-muted max-w-[260px] truncate" title={r.pattern}>{r.pattern}</td>
                   <td className="px-4 py-3">
                     {isAdmin ? (
                       <input
@@ -97,7 +188,7 @@ export default function Rules() {
                       <span className="font-mono">{r.weight}</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 flex items-center gap-2">
                     <button
                       disabled={!isAdmin || busyId === r.id}
                       onClick={() => patch(r.id, { is_active: !r.is_active })}
@@ -107,6 +198,15 @@ export default function Rules() {
                     >
                       {r.is_active ? 'on' : 'off'}
                     </button>
+                    {isAdmin && r.id > 32 && (
+                      <button
+                        disabled={busyId === r.id}
+                        onClick={() => handleDelete(r.id)}
+                        className="text-xs font-mono text-danger hover:underline"
+                      >
+                        del
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

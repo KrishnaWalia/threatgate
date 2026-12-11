@@ -34,7 +34,7 @@ export default function LiveFeed({ logs }) {
         <h2 className="text-sm font-medium">Live request feed</h2>
         <span className="flex items-center gap-1.5 text-xs text-muted font-mono">
           <span className="h-1.5 w-1.5 rounded-full bg-safe animate-pulse" />
-          streaming
+          live (3s)
         </span>
       </div>
 

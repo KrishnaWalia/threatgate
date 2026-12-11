@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
+import Inspect from './pages/Inspect';
 import BlockedIps from './pages/BlockedIps';
 import Rules from './pages/Rules';
 
@@ -24,6 +25,14 @@ function Shell() {
         element={
           <ProtectedRoute>
             <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/inspect"
+        element={
+          <ProtectedRoute>
+            <Inspect />
           </ProtectedRoute>
         }
       />

@@ -50,16 +50,16 @@ export default function Landing() {
 
         <div className="grid sm:grid-cols-3 gap-4 mt-16">
           <Feature
-            title="Detection engine"
-            desc="Rules-as-data scoring for SQLi, XSS, and path traversal — tunable without a redeploy."
+            title="OWASP CRS engine"
+            desc="32 compiled OWASP Core Rule Set checks for SQLi, XSS, path traversal, RCE, SSRF, and CRLF — tunable live."
           />
           <Feature
             title="Live dashboard"
-            desc="Every request decision streams in over Socket.io the moment it happens."
+            desc="Real-time request feed, charts, and interactive HTTP inspector backed by Java & MySQL/H2."
           />
           <Feature
             title="Role-based access"
-            desc="JWT + bcrypt auth with admin vs. viewer roles enforced at the API, not just the UI."
+            desc="Salted SHA-256 auth with admin vs. viewer roles enforced at the Java API, not just the UI."
           />
         </div>
       </main>
