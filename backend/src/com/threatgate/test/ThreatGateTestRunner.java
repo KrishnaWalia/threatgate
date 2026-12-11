@@ -14,6 +14,8 @@ import com.threatgate.model.InspectionRequest;
 import com.threatgate.model.InspectionResult;
 import com.threatgate.model.Organization;
 import com.threatgate.model.User;
+import com.threatgate.server.JsonCodec;
+import com.threatgate.server.WebApiServer;
 import com.threatgate.service.AuthService;
 import com.threatgate.service.BruteForceService;
 import com.threatgate.service.DetectionEngine;
@@ -24,8 +26,14 @@ import com.threatgate.service.RuleService;
 import com.threatgate.service.SlidingWindow;
 import com.threatgate.service.ThreatGateFacade;
 import com.threatgate.service.TrafficPipelineService;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileWriter;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,6 +75,7 @@ public final class ThreatGateTestRunner {
             runFileIoTests(facade, testDataDir);
             runJdbcAndPersistenceReloadTests(facade, admin, testDataDir, isolatedConfigPath, examplePath);
             runTryMode500Test(testDataDir, examplePath);
+            runWebApiBridgeTests(facade);
 
             System.out.printf("%n>>> ALL %d THREATGATE VERIFICATION ASSERTIONS PASSED SUCCESSFULLY! <<<%n", passCount);
         } finally {
@@ -644,6 +653,89 @@ public final class ThreatGateTestRunner {
                     "Test 10.4: Try Mode persisted >=500 attack_logs and >=2 auto-blocked IPs into H2 JDBC");
         } finally {
             tryFacade.shutdown();
+        }
+    }
+
+    private static void runWebApiBridgeTests(ThreatGateFacade facade) throws Exception {
+        WebApiServer server = new WebApiServer(facade, 0);
+        server.start();
+        String baseUrl = "http://127.0.0.1:" + server.getPort();
+        try {
+            String loginBody = JsonCodec.stringify(Map.of(
+                    "email", AuthService.DEFAULT_ADMIN_EMAIL,
+                    "password", AuthService.DEFAULT_ADMIN_PASSWORD
+            ));
+            HttpResponse loginRes = sendHttp(baseUrl + "/api/auth/login", "POST", loginBody, null);
+            Map<String, Object> loginJson = JsonCodec.parseObject(loginRes.body);
+            String adminToken = String.valueOf(loginJson.get("token"));
+            assertCondition(loginRes.status == 200 && adminToken != null && !adminToken.isEmpty(),
+                    "Test 11.1: WebApiServer POST /api/auth/login issued Bearer token");
+
+            HttpResponse statsRes = sendHttp(baseUrl + "/api/dashboard/stats", "GET", null, adminToken);
+            Map<String, Object> statsJson = JsonCodec.parseObject(statsRes.body);
+            assertCondition(statsRes.status == 200 && statsJson.containsKey("totalRequests"),
+                    "Test 11.2: WebApiServer GET /api/dashboard/stats returned live stats JSON");
+
+            String inspectBody = JsonCodec.stringify(Map.of(
+                    "ip_address", "198.51.100.77",
+                    "method", "POST",
+                    "path", "/api/users?id=1' '1'='1"
+            ));
+            HttpResponse inspectRes = sendHttp(baseUrl + "/api/waf/inspect", "POST", inspectBody, adminToken);
+            Map<String, Object> inspectJson = JsonCodec.parseObject(inspectRes.body);
+            assertCondition(inspectRes.status == 200 && Boolean.TRUE.equals(inspectJson.get("blocked")),
+                    "Test 11.3: WebApiServer POST /api/waf/inspect blocked SQLi payload");
+
+            String viewerLoginBody = JsonCodec.stringify(Map.of(
+                    "email", AuthService.DEFAULT_VIEWER_EMAIL,
+                    "password", AuthService.DEFAULT_VIEWER_PASSWORD
+            ));
+            String viewerToken = String.valueOf(JsonCodec.parseObject(
+                    sendHttp(baseUrl + "/api/auth/login", "POST", viewerLoginBody, null).body).get("token"));
+            HttpResponse viewerBlockedRes = sendHttp(baseUrl + "/api/dashboard/blocked-ips", "GET", null, viewerToken);
+            assertCondition(viewerBlockedRes.status == 403,
+                    "Test 11.4: WebApiServer enforced HTTP 403 RBAC on viewer accessing blocked-ips");
+        } finally {
+            server.stop();
+        }
+    }
+
+    private static HttpResponse sendHttp(String url, String method, String body, String token) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
+        conn.setRequestMethod(method);
+        conn.setRequestProperty("Content-Type", "application/json");
+        if (token != null) {
+            conn.setRequestProperty("Authorization", "Bearer " + token);
+        }
+        if (body != null) {
+            conn.setDoOutput(true);
+            try (OutputStream out = conn.getOutputStream()) {
+                out.write(body.getBytes(StandardCharsets.UTF_8));
+            }
+        }
+        int status = conn.getResponseCode();
+        InputStream stream = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
+        String respBody = "";
+        if (stream != null) {
+            try (InputStream in = stream; ByteArrayOutputStream buf = new ByteArrayOutputStream()) {
+                byte[] chunk = new byte[2048];
+                int n;
+                while ((n = in.read(chunk)) != -1) {
+                    buf.write(chunk, 0, n);
+                }
+                respBody = buf.toString(StandardCharsets.UTF_8);
+            }
+        }
+        return new HttpResponse(status, respBody);
+    }
+
+    private static final class HttpResponse {
+        private final int status;
+        private final String body;
+
+        private HttpResponse(int status, String body) {
+            this.status = status;
+            this.body = body;
         }
     }
 

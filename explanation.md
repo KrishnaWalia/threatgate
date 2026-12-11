@@ -2,7 +2,7 @@
 
 > **What this file is:** A complete, plain-English walkthrough of the entire **ThreatGate** project designed for quick revision and oral **viva** preparation. It explains what ThreatGate does, how every request flows through the system, every database table, all **51 Java files**, every **Java syllabus topic (Lectures 9–30)**, **500-request Try Mode**, the **61 automated test assertions**, and ready-to-speak **Viva Q&As**.
 
-> **Current feature scope (December update):** the console was slimmed to the fully working, low-data features only: Sign-In/RBAC, Inspect Request, Try Mode (500 requests), Dashboard, Live Feed, Detection Rules, Blocked IPs and Database Explorer. The multithreading, thread-state, File I/O and benchmark classes remain in the code and are exercised by Try Mode and `./test-backend.sh` (81 assertions), but they no longer have their own menus. The WAF now blocks bare tautologies like `/api/ 1=1` and fails closed (HTTP 503, blocked) if the database is unreachable.
+> **Current feature scope (December update):** the console was slimmed to the fully working, low-data features only: Sign-In/RBAC, Inspect Request, Try Mode (500 requests), Dashboard, Live Feed, Detection Rules, Blocked IPs and Database Explorer. The multithreading, thread-state, File I/O and benchmark classes remain in the code and are exercised by Try Mode and `./test-backend.sh` (85 assertions), but they no longer have their own menus. The WAF now blocks bare tautologies like `/api/ 1=1` and fails closed (HTTP 503, blocked) if the database is unreachable.
 
 ---
 
@@ -30,7 +30,7 @@ Think of a WAF like a **security checkpoint** standing in front of a web applica
 | **Block Threshold** | `risk_score >= 50` blocks a request |
 | **Brute-Force Thresholds** | `5` failed logins / `60s`, `> 100` requests / `10s`, or `8` malicious attack strikes / `60s` triggers a `300s` (5-min) IP ban |
 | **Presentation Try Mode** | Generates & inspects **500 realistic HTTP requests** across 4 consumer threads (`[2]` at Sign-In or `[4]` in Console) |
-| **Automated Verification** | `ThreatGateTestRunner` runs **81 assertions** live against Embedded H2 JDBC via `./test-backend.sh` |
+| **Automated Verification** | `ThreatGateTestRunner` runs **85 assertions** live against Embedded H2 JDBC via `./test-backend.sh` |
 | **Strict Code Style Rules** | Zero comments in `.java` files; explicit single-class imports only (zero `*` wildcards); `.sh` files use LF endings and zero comments after `#!/usr/bin/env bash` |
 
 ---
@@ -654,7 +654,7 @@ classDiagram
 | **`model`** *(15)* | `Identifiable`, `DataRepository`, `GenericStore`, `CsvCodec`, `Organization`, `User`, `DetectionRule`, `AttackLog`, `BlockedIp`, `InspectionRequest`, `RuleMatch`, `InspectionResult`, `CategoryCount`, `TimelineBucket`, `DashboardStats` | Entities (`Identifiable`), generic store, CSV codec, request/result/analytics DTOs |
 | **`db`** *(11)* | `RowMapper`, `StatementBinder`, `JdbcTemplateHelper`, `DatabaseConfig`, `DatabaseConnection`, `SchemaInitializer`, `OrgJdbcDao`, `UserJdbcDao`, `RuleJdbcDao`, `AttackLogJdbcDao`, `BlockedIpJdbcDao` | JDBC driver loading, `db.properties`, auto schema/seed, all 5 table DAOs |
 | **`service`** *(17)* | `PasswordUtil`, `RequestValidator`, `RuleMatcher`, `AuthService`, `RuleService`, `DetectionEngine`, `SlidingWindow`, `BruteForceService`, `AttackLogService`, `DashboardService`, `RequestBuffer`, `TrafficProducerWorker`, `TrafficConsumerWorker`, `ExpirySweeperWorker`, `TrafficPipelineService`, `FilePersistenceService`, `ThreatGateFacade` | Password security, 22 rules, normalization & scoring, brute force windows, Streams analytics, multithreading workers, file I/O, unified facade |
-| **`test`** *(1)* | `ThreatGateTestRunner` | Automated 81-assertion verification suite running live against Embedded H2 JDBC |
+| **`test`** *(1)* | `ThreatGateTestRunner` | Automated 85-assertion verification suite running live against Embedded H2 JDBC |
 
 ### Scripts, Libraries, Config, Schema & Frontend
 
@@ -715,11 +715,11 @@ When you trigger Try Mode (Sign-In `[2]` or Console `[4]`):
 4. Open **`[6]` Blocked IPs Management** to show the 4 auto-banned IPs and unblock one (demonstrating RBAC & window reset).
 5. Open **`[3]` Inspect Single HTTP Request** and type `/api/ 1=1` to show it is **BLOCKED (HTTP 403, sqli, risk 70)**, then a clean `/search?q=hello` to show **ALLOWED (HTTP 200)**.
 6. Open **`[7]` Database Explorer -> `[1]` Overview** (or open `mysql>` / MySQL Workbench) to show live rows saved in MySQL (`orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`).
-7. Exit (`[9]`) and run `./test-backend.sh` to show **all 81 automated assertions passing**.
+7. Exit (`[9]`) and run `./test-backend.sh` to show **all 85 automated assertions passing**.
 
 ---
 
-## 10. Automated Verification Suite (`ThreatGateTestRunner` — 81 Assertions)
+## 10. Automated Verification Suite (`ThreatGateTestRunner` — 85 Assertions)
 
 Running `./test-backend.sh` executes `com.threatgate.test.ThreatGateTestRunner` against a clean temporary Embedded H2 database directory (`backend/data/test_suite_run`, deleted automatically after the run):
 
