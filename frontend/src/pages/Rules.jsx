@@ -1,14 +1,14 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import Sidebar from '../components/Sidebar';
 import http from '../api/http';
 import { useAuth } from '../context/AuthContext';
 
 const CATEGORY_LABEL = { sqli: 'SQL Injection', xss: 'XSS', path_traversal: 'Path Traversal', other: 'Other' };
 const CATEGORY_STYLE = {
-  sqli: 'bg-danger/15 text-danger',
-  xss: 'bg-warn/15 text-warn',
-  path_traversal: 'bg-brand/15 text-brand',
-  other: 'bg-surface2 text-muted',
+  sqli: 'bg-danger/15 text-danger border border-danger/30',
+  xss: 'bg-warn/15 text-warn border border-warn/30',
+  path_traversal: 'bg-brand/15 text-brand border border-brand/30',
+  other: 'bg-accent/15 text-accent border border-accent/30',
 };
 
 export default function Rules() {
@@ -16,6 +16,8 @@ export default function Rules() {
   const [rules, setRules] = useState([]);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [search, setSearch] = useState('');
+  const [catFilter, setCatFilter] = useState('all');
   const [newRule, setNewRule] = useState({ category: 'other', pattern: '', weight: '75', description: '' });
   const [adding, setAdding] = useState(false);
 
@@ -30,6 +32,21 @@ export default function Rules() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return rules.filter((r) => {
+      if (catFilter !== 'all' && r.category !== catFilter) return false;
+      if (!q) return true;
+      return (
+        (r.description || '').toLowerCase().includes(q) ||
+        (r.pattern || '').toLowerCase().includes(q) ||
+        String(r.id).includes(q)
+      );
+    });
+  }, [rules, search, catFilter]);
+
+  const activeCount = useMemo(() => rules.filter((r) => r.is_active).length, [rules]);
 
   async function patch(id, body) {
     setBusyId(id);
@@ -80,23 +97,48 @@ export default function Rules() {
   return (
     <div className="flex min-h-screen bg-base">
       <Sidebar />
-      <main className="flex-1 p-6 space-y-5 max-w-[1150px]">
-        <div>
-          <h1 className="text-lg font-semibold">Detection rules</h1>
-          <p className="text-sm text-muted">
-            OWASP CRS regex rules run on every request. A request is blocked when its combined risk score reaches 50.
-            {isAdmin ? ' Toggle a rule, change its weight, or add a custom regex — it applies instantly.' : ' Read-only for viewers.'}
-          </p>
+      <main className="flex-1 p-6 space-y-5 max-w-[1200px]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-semibold tracking-tight">OWASP CRS Detection Rules</h1>
+            <p className="text-sm text-muted">
+              {activeCount} of {rules.length} rules active. Block threshold: 50.
+              {isAdmin ? ' Live-tunable without restart.' : ' Read-only for viewers.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search CRS ID, regex…"
+              className="bg-surface border border-border rounded-lg px-3 py-1.5 text-xs font-mono text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-brand w-52"
+            />
+            <div className="flex rounded-lg border border-border overflow-hidden text-xs font-mono">
+              {['all', 'sqli', 'xss', 'path_traversal', 'other'].map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCatFilter(cat)}
+                  className={`px-2.5 py-1.5 transition-colors ${
+                    catFilter === cat ? 'bg-brand/20 text-brand' : 'bg-surface text-muted hover:text-ink'
+                  }`}
+                >
+                  {cat === 'all' ? 'All' : CATEGORY_LABEL[cat]}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         {isAdmin && (
-          <form onSubmit={handleAddRule} className="bg-surface border border-border rounded-lg p-4 grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+          <form onSubmit={handleAddRule} className="bg-surface/90 border border-border rounded-xl p-4 grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
             <div>
               <label className="block text-xs font-mono text-muted mb-1">Category</label>
               <select
                 value={newRule.category}
                 onChange={(e) => setNewRule({ ...newRule, category: e.target.value })}
-                className="w-full bg-surface2 border border-border rounded-md px-2.5 py-1.5 text-sm font-mono text-ink"
+                className="w-full bg-surface2 border border-border rounded-lg px-2.5 py-1.5 text-sm font-mono text-ink"
               >
                 <option value="sqli">sqli</option>
                 <option value="xss">xss</option>
@@ -112,7 +154,7 @@ export default function Rules() {
                 value={newRule.pattern}
                 onChange={(e) => setNewRule({ ...newRule, pattern: e.target.value })}
                 placeholder="\bforbidden\b"
-                className="w-full bg-surface2 border border-border rounded-md px-2.5 py-1.5 text-sm font-mono text-ink"
+                className="w-full bg-surface2 border border-border rounded-lg px-2.5 py-1.5 text-sm font-mono text-ink"
               />
             </div>
             <div>
@@ -123,7 +165,7 @@ export default function Rules() {
                 value={newRule.description}
                 onChange={(e) => setNewRule({ ...newRule, description: e.target.value })}
                 placeholder="Custom probe"
-                className="w-full bg-surface2 border border-border rounded-md px-2.5 py-1.5 text-sm text-ink"
+                className="w-full bg-surface2 border border-border rounded-lg px-2.5 py-1.5 text-sm text-ink"
               />
             </div>
             <div>
@@ -134,27 +176,27 @@ export default function Rules() {
                 max="100"
                 value={newRule.weight}
                 onChange={(e) => setNewRule({ ...newRule, weight: e.target.value })}
-                className="w-full bg-surface2 border border-border rounded-md px-2.5 py-1.5 text-sm font-mono text-ink"
+                className="w-full bg-surface2 border border-border rounded-lg px-2.5 py-1.5 text-sm font-mono text-ink"
               />
             </div>
             <button
               type="submit"
               disabled={adding}
-              className="bg-brand hover:bg-brand/90 text-base font-medium rounded-md px-4 py-1.5 text-sm transition-colors disabled:opacity-60"
+              className="bg-gradient-to-r from-brand to-accent hover:opacity-90 text-base font-semibold rounded-lg px-4 py-1.5 text-sm transition-all disabled:opacity-60"
             >
-              {adding ? 'Adding…' : 'Add rule'}
+              {adding ? 'Adding…' : '+ Add rule'}
             </button>
           </form>
         )}
 
         {error && (
-          <div className="text-sm text-danger bg-danger/10 border border-danger/30 rounded-md px-3 py-2">{error}</div>
+          <div className="text-sm text-danger bg-danger/10 border border-danger/30 rounded-xl px-3 py-2">{error}</div>
         )}
 
-        <div className="bg-surface border border-border rounded-lg overflow-hidden">
+        <div className="bg-surface/90 border border-border rounded-xl overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-muted uppercase tracking-wide font-mono border-b border-border">
+              <tr className="text-left text-xs text-muted uppercase tracking-wide font-mono border-b border-border bg-surface2/40">
                 <th className="px-4 py-3 w-12">ID</th>
                 <th className="px-4 py-3">Category</th>
                 <th className="px-4 py-3">What it catches</th>
@@ -163,12 +205,12 @@ export default function Rules() {
                 <th className="px-4 py-3 w-24">Active</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
-              {rules.map((r) => (
-                <tr key={r.id} className={r.is_active ? '' : 'opacity-50'}>
+            <tbody className="divide-y divide-border/70">
+              {filtered.map((r) => (
+                <tr key={r.id} className={`transition-colors hover:bg-surface2/40 ${r.is_active ? '' : 'opacity-45'}`}>
                   <td className="px-4 py-3 font-mono text-muted">{r.id}</td>
                   <td className="px-4 py-3">
-                    <span className={`text-[11px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded ${CATEGORY_STYLE[r.category]}`}>
+                    <span className={`text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded ${CATEGORY_STYLE[r.category]}`}>
                       {CATEGORY_LABEL[r.category] || r.category}
                     </span>
                   </td>
@@ -182,7 +224,7 @@ export default function Rules() {
                           const w = parseInt(e.target.value, 10);
                           if (w >= 1 && w <= 100 && w !== r.weight) patch(r.id, { weight: w });
                         }}
-                        className="w-16 bg-base border border-border rounded px-2 py-1 font-mono text-xs"
+                        className="w-16 bg-base border border-border rounded-md px-2 py-1 font-mono text-xs"
                       />
                     ) : (
                       <span className="font-mono">{r.weight}</span>
@@ -192,7 +234,7 @@ export default function Rules() {
                     <button
                       disabled={!isAdmin || busyId === r.id}
                       onClick={() => patch(r.id, { is_active: !r.is_active })}
-                      className={`text-xs font-mono px-2 py-1 rounded border ${
+                      className={`text-xs font-mono px-2.5 py-1 rounded-md border transition-colors ${
                         r.is_active ? 'border-safe/40 text-safe bg-safe/10' : 'border-border text-muted'
                       } disabled:cursor-not-allowed`}
                     >

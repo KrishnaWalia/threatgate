@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import Sidebar from '../components/Sidebar';
 import http from '../api/http';
 
@@ -10,6 +10,7 @@ function formatDate(ts) {
 export default function BlockedIps() {
   const [rows, setRows] = useState([]);
   const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
   const [removingId, setRemovingId] = useState(null);
   const [ipInput, setIpInput] = useState('');
   const [reasonInput, setReasonInput] = useState('');
@@ -31,6 +32,16 @@ export default function BlockedIps() {
     const timer = setInterval(load, 3000);
     return () => clearInterval(timer);
   }, [load]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return rows;
+    return rows.filter(
+      (r) =>
+        (r.ip_address || '').toLowerCase().includes(q) ||
+        (r.reason || '').toLowerCase().includes(q)
+    );
+  }, [rows, search]);
 
   async function handleManualBlock(e) {
     e.preventDefault();
@@ -69,15 +80,24 @@ export default function BlockedIps() {
     <div className="flex min-h-screen bg-base">
       <Sidebar />
 
-      <main className="flex-1 p-6 space-y-5 max-w-[1000px]">
-        <div>
-          <h1 className="text-lg font-semibold">Blocked IPs</h1>
-          <p className="text-sm text-muted">
-            Admin-only. IPs auto-blocked by the brute-force/rate-limit logic, plus manual blocks.
-          </p>
+      <main className="flex-1 p-6 space-y-5 max-w-[1060px]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-semibold tracking-tight">Blocked IPs</h1>
+            <p className="text-sm text-muted">
+              Admin-only. {rows.length} active IP ban(s) enforced by sliding-window & manual rules.
+            </p>
+          </div>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter IP or reason…"
+            className="bg-surface border border-border rounded-lg px-3 py-1.5 text-xs font-mono text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-brand w-56"
+          />
         </div>
 
-        <form onSubmit={handleManualBlock} className="bg-surface border border-border rounded-lg p-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+        <form onSubmit={handleManualBlock} className="bg-surface/90 border border-border rounded-xl p-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
           <div>
             <label className="block text-xs font-mono text-muted mb-1">IP address</label>
             <input
@@ -86,7 +106,7 @@ export default function BlockedIps() {
               value={ipInput}
               onChange={(e) => setIpInput(e.target.value)}
               placeholder="203.0.113.50"
-              className="w-full bg-surface2 border border-border rounded-md px-3 py-1.5 text-sm font-mono text-ink"
+              className="w-full bg-surface2 border border-border rounded-lg px-3 py-1.5 text-sm font-mono text-ink"
             />
           </div>
           <div>
@@ -96,7 +116,7 @@ export default function BlockedIps() {
               value={reasonInput}
               onChange={(e) => setReasonInput(e.target.value)}
               placeholder="Manual admin block"
-              className="w-full bg-surface2 border border-border rounded-md px-3 py-1.5 text-sm text-ink"
+              className="w-full bg-surface2 border border-border rounded-lg px-3 py-1.5 text-sm text-ink"
             />
           </div>
           <div>
@@ -107,28 +127,28 @@ export default function BlockedIps() {
               max="525600"
               value={durationInput}
               onChange={(e) => setDurationInput(e.target.value)}
-              className="w-full bg-surface2 border border-border rounded-md px-3 py-1.5 text-sm font-mono text-ink"
+              className="w-full bg-surface2 border border-border rounded-lg px-3 py-1.5 text-sm font-mono text-ink"
             />
           </div>
           <button
             type="submit"
             disabled={blocking}
-            className="bg-danger/80 hover:bg-danger text-ink font-medium rounded-md px-4 py-1.5 text-sm transition-colors disabled:opacity-60"
+            className="bg-danger/85 hover:bg-danger text-ink font-semibold rounded-lg px-4 py-1.5 text-sm transition-colors disabled:opacity-60 shadow-dangerGlow"
           >
             {blocking ? 'Blocking…' : 'Block IP'}
           </button>
         </form>
 
         {error && (
-          <div className="text-sm text-danger bg-danger/10 border border-danger/30 rounded-md px-3 py-2">
+          <div className="text-sm text-danger bg-danger/10 border border-danger/30 rounded-xl px-3 py-2">
             {error}
           </div>
         )}
 
-        <div className="bg-surface border border-border rounded-lg overflow-hidden">
+        <div className="bg-surface/90 border border-border rounded-xl overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-muted uppercase tracking-wide font-mono border-b border-border">
+              <tr className="text-left text-xs text-muted uppercase tracking-wide font-mono border-b border-border bg-surface2/40">
                 <th className="px-4 py-3">IP address</th>
                 <th className="px-4 py-3">Reason</th>
                 <th className="px-4 py-3">Blocked at</th>
@@ -136,21 +156,27 @@ export default function BlockedIps() {
                 <th className="px-4 py-3"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
-              {rows.length === 0 && (
+            <tbody className="divide-y divide-border/70">
+              {filtered.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-muted">
                     No blocked IPs right now.
                   </td>
                 </tr>
               )}
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td className="px-4 py-3 font-mono">{row.ip_address}</td>
+              {filtered.map((row) => (
+                <tr key={row.id} className="hover:bg-surface2/40 transition-colors">
+                  <td className="px-4 py-3 font-mono text-brand">{row.ip_address}</td>
                   <td className="px-4 py-3 text-muted">{row.reason || '—'}</td>
-                  <td className="px-4 py-3 text-muted">{formatDate(row.blocked_at)}</td>
-                  <td className="px-4 py-3 text-muted">
-                    {row.expires_at ? formatDate(row.expires_at) : 'Permanent'}
+                  <td className="px-4 py-3 text-muted text-xs font-mono">{formatDate(row.blocked_at)}</td>
+                  <td className="px-4 py-3 text-xs font-mono">
+                    {row.expires_at ? (
+                      <span className="text-warn">{formatDate(row.expires_at)}</span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded bg-danger/15 text-danger border border-danger/30">
+                        Permanent
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <button

@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import http from '../api/http';
 
 const PRESETS = [
   {
-    label: 'Benign (O\'Brien)',
+    label: "Benign (O'Brien)",
+    tag: 'clean',
     method: 'GET',
     ip_address: '203.0.113.11',
     path: "/search?q=O'Brien",
@@ -13,6 +15,7 @@ const PRESETS = [
   },
   {
     label: 'SQLi (/api/ 1=1)',
+    tag: 'sqli',
     method: 'GET',
     ip_address: '198.51.100.20',
     path: '/api/ 1=1',
@@ -21,6 +24,7 @@ const PRESETS = [
   },
   {
     label: "SQLi ('1'='1')",
+    tag: 'sqli',
     method: 'POST',
     ip_address: '198.51.100.21',
     path: "/api/users?id=1' '1'='1",
@@ -29,6 +33,7 @@ const PRESETS = [
   },
   {
     label: 'XSS (Body <script>)',
+    tag: 'xss',
     method: 'POST',
     ip_address: '192.0.2.44',
     path: '/comments',
@@ -37,6 +42,7 @@ const PRESETS = [
   },
   {
     label: 'XSS (<svg onload>)',
+    tag: 'xss',
     method: 'GET',
     ip_address: '192.0.2.45',
     path: '/avatar?img=<svg onload=alert(1)>',
@@ -45,6 +51,7 @@ const PRESETS = [
   },
   {
     label: 'Traversal (..;/)',
+    tag: 'lfi',
     method: 'GET',
     ip_address: '203.0.113.50',
     path: '/static/..;/..;/config.yml',
@@ -53,6 +60,7 @@ const PRESETS = [
   },
   {
     label: 'OS Cmd (; cat /etc/passwd)',
+    tag: 'rce',
     method: 'GET',
     ip_address: '198.51.100.30',
     path: '/ping?host=127.0.0.1;cat /etc/passwd',
@@ -61,6 +69,7 @@ const PRESETS = [
   },
   {
     label: 'SSRF (169.254.169.254)',
+    tag: 'ssrf',
     method: 'GET',
     ip_address: '198.51.100.31',
     path: '/fetch?url=http://169.254.169.254/latest/meta-data/',
@@ -69,6 +78,7 @@ const PRESETS = [
   },
   {
     label: 'SSTI (${7*7})',
+    tag: 'ssti',
     method: 'GET',
     ip_address: '198.51.100.32',
     path: '/render?tpl=${7*7}',
@@ -77,6 +87,7 @@ const PRESETS = [
   },
   {
     label: 'CRLF (%0d%0aSet-Cookie)',
+    tag: 'crlf',
     method: 'GET',
     ip_address: '198.51.100.33',
     path: '/redirect?url=/home%0d%0aSet-Cookie:admin=1',
@@ -90,11 +101,12 @@ const CATEGORY_LABEL = {
   xss: 'XSS',
   path_traversal: 'Path Traversal',
   brute_force: 'Brute Force',
-  other: 'Other',
+  other: 'Other (CRS)',
   none: 'Normal',
 };
 
 export default function Inspect() {
+  const location = useLocation();
   const [form, setForm] = useState({
     ip_address: '127.0.0.1',
     method: 'GET',
@@ -105,17 +117,19 @@ export default function Inspect() {
     cookie: '',
     login_status: 0,
   });
+  const [activePreset, setActivePreset] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
+  const [history, setHistory] = useState([]);
   const [error, setError] = useState('');
 
-  async function handleInspect(e) {
-    e.preventDefault();
+  async function runInspection(payload) {
     setSubmitting(true);
     setError('');
     try {
-      const { data } = await http.post('/api/waf/inspect', form);
+      const { data } = await http.post('/api/waf/inspect', payload);
       setResult(data);
+      setHistory((prev) => [{ payload, data, at: new Date().toLocaleTimeString() }, ...prev].slice(0, 6));
     } catch (err) {
       setError(err.response?.data?.error || 'Could not inspect request.');
     } finally {
@@ -123,50 +137,87 @@ export default function Inspect() {
     }
   }
 
-  function applyPreset(preset) {
-    setForm((prev) => ({
-      ...prev,
+  useEffect(() => {
+    if (location.state && location.state.path) {
+      const nextForm = {
+        ip_address: location.state.ip_address || '127.0.0.1',
+        method: location.state.method || 'GET',
+        path: location.state.path,
+        body: '',
+        user_agent: location.state.user_agent || 'threatgate-web/1.0',
+        referer: '',
+        cookie: '',
+        login_status: 0,
+      };
+      setForm(nextForm);
+      runInspection(nextForm);
+    }
+  }, [location.state]);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    runInspection(form);
+  }
+
+  function applyAndRunPreset(preset) {
+    const nextForm = {
+      ...form,
       method: preset.method,
       ip_address: preset.ip_address,
       path: preset.path,
       body: preset.body,
       user_agent: preset.user_agent,
-    }));
-    setResult(null);
+    };
+    setActivePreset(preset.label);
+    setForm(nextForm);
+    runInspection(nextForm);
   }
+
+  const scorePct = result ? Math.min(100, Math.max(0, result.riskScore)) : 0;
 
   return (
     <div className="flex min-h-screen bg-base">
       <Sidebar />
-      <main className="flex-1 p-6 space-y-5 max-w-[1000px]">
+      <main className="flex-1 p-6 space-y-5 max-w-[1060px]">
         <div>
-          <h1 className="text-lg font-semibold">Inspect HTTP Request</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Interactive WAF Inspector</h1>
           <p className="text-sm text-muted">
-            Test any request against the 32 OWASP CRS rules and brute-force engine. Every decision is logged to your database.
+            Click any attack preset for an instant live check, or customize any field below. Every check persists to your DB.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {PRESETS.map((preset) => (
-            <button
-              key={preset.label}
-              type="button"
-              onClick={() => applyPreset(preset)}
-              className="text-xs font-mono px-2.5 py-1.5 rounded border border-border bg-surface hover:bg-surface2 text-muted hover:text-ink transition-colors"
-            >
-              {preset.label}
-            </button>
-          ))}
+        <div className="bg-surface/80 border border-border rounded-xl p-4">
+          <p className="text-[11px] font-mono uppercase tracking-wider text-muted mb-2.5">
+            1-Click Presentation Presets (auto-inspects immediately)
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {PRESETS.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => applyAndRunPreset(preset)}
+                className={`text-xs font-mono px-3 py-1.5 rounded-lg border transition-all ${
+                  activePreset === preset.label
+                    ? 'border-brand bg-brand/15 text-brand shadow-glow'
+                    : preset.tag === 'clean'
+                      ? 'border-safe/30 bg-safe/10 text-safe hover:bg-safe/20'
+                      : 'border-border bg-surface2/70 text-muted hover:text-ink hover:border-brand/40'
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <form onSubmit={handleInspect} className="bg-surface border border-border rounded-lg p-5 space-y-4">
+        <form onSubmit={handleInspectWrapper(handleSubmit)} className="bg-surface/90 backdrop-blur border border-border rounded-xl p-5 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-mono text-muted mb-1">HTTP Method</label>
               <select
                 value={form.method}
                 onChange={(e) => setForm({ ...form, method: e.target.value })}
-                className="w-full bg-surface2 border border-border rounded-md px-3 py-2 text-sm font-mono text-ink"
+                className="w-full bg-surface2 border border-border rounded-lg px-3 py-2 text-sm font-mono text-ink"
               >
                 <option value="GET">GET</option>
                 <option value="POST">POST</option>
@@ -181,7 +232,7 @@ export default function Inspect() {
                 required
                 value={form.ip_address}
                 onChange={(e) => setForm({ ...form, ip_address: e.target.value })}
-                className="w-full bg-surface2 border border-border rounded-md px-3 py-2 text-sm font-mono text-ink"
+                className="w-full bg-surface2 border border-border rounded-lg px-3 py-2 text-sm font-mono text-ink focus:outline-none focus:ring-1 focus:ring-brand"
               />
             </div>
             <div>
@@ -189,7 +240,7 @@ export default function Inspect() {
               <select
                 value={form.login_status}
                 onChange={(e) => setForm({ ...form, login_status: Number(e.target.value) })}
-                className="w-full bg-surface2 border border-border rounded-md px-3 py-2 text-sm font-mono text-ink"
+                className="w-full bg-surface2 border border-border rounded-lg px-3 py-2 text-sm font-mono text-ink"
               >
                 <option value={0}>0 (Ignore)</option>
                 <option value={200}>200 (Login OK)</option>
@@ -206,7 +257,7 @@ export default function Inspect() {
               required
               value={form.path}
               onChange={(e) => setForm({ ...form, path: e.target.value })}
-              className="w-full bg-surface2 border border-border rounded-md px-3 py-2 text-sm font-mono text-ink"
+              className="w-full bg-surface2 border border-border rounded-lg px-3 py-2 text-sm font-mono text-ink focus:outline-none focus:ring-1 focus:ring-brand"
               placeholder="/api/users?id=1' OR '1'='1"
             />
           </div>
@@ -217,7 +268,7 @@ export default function Inspect() {
               rows={2}
               value={form.body}
               onChange={(e) => setForm({ ...form, body: e.target.value })}
-              className="w-full bg-surface2 border border-border rounded-md px-3 py-2 text-sm font-mono text-ink"
+              className="w-full bg-surface2 border border-border rounded-lg px-3 py-2 text-sm font-mono text-ink focus:outline-none focus:ring-1 focus:ring-brand"
               placeholder="comment=<script>alert(1)</script>"
             />
           </div>
@@ -229,7 +280,7 @@ export default function Inspect() {
                 type="text"
                 value={form.user_agent}
                 onChange={(e) => setForm({ ...form, user_agent: e.target.value })}
-                className="w-full bg-surface2 border border-border rounded-md px-3 py-2 text-sm font-mono text-ink"
+                className="w-full bg-surface2 border border-border rounded-lg px-3 py-2 text-sm font-mono text-ink"
               />
             </div>
             <div>
@@ -238,7 +289,7 @@ export default function Inspect() {
                 type="text"
                 value={form.referer}
                 onChange={(e) => setForm({ ...form, referer: e.target.value })}
-                className="w-full bg-surface2 border border-border rounded-md px-3 py-2 text-sm font-mono text-ink"
+                className="w-full bg-surface2 border border-border rounded-lg px-3 py-2 text-sm font-mono text-ink"
               />
             </div>
             <div>
@@ -247,13 +298,13 @@ export default function Inspect() {
                 type="text"
                 value={form.cookie}
                 onChange={(e) => setForm({ ...form, cookie: e.target.value })}
-                className="w-full bg-surface2 border border-border rounded-md px-3 py-2 text-sm font-mono text-ink"
+                className="w-full bg-surface2 border border-border rounded-lg px-3 py-2 text-sm font-mono text-ink"
               />
             </div>
           </div>
 
           {error && (
-            <div className="text-sm text-danger bg-danger/10 border border-danger/30 rounded-md px-3 py-2">
+            <div className="text-sm text-danger bg-danger/10 border border-danger/30 rounded-lg px-3 py-2">
               {error}
             </div>
           )}
@@ -261,7 +312,7 @@ export default function Inspect() {
           <button
             type="submit"
             disabled={submitting}
-            className="bg-brand hover:bg-brand/90 disabled:opacity-60 text-base font-medium rounded-md px-5 py-2 text-sm transition-colors"
+            className="bg-gradient-to-r from-brand to-accent hover:opacity-90 disabled:opacity-60 text-base font-semibold rounded-lg px-5 py-2 text-sm transition-all shadow-glow"
           >
             {submitting ? 'Inspecting…' : 'Inspect Request'}
           </button>
@@ -269,31 +320,75 @@ export default function Inspect() {
 
         {result && (
           <div
-            className={`border rounded-lg p-5 ${
-              result.blocked ? 'bg-danger/10 border-danger/40' : 'bg-safe/10 border-safe/40'
+            className={`border rounded-xl p-5 transition-all ${
+              result.blocked
+                ? 'bg-danger/10 border-danger/40 shadow-dangerGlow'
+                : 'bg-safe/10 border-safe/40'
             }`}
           >
-            <div className="flex items-center justify-between mb-3">
-              <span className={`font-mono text-sm font-semibold ${result.blocked ? 'text-danger' : 'text-safe'}`}>
-                {result.blocked ? `BLOCKED (HTTP ${result.httpStatus})` : `ALLOWED (HTTP ${result.httpStatus})`}
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span className={`font-mono text-base font-bold ${result.blocked ? 'text-danger' : 'text-safe'}`}>
+                {result.blocked ? `BLOCKED · HTTP ${result.httpStatus}` : `ALLOWED · HTTP ${result.httpStatus}`}
               </span>
               <span className="font-mono text-xs text-muted">
-                Risk Score: <strong className="text-ink">{result.riskScore}</strong>
+                Risk Score: <strong className="text-ink text-sm">{result.riskScore}</strong> / 100 (Threshold: 50)
               </span>
             </div>
+
+            <div className="relative h-2.5 w-full rounded-full bg-base/80 border border-border overflow-hidden mb-3">
+              <div
+                className={`h-full transition-all duration-300 ${result.blocked ? 'bg-danger' : 'bg-safe'}`}
+                style={{ width: `${scorePct}%` }}
+              />
+              <div className="absolute top-0 bottom-0 left-1/2 w-0.5 bg-warn/80" title="Block threshold (50)" />
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
               <div>
                 <span className="text-muted">Category: </span>
-                <span className="font-mono">{CATEGORY_LABEL[result.category] || result.category}</span>
+                <span className="font-mono text-ink">{CATEGORY_LABEL[result.category] || result.category}</span>
               </div>
               <div>
                 <span className="text-muted">Reason: </span>
-                <span className="font-mono">{result.reason}</span>
+                <span className="font-mono text-ink">{result.reason}</span>
               </div>
+            </div>
+          </div>
+        )}
+
+        {history.length > 0 && (
+          <div className="bg-surface/80 border border-border rounded-xl overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-border text-xs font-mono text-muted uppercase tracking-wider">
+              Recent Session Checks
+            </div>
+            <div className="divide-y divide-border/60">
+              {history.map((item, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => {
+                    setForm(item.payload);
+                    setResult(item.data);
+                  }}
+                  className="w-full text-left px-4 py-2 flex items-center gap-3 text-xs font-mono hover:bg-surface2/50 transition-colors"
+                >
+                  <span className="text-muted w-16 shrink-0">{item.at}</span>
+                  <span className="text-brand w-12 shrink-0">{item.payload.method}</span>
+                  <span className="truncate flex-1 text-ink">{item.payload.path}</span>
+                  <span className="text-muted w-10 text-right">{item.data.riskScore}</span>
+                  <span className={item.data.blocked ? 'text-danger' : 'text-safe'}>
+                    {item.data.blocked ? 'BLOCKED' : 'ALLOWED'}
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
         )}
       </main>
     </div>
   );
+}
+
+function handleInspectWrapper(fn) {
+  return fn;
 }

@@ -8,20 +8,35 @@ html, body, #root {
 
 body {
   font-family: 'IBM Plex Sans', sans-serif;
+  background-color: #070B12;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(6, 182, 212, 0.14), transparent),
+    radial-gradient(circle at 90% 90%, rgba(139, 92, 246, 0.08), transparent 40%);
+  background-attachment: fixed;
+}
+
+.bg-cyber-grid {
+  background-image:
+    linear-gradient(to right, rgba(31, 45, 66, 0.25) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(31, 45, 66, 0.25) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
 ::selection {
-  background: #4C9EEB44;
+  background: rgba(6, 182, 212, 0.3);
 }
 
-/* Thin scrollbar for the live feed panel */
 .scroll-thin::-webkit-scrollbar {
-  width: 8px;
+  width: 7px;
+  height: 7px;
 }
 .scroll-thin::-webkit-scrollbar-track {
   background: transparent;
 }
 .scroll-thin::-webkit-scrollbar-thumb {
-  background: #243244;
+  background: #1F2D42;
   border-radius: 4px;
+}
+.scroll-thin::-webkit-scrollbar-thumb:hover {
+  background: #334155;
 }
