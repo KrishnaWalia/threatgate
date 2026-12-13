@@ -1,75 +1,128 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import Tabs from '../components/ui/Tabs';
+import {
+  validateEmail,
+  evaluatePasswordStrength,
+  validateRegistration,
+} from '../utils/validation';
+
+const AUTH_TABS = [
+  { id: 'login', label: 'Sign In' },
+  { id: 'register', label: 'Register Viewer' },
+];
 
 export default function Login() {
   const { login, register, launchTryMode, error, setError } = useAuth();
+  const { addToast } = useToast();
   const navigate = useNavigate();
+
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('admin@threatgate.dev');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [tryBusy, setTryBusy] = useState(false);
 
+  const strength = useMemo(() => evaluatePasswordStrength(password), [password]);
+
+  function switchMode(next) {
+    setError('');
+    setFieldErrors({});
+    setMode(next);
+    if (next === 'register') {
+      setEmail('');
+      setPassword('');
+      setConfirmPassword('');
+    } else {
+      setEmail('admin@threatgate.dev');
+      setPassword('');
+    }
+  }
+
+  function fillDemo(demoEmail, demoPass) {
+    setError('');
+    setFieldErrors({});
+    setMode('login');
+    setEmail(demoEmail);
+    setPassword(demoPass);
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
+    setError('');
+    if (mode === 'login') {
+      const emailErr = validateEmail(email);
+      if (emailErr || !password) {
+        setFieldErrors({
+          email: emailErr,
+          password: !password ? 'Password is required.' : '',
+        });
+        return;
+      }
+      setFieldErrors({});
+      setSubmitting(true);
+      const ok = await login(email, password);
+      setSubmitting(false);
+      if (ok) {
+        addToast(`Signed in as ${email}`, 'success');
+        navigate('/dashboard');
+      }
+      return;
+    }
+
+    const check = validateRegistration({ email, password, confirmPassword });
+    if (!check.valid) {
+      setFieldErrors(check.errors);
+      return;
+    }
+    setFieldErrors({});
     setSubmitting(true);
-    const ok = mode === 'login' ? await login(email, password) : await register(email, password);
+    const ok = await register(email, password);
     setSubmitting(false);
-    if (ok) navigate('/dashboard');
+    if (ok) {
+      addToast('Viewer account registered and signed in!', 'success');
+      navigate('/dashboard');
+    }
   }
 
   async function handleTryMode() {
     setTryBusy(true);
     const ok = await launchTryMode();
     setTryBusy(false);
-    if (ok) navigate('/dashboard');
-  }
-
-  function fillDemo(demoEmail, demoPass) {
-    setError('');
-    setMode('login');
-    setEmail(demoEmail);
-    setPassword(demoPass);
-  }
-
-  function switchMode(next) {
-    setError('');
-    setMode(next);
-    if (next === 'register') {
-      setEmail('');
-      setPassword('');
-    } else {
-      setEmail('admin@threatgate.dev');
+    if (ok) {
+      addToast('Try Mode populated 500 demo requests!', 'success');
+      navigate('/dashboard');
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-base bg-cyber-grid px-4">
+    <div className="min-h-screen flex items-center justify-center bg-base bg-cyber-grid px-4 py-8">
       <div className="w-full max-w-md">
-        <div className="flex items-center gap-2.5 mb-7 justify-center">
-          <span className="h-2.5 w-2.5 rounded-full bg-brand shadow-[0_0_12px_#06B6D4]" />
-          <span className="font-mono text-sm font-semibold tracking-wide bg-gradient-to-r from-brand to-accent bg-clip-text text-transparent">
-            threatgate / console
+        <div className="flex items-center gap-2.5 mb-6 justify-center">
+          <span className="h-2.5 w-2.5 rounded-full bg-brand shadow-[0_0_12px_#00FF66]" />
+          <span className="font-mono text-sm font-bold tracking-wide text-brand neon-text">
+            threatgate / auth_gate
           </span>
         </div>
 
-        <div className="bg-surface/95 backdrop-blur border border-border rounded-2xl p-8 shadow-glow">
-          <h1 className="text-xl font-semibold mb-1">
-            {mode === 'login' ? 'Sign in' : 'Create viewer account'}
-          </h1>
-          <p className="text-sm text-muted mb-5">
-            {mode === 'login'
-              ? 'Access the live OWASP CRS firewall console.'
-              : 'Public registration creates a read-only viewer account.'}
-          </p>
+        <div className="bg-surface/95 backdrop-blur border border-border rounded-2xl p-7 shadow-glow space-y-5">
+          <div className="flex items-center justify-between">
+            <h1 className="text-lg font-mono font-bold text-ink">
+              {mode === 'login' ? 'Sign in' : 'Register viewer'}
+            </h1>
+            <Tabs tabs={AUTH_TABS} activeTab={mode} onChange={switchMode} ariaLabel="Authentication mode" />
+          </div>
 
           {mode === 'login' && (
-            <div className="flex items-center gap-2 mb-5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => fillDemo('admin@threatgate.dev', 'Admin123!')}
-                className="flex-1 text-xs font-mono py-1.5 px-2.5 rounded-lg bg-brand/10 hover:bg-brand/20 text-brand border border-brand/25 transition-colors"
+                className="flex-1 text-xs font-mono py-1.5 px-2.5 rounded-lg bg-brand/10 hover:bg-brand/20 text-brand border border-brand/30 transition-colors"
               >
                 Fill Admin Demo
               </button>
@@ -83,7 +136,7 @@ export default function Login() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
               <label className="block text-xs font-mono text-muted mb-1.5" htmlFor="email">
                 Email
@@ -91,31 +144,82 @@ export default function Login() {
               <input
                 id="email"
                 type="email"
-                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-surface2 border border-border rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand"
-                placeholder="you@org.com"
+                className="w-full bg-surface2 border border-border rounded-lg px-3 py-2 text-sm font-mono text-ink focus:outline-none focus:ring-1 focus:ring-brand"
+                placeholder="analyst@org.com"
               />
+              {fieldErrors.email && (
+                <p role="alert" className="text-xs font-mono text-danger mt-1">
+                  {fieldErrors.email}
+                </p>
+              )}
             </div>
+
             <div>
               <label className="block text-xs font-mono text-muted mb-1.5" htmlFor="password">
-                Password {mode === 'register' && <span className="text-xs">(min 8 chars)</span>}
+                Password
               </label>
               <input
                 id="password"
                 type="password"
-                required
-                minLength={mode === 'register' ? 8 : 1}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-surface2 border border-border rounded-lg px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand"
+                className="w-full bg-surface2 border border-border rounded-lg px-3 py-2 text-sm font-mono text-ink focus:outline-none focus:ring-1 focus:ring-brand"
                 placeholder="••••••••"
               />
+              {fieldErrors.password && (
+                <p role="alert" className="text-xs font-mono text-danger mt-1">
+                  {fieldErrors.password}
+                </p>
+              )}
+
+              {mode === 'register' && (
+                <div className="mt-2 space-y-1">
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {[1, 2, 3, 4].map((step) => (
+                      <div
+                        key={step}
+                        className={`h-1.5 rounded-full transition-colors ${
+                          strength.score >= step
+                            ? strength.score >= 3
+                              ? 'bg-brand'
+                              : 'bg-warn'
+                            : 'bg-surface2'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-[11px] font-mono text-muted">
+                    Strength: <span className="text-ink">{strength.label}</span> (8+ chars, uppercase, number, symbol)
+                  </p>
+                </div>
+              )}
             </div>
 
+            {mode === 'register' && (
+              <div>
+                <label className="block text-xs font-mono text-muted mb-1.5" htmlFor="confirmPassword">
+                  Confirm Password
+                </label>
+                <input
+                  id="confirmPassword"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full bg-surface2 border border-border rounded-lg px-3 py-2 text-sm font-mono text-ink focus:outline-none focus:ring-1 focus:ring-brand"
+                  placeholder="••••••••"
+                />
+                {fieldErrors.confirmPassword && (
+                  <p role="alert" className="text-xs font-mono text-danger mt-1">
+                    {fieldErrors.confirmPassword}
+                  </p>
+                )}
+              </div>
+            )}
+
             {error && (
-              <div className="text-sm text-danger bg-danger/10 border border-danger/30 rounded-lg px-3 py-2">
+              <div role="alert" className="text-xs font-mono text-danger bg-danger/10 border border-danger/30 rounded-lg px-3 py-2">
                 {error}
               </div>
             )}
@@ -129,22 +233,14 @@ export default function Login() {
             </button>
           </form>
 
-          <div className="mt-5 pt-4 border-t border-border space-y-2.5">
+          <div className="pt-3 border-t border-border">
             <button
               type="button"
               disabled={submitting || tryBusy}
               onClick={handleTryMode}
-              className="w-full bg-safe/15 hover:bg-safe/25 border border-safe/35 text-safe font-medium rounded-lg py-2 text-sm transition-colors disabled:opacity-60"
+              className="w-full bg-brand/15 hover:bg-brand/25 border border-brand/35 text-brand font-mono font-semibold rounded-lg py-2 text-xs transition-colors disabled:opacity-60"
             >
               {tryBusy ? 'Generating 500 demo requests…' : '⚡ Try Mode (500-Request Demo)'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
-              className="w-full text-xs text-muted hover:text-ink transition-colors py-1"
-            >
-              {mode === 'login' ? 'Need an account? Register as viewer' : 'Already have an account? Sign in'}
             </button>
           </div>
         </div>

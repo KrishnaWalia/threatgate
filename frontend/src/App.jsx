@@ -1,11 +1,25 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import Inspect from './pages/Inspect';
-import BlockedIps from './pages/BlockedIps';
-import Rules from './pages/Rules';
+import { ToastProvider } from './context/ToastContext';
+import { LoadingSkeleton } from './components/ui/LoadingState';
+
+const Landing = lazy(() => import('./pages/Landing'));
+const Login = lazy(() => import('./pages/Login'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Inspect = lazy(() => import('./pages/Inspect'));
+const BlockedIps = lazy(() => import('./pages/BlockedIps'));
+const Rules = lazy(() => import('./pages/Rules'));
+
+function PageFallback() {
+  return (
+    <div className="min-h-screen bg-base flex items-center justify-center p-6">
+      <div className="w-full max-w-md">
+        <LoadingSkeleton rows={4} label="Loading security module (code-split chunk)…" />
+      </div>
+    </div>
+  );
+}
 
 function ProtectedRoute({ children, adminOnly = false }) {
   const { user, isAdmin } = useAuth();
@@ -17,52 +31,56 @@ function ProtectedRoute({ children, adminOnly = false }) {
 function Shell() {
   const { user } = useAuth();
   return (
-    <Routes>
-      <Route path="/" element={<Landing />} />
-      <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login />} />
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <Dashboard />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/inspect"
-        element={
-          <ProtectedRoute>
-            <Inspect />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/blocked-ips"
-        element={
-          <ProtectedRoute adminOnly>
-            <BlockedIps />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/rules"
-        element={
-          <ProtectedRoute>
-            <Rules />
-          </ProtectedRoute>
-        }
-      />
-      <Route path="*" element={<Navigate to={user ? '/dashboard' : '/login'} replace />} />
-    </Routes>
+    <Suspense fallback={<PageFallback />}>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/inspect"
+          element={
+            <ProtectedRoute>
+              <Inspect />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/blocked-ips"
+          element={
+            <ProtectedRoute adminOnly>
+              <BlockedIps />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/rules"
+          element={
+            <ProtectedRoute>
+              <Rules />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to={user ? '/dashboard' : '/login'} replace />} />
+      </Routes>
+    </Suspense>
   );
 }
 
 export default function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Shell />
-      </AuthProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <Shell />
+        </AuthProvider>
+      </ToastProvider>
     </BrowserRouter>
   );
 }

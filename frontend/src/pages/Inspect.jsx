@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
+import { useToast } from '../context/ToastContext';
 import http from '../api/http';
 
 const PRESETS = [
@@ -107,6 +108,7 @@ const CATEGORY_LABEL = {
 
 export default function Inspect() {
   const location = useLocation();
+  const { addToast } = useToast();
   const [form, setForm] = useState({
     ip_address: '127.0.0.1',
     method: 'GET',
@@ -129,6 +131,12 @@ export default function Inspect() {
     try {
       const { data } = await http.post('/api/waf/inspect', payload);
       setResult(data);
+      addToast(
+        data.blocked
+          ? `BLOCKED (${data.httpStatus}) · risk=${data.riskScore}`
+          : `ALLOWED (${data.httpStatus}) · risk=${data.riskScore}`,
+        data.blocked ? 'error' : 'success'
+      );
       setHistory((prev) => [{ payload, data, at: new Date().toLocaleTimeString() }, ...prev].slice(0, 6));
     } catch (err) {
       setError(err.response?.data?.error || 'Could not inspect request.');
