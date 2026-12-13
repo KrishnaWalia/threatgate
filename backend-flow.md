@@ -363,9 +363,9 @@ erDiagram
 
 ---
 
-## 6. All 22 Default Detection Rules ("Rules-as-Data")
+## 6. All 32 Default OWASP CRS Detection Rules ("Rules-as-Data")
 
-When an organization starts for the first time, `SchemaInitializer.seedDefaultsIfEmpty()` inserts all **22 rules** from `RuleService.createDefaultRules(orgId)`. Because **rules are data**, an Admin can toggle any rule ON/OFF, change its weight (`1–100`), add custom regex rules, or delete custom rules in Menu `[5]`, and `RuleService.recompilePatterns()` updates the live `DetectionEngine` immediately without restarting.
+When an organization starts for the first time, `SchemaInitializer.seedDefaultsIfEmpty()` inserts all **32 OWASP CRS rules** from `RuleService.createDefaultRules(orgId)` (and automatically upgrades older DB tables with missing CRS rules on startup). Because **rules are data**, an Admin can toggle any rule ON/OFF, change its weight (`1–100`), add custom regex rules, or delete custom rules in Menu `[5]`, and `RuleService.recompilePatterns()` updates the live `DetectionEngine` immediately without restarting.
 
 | Rule # | Category | Weight | What It Catches (Plain English) |
 | :---: | :--- | :---: | :--- |
@@ -391,6 +391,16 @@ When an organization starts for the first time, `SchemaInitializer.seedDefaultsI
 | **20** | `path_traversal` | **70** | Hidden config/secret files — `/.env`, `/.git/`, `/.ssh/`, `/.aws/`, `/.htaccess` |
 | **21** | `path_traversal` | **55** | Null-byte extension truncation — `%00` (decoded to char `0`, matches `\x00`) |
 | **22** | `path_traversal` | **60** | File/protocol wrappers — `file://`, `php://`, `zip://`, `expect://`, `gopher://`, `phar://` |
+| **23** | `other` | **85** | `[CRS 932100]` Unix OS command injection — `; cat`, `| whoami`, `$(...)`, `/bin/sh` |
+| **24** | `other` | **85** | `[CRS 932110]` Windows cmd / PowerShell injection — `& dir`, `cmd.exe`, `powershell` |
+| **25** | `other` | **80** | `[CRS 934100]` SSRF cloud metadata / internal network probe (`169.254.169.254`, `127.0.0.1`, `10.x`) |
+| **26** | `other` | **80** | `[CRS 933100]` Server-side code / SSTI / JNDI injection — `<?php`, `{{...}}`, `${...}` |
+| **27** | `xss` | **75** | `[CRS 941170]` HTML5 tag with inline event vector — `<svg onload=...>`, `<body onload=...>` |
+| **28** | `sqli` | **75** | `[CRS 942140]` SQL hex / `char()` / `concat()` evasion (`0x...`) |
+| **29** | `sqli` | **75** | `[CRS 942290]` SQL `HAVING 1=1` / `ORDER BY` enumeration or `xp_cmdshell` |
+| **30** | `other` | **80** | `[CRS 921110]` HTTP header injection / CRLF response splitting (`%0d%0aSet-Cookie:`) |
+| **31** | `other` | **70** | `[CRS 913100]` Automated security scanner User-Agent (`sqlmap`, `nikto`, `nuclei`, `gobuster`) |
+| **32** | `path_traversal` | **70** | `[CRS 931100]` Remote File Inclusion (RFI) URL parameter (`file=http://...`) |
 
 ---
 
@@ -804,22 +814,8 @@ Running `./test-backend.sh` executes `com.threatgate.test.ThreatGateTestRunner` 
 
 ---
 
-## 12. Frontend Syllabus Mapping, Testing & Deployment Guide (`frontend/`)
+## Related Guides
 
-The React frontend uses **only syllabus-approved technologies** (`HTML5`, `CSS3`, `JavaScript ES6+`, `DOM manipulation`, `React 18`, `React Router v6`, `Context API`, `axios` + native `fetch`, and `Jest + React Testing Library` — zero out-of-syllabus chart or WebSocket libraries).
-
-| Frontend Syllabus Topic | Exact ThreatGate Implementation |
-| :--- | :--- |
-| **HTML, CSS, JS & DOM Manipulation** | Semantic HTML5 + Neon Matrix CSS (`index.css`), `document.addEventListener('keydown', ...)` for `/` search auto-focus (`searchInputRef.current.focus()` in `LiveFeed.jsx`) and `Escape` modal close + `document.body.style.overflow = 'hidden'` scroll lock (`Modal.jsx`) |
-| **React Router & Navigation Layout** | `App.jsx` (`BrowserRouter`, `Routes`, `Route`, `Navigate`, `ProtectedRoute` with `adminOnly` guard) + sticky `Sidebar.jsx` (`NavLink`) |
-| **Context API** | `AuthContext.jsx` (login, registration, Try Mode, `isAdmin`) and `ToastContext.jsx` (global auto-dismissing neon toast notifications) |
-| **Modal, Tabs, Dropdowns & Toasts** | `components/ui/Modal.jsx`, `components/ui/Tabs.jsx`, category/action/sort `<select>` dropdowns, and `ToastProvider` notifications across all CRUD & WAF actions |
-| **Validated Registration Form** | `Login.jsx` (`Register Viewer` tab) + `utils/validation.js`: email format check, live 4-bar password strength meter (length, uppercase, digit, symbol), and confirm-password match check |
-| **Search, Filter, Sort, Debounce** | `hooks/useDebounce.js` (`300ms` debounce with live `debouncing…` indicator) + multi-criteria filter & sort in `LiveFeed.jsx`, `Rules.jsx`, and `BlockedIps.jsx` |
-| **Pagination & Infinite Scroll** | `LiveFeed.jsx` lets you switch live via `Tabs` between **Page-by-Page Pagination** (`Prev/Next` + `15/30/50` page size) and **Infinite Scroll** (`onScroll` threshold loader) |
-| **Consuming REST APIs (`axios` + `fetch`), Loading, Retry & Error Handling** | `api/http.js` (`axios` Bearer token & `401` interceptors), `LoadingSkeleton` & `ErrorRetryBanner` (`↻ Retry` button) across `Dashboard`, `Rules`, `BlockedIps`, and `IpIntelModal` |
-| **CRUD App Workflows** | Full Create / Read / Update / Delete on OWASP CRS Rules (`Rules.jsx` with Create & Delete Confirmation `Modal`s) and Blocked IPs (`BlockedIps.jsx` with IP validation & Confirm Unblock `Modal`) |
-| **Working with Third-Party APIs** | `components/ui/IpIntelModal.jsx` queries the public **`https://ipwho.is/<ip>`** GeoIP/ASN REST API via native `fetch()` + `AbortController` timeout (with 1-click live tests for `8.8.8.8` / `1.1.1.1` and safe RFC-5737 sandbox detection) |
-| **Performance: Memoization, Lazy Loading & Code Splitting** | Route-level `React.lazy()` + `<Suspense>` in `App.jsx`, `manualChunks` in `vite.config.js`, and `React.memo` / `useMemo` / `useCallback` on `StatCard`, `CategoryChart`, `TimelineChart`, `Tabs`, and `FeedRow` (eliminating `recharts` shrank total JS by >55% into `5–18 kB` route chunks) |
-| **Jest & React Testing Library (Unit, UI, Integration)** | `npm test --prefix frontend` runs 3 suites / 12 tests: `validation.test.js` (validation + `useDebounce` fake timers), `uiComponents.test.jsx` (`StatCard`, `Tabs`, `Modal` Escape/DOM lock, `ToastProvider`, pure-SVG charts), and `integrationFlows.test.jsx` (registration validation + API submission + `LiveFeed` pagination/drawer) |
-| **Environment Variables & Vercel / Netlify Deployment** | `frontend/.env.example` (`VITE_API_URL`, `VITE_GEOIP_API_URL`), `frontend/src/config/env.js`, `frontend/vercel.json`, `frontend/netlify.toml`, and `frontend/public/_redirects` |
+- [java-topics.md](java-topics.md) — Every Core Java syllabus topic explained in simple words with syntax and ThreatGate examples
+- [frontend-flow.md](frontend-flow.md) — React UI architecture, API data flow, testing, and deployment
+- [frontend-topics.md](frontend-topics.md) — Frontend JS & React syllabus topics explained in simple words with syntax
