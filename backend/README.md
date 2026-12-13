@@ -1,131 +1,55 @@
-# ThreatGate Java CLI Backend
+# ThreatGate Java Backend
 
-Pure Java CLI backend for **ThreatGate** (Reverse-Proxy Web Application Firewall), structured to match the modular multi-package architecture (`app`, `model`, `exception`, `db`, `service`, `test`) and aligned with the ThreatGate React `frontend/` and `schema/schema.sql`.
+Core Java backend for **ThreatGate**: an interactive CLI (`com.threatgate.app.Main`) and a pure-JDK HTTP bridge (`com.threatgate.server.WebApiServer`) for the React frontend. All data lives in **MySQL 8.0** accessed through JDBC. There is no embedded database and no offline mode: if MySQL is down the CLI asks for connection details and the WAF fails closed (HTTP `503`).
 
-It saves every entity (`orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`) directly into a **zero-server Embedded H2 JDBC database (`backend/data/threatgate.mv.db`)** out of the box and lets you extract and list all saved tables right inside the CLI (`[9] Database Explorer`).
+## Packages
 
-## Directory Structure
+| Package | Purpose |
+| :--- | :--- |
+| `app` | `Main` interactive console |
+| `model` | Entities (`User`, `DetectionRule`, `AttackLog`, `BlockedIp`, ...), `GenericStore<T, ID>`, `CsvCodec` |
+| `exception` | Custom checked exceptions (`AuthenticationException`, `UnauthorizedRoleException`, `DatabaseException`, ...) |
+| `db` | `DatabaseConfig`, `DatabaseConnection`, `SchemaInitializer`, 5 JDBC DAOs, `RowMapper` / `StatementBinder` functional interfaces |
+| `service` | `DetectionEngine`, `RuleService` (32 CRS rules), `BruteForceService`, `AttackLogService`, `DashboardService`, producer-consumer threads, `FilePersistenceService`, `ThreatGateFacade` |
+| `server` | `WebApiServer`, `JsonCodec` (bridge for the React UI) |
+| `test` | `ThreatGateTestRunner` (188 assertions) |
 
-```text
-backend/
-├── src/com/threatgate/
-│   ├── app/
-│   │   └── Main.java
-│   ├── model/
-│   │   ├── Identifiable.java
-│   │   ├── DataRepository.java
-│   │   ├── GenericStore.java
-│   │   ├── CsvCodec.java
-│   │   ├── Organization.java
-│   │   ├── User.java
-│   │   ├── DetectionRule.java
-│   │   ├── AttackLog.java
-│   │   ├── BlockedIp.java
-│   │   ├── InspectionRequest.java
-│   │   ├── RuleMatch.java
-│   │   ├── InspectionResult.java
-│   │   ├── CategoryCount.java
-│   │   ├── TimelineBucket.java
-│   │   └── DashboardStats.java
-│   ├── exception/
-│   │   ├── AuthenticationException.java
-│   │   ├── UnauthorizedRoleException.java
-│   │   ├── EntityNotFoundException.java
-│   │   ├── InvalidDataException.java
-│   │   ├── DatabaseException.java
-│   │   └── IpBlockedException.java
-│   ├── db/
-│   │   ├── RowMapper.java
-│   │   ├── StatementBinder.java
-│   │   ├── JdbcTemplateHelper.java
-│   │   ├── DatabaseConfig.java
-│   │   ├── DatabaseConnection.java
-│   │   ├── SchemaInitializer.java
-│   │   ├── OrgJdbcDao.java
-│   │   ├── UserJdbcDao.java
-│   │   ├── RuleJdbcDao.java
-│   │   ├── AttackLogJdbcDao.java
-│   │   └── BlockedIpJdbcDao.java
-│   ├── service/
-│   │   ├── PasswordUtil.java
-│   │   ├── RequestValidator.java
-│   │   ├── RuleMatcher.java
-│   │   ├── AuthService.java
-│   │   ├── RuleService.java
-│   │   ├── DetectionEngine.java
-│   │   ├── SlidingWindow.java
-│   │   ├── BruteForceService.java
-│   │   ├── AttackLogService.java
-│   │   ├── DashboardService.java
-│   │   ├── RequestBuffer.java
-│   │   ├── TrafficProducerWorker.java
-│   │   ├── TrafficConsumerWorker.java
-│   │   ├── ExpirySweeperWorker.java
-│   │   ├── TrafficPipelineService.java
-│   │   ├── FilePersistenceService.java
-│   │   └── ThreatGateFacade.java
-│   └── test/
-│       └── ThreatGateTestRunner.java
-├── bin/
-├── data/
-│   └── sample_rules_tokens.txt
-├── lib/
-│   └── h2-2.3.232.jar
-├── db.properties.example
-├── start-cli.sh
-├── test-cli.sh
-└── README.md
+## Configure MySQL
+
+```bash
+cp db.properties.example db.properties
 ```
 
-## Quick Start (One Command via Bash)
+Set `db.user` and `db.password`. The JDBC driver jar `lib/mysql-connector-j-*.jar` must exist. The `threatgate` database and tables are created automatically.
+
+## Run
 
 From the repository root:
 
 ```bash
-./start-backend.sh
+./start-backend.sh     # CLI
+./start-web.sh         # web API on port 4000
+./test-backend.sh      # 188 assertions
 ```
 
-Or using root `run.sh`:
+The tests create and drop their own databases (`threatgate_test_main`, `_reload`, `_try`, `_down`), so your real `threatgate` data is never touched.
 
-```bash
-./run.sh
-```
+## Database Explorer (menu 7)
 
-Run the automated verification suite (85 assertions live on Embedded H2 JDBC):
+1. Overview of all tables, or list `orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`
+2. Export the whole database to CSV
+3. Import rules from CSV into MySQL (duplicates skipped)
+4. Import rules from a token file parsed with `StreamTokenizer`
+5. Write and read a binary audit snapshot (`FileOutputStream` / `FileInputStream`)
+6. Backup any file byte by byte
 
-```bash
-./test-backend.sh
-```
+Options 3 to 6 and the CSV export are admin-only (`UnauthorizedRoleException` for viewers).
 
-> **Try Mode (500 Requests):** Pick `[2] Try Mode` at the Sign-In prompt (or `[4]` inside the console) to populate 500 realistic requests directly into `backend/data/threatgate.mv.db` for live demos.
+## What the tests cover
 
-From inside `backend/`:
-
-```bash
-./start-cli.sh
-./test-cli.sh
-```
-
-## Demo Credentials (Matching Frontend)
-
-- **Admin:** `admin@threatgate.dev` / `Admin123!`
-- **Viewer:** `viewer@threatgate.dev` / `Viewer123!`
-
-## Syllabus Topic Mapping
-
-| Topic | Implementation |
-| :--- | :--- |
-| **Multithreading (`Thread` / `Runnable`)** | `TrafficProducerWorker` (`Runnable`), `TrafficConsumerWorker` (`Thread`), `ExpirySweeperWorker` (`Thread`), `start()`, `run()`, `sleep()`, `join()`, `interrupt()` |
-| **Thread Lifecycle & Scheduling** | `NEW`, `RUNNABLE`, `BLOCKED`, `WAITING`, `TIMED_WAITING`, `TERMINATED` tracing in `TrafficPipelineService.captureThreadLifecycleReport()`, daemon sweeper (`setDaemon(true)`), `setPriority()` |
-| **Synchronization & Intrinsic Locks** | `synchronized` methods/blocks, private `lock` monitor in `SlidingWindow`, `GenericStore`, `volatile` stop flags, race-condition safety |
-| **Inter-Thread Communication** | `RequestBuffer<T>` bounded monitor with guarded `while` loops calling `wait()` and `notifyAll()` |
-| **JDBC & SQL CRUD** | `Class.forName("org.h2.Driver")`, `DriverManager`, `Connection`, `Statement`, `PreparedStatement`, `ResultSet`, typed getters, `RowMapper`, `SchemaInitializer`, 5 DAOs (`orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`) |
-| **Lambdas & Stream API** | `@FunctionalInterface` (`RowMapper`, `StatementBinder`, `RequestValidator`, `RuleMatcher`), method references (`::`), `filter()`, `map()`, `sorted()`, `distinct()`, `limit()`, `skip()`, `collect()`, `count()` |
-| **Generics** | `Identifiable<ID>`, `DataRepository<T extends Identifiable<ID>, ID>`, `GenericStore<T, ID>`, `RequestBuffer<T>`, diamond operator `<>`, `? super T` & `? extends Identifiable<?>` wildcards |
-| **File I/O & CSV Integration** | `FileReader`/`BufferedReader`, `FileWriter`/`BufferedWriter` CSV import/export, `FileInputStream`/`FileOutputStream` binary audit snapshots & byte copies, `StreamTokenizer` rule parser |
-
-## Zero-Server Embedded DB & Optional External JDBC
-
-1. Out of the box, ThreatGate uses `backend/lib/h2-2.3.232.jar` and persists everything to `backend/data/threatgate.mv.db` via JDBC (`jdbc:h2:file:./data/threatgate;MODE=MySQL;DATABASE_TO_LOWER=TRUE;LOCK_TIMEOUT=10000`).
-2. Inside the CLI, open **`[7]` Database Explorer** to see live row counts and extract/list any saved table (`orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`), or export the entire DB to CSVs.
-3. To switch to a different local `.mv.db` file or connect an external MySQL Server later, edit `backend/db.properties` or copy `backend/db.properties.example` to `backend/db.properties`.
+- 63-request payload matrix: SQLi, XSS, path traversal, RCE, SSRF, SSTI, CRLF, scanner user agents, encoding evasion, plus 25 benign requests that must stay allowed
+- Authentication, RBAC, input validation and edge cases (blank input, bad regex, weight 0 or 101, unknown ids, 30 KB padded payloads)
+- JDBC DAOs and persistence across restarts, fail-closed `503` when MySQL is unreachable
+- Brute-force windows, IP block expiry, Stream API analytics, generics
+- Multithreaded producer-consumer pipeline, 8-thread stress test, all 6 `Thread.State` values
+- CSV, binary snapshot, byte copy and `StreamTokenizer` imports into MySQL, web API login, RBAC and inspection
