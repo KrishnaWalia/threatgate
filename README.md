@@ -1,62 +1,99 @@
-# ThreatGate — Java Web Application Firewall (CLI + Web API + React UI)
+# ThreatGate — Web Application Firewall (Java CLI + Web API + React UI)
 
-ThreatGate inspects HTTP requests with **32 OWASP Core Rule Set (CRS) rules** stored as data, blocks **SQL injection, XSS, path traversal, RCE/SSRF/SSTI/CRLF payloads and brute-force attacks**, and saves every decision into an **external MySQL 8.0 database** through plain **JDBC**. It is built with **Core Java only** (no Spring, Maven, Gradle or Jackson) and a React frontend.
+ThreatGate is a full-stack **Reverse-Proxy Web Application Firewall (WAF)** built with a **Core Java backend** (no Spring, Maven, Gradle, or Jackson), an **external MySQL 8.0 database** via plain **JDBC**, and a **Neon-Green Hacker Terminal React frontend** aligned with both the Java and Frontend syllabi.
 
 ```text
- React UI (frontend/)  --HTTP/JSON-->  WebApiServer (port 4000) --+
-                                                                   |--> ThreatGateFacade --> Services --> JDBC DAOs --> MySQL 8.0
- Java CLI (Main.java)  -------------------------------------------+                        |
-                                                                                            +--> File I/O (CSV, StreamTokenizer, binary snapshot)
++---------------------------------------------------------------------------------------------------+
+|                                   ThreatGate Full-Stack Architecture                              |
+|                                                                                                   |
+|   React 18 + Vite UI (frontend/)               Java CLI Console (backend/src/.../app/Main.java)   |
+|    |-- Neon-Green Live CLI Landing Page         |-- Sign-In [1-4] & Try Mode (500 requests)       |
+|    |-- Validated Registration + ToastContext    |-- Dashboard, Live Feed, Inspect, Rules, Blocks  |
+|    |-- Debounced Search, Pagination/Inf. Scroll '-- Database Explorer [1-11] (CSV/Tokens/Binary)  |
+|    '-- GeoIP Lookup (https://ipwho.is/<ip>)                        |                            |
+|            |  HTTP/JSON + Bearer JWT-style Token                     |                            |
+|            v                                                         v                            |
+|   WebApiServer (port 4000, pure JDK HttpServer) -------> ThreatGateFacade & Services              |
+|                                                           |-- DetectionEngine (32 OWASP CRS Rules)|
+|                                                           |-- BruteForceService (3 SlidingWindows)|
+|                                                           |-- Producer-Consumer Threads + Sweeper |
+|                                                           '-- 5 JDBC DAOs ---> MySQL 8.0 Database |
++---------------------------------------------------------------------------------------------------+
 ```
 
-## Requirements
+---
 
-- JDK 17+ (verified on JDK 26)
-- MySQL 8.0 running locally
-- `backend/lib/mysql-connector-j-*.jar` (MySQL JDBC driver; gitignored, keep it in that folder)
-- Node 18+ (only for the React frontend)
+## Documentation Guides (4 Complete References)
 
-## One-time MySQL setup
+| Guide | What It Covers |
+| :--- | :--- |
+| **[backend-flow.md](backend-flow.md)** | Full backend architecture, startup-to-shutdown flowcharts, WAF inspection pipeline, ER diagram, all **32 OWASP CRS rules**, CLI guide, 188-assertion tests, and viva Q&A |
+| **[java-topics.md](java-topics.md)** | Every Core Java syllabus topic explained in simple words with syntax and ThreatGate code examples |
+| **[frontend-flow.md](frontend-flow.md)** | Full React UI architecture, routing, Context API, `WebApiServer` API flow, page-by-page working, Jest tests, and Vercel/Netlify deployment |
+| **[frontend-topics.md](frontend-topics.md)** | Every Frontend JS & React syllabus topic explained in simple words with syntax and ThreatGate code examples |
+
+---
+
+## Requirements & One-Time MySQL Setup
+
+- **JDK 17+** (verified on JDK 26)
+- **MySQL 8.0** running locally + `backend/lib/mysql-connector-j-*.jar`
+- **Node.js 18+** (for the React frontend)
 
 ```bash
 cp backend/db.properties.example backend/db.properties
 ```
 
-Edit `backend/db.properties` and set `db.user` / `db.password`. The database `threatgate` and its 5 tables (`orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`) are created automatically on first start. If MySQL cannot be reached, the CLI asks for host, port, database, user and password and saves them for you.
+Edit `backend/db.properties` with your `db.user` and `db.password`. On first launch, `SchemaInitializer` creates the `threatgate` database, all 5 tables (`orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`), default accounts, and all **32 OWASP CRS rules** automatically. If MySQL is unreachable, the CLI prompts interactively for connection details (`host`, `port`, `db`, `user`, `password`) and saves them; if MySQL drops mid-run, the WAF **fails closed (`HTTP 503`)**.
 
-## Run
+---
 
+## Quick Start
+
+### 1. Java CLI Backend
 ```bash
-./start-backend.sh      # interactive CLI
-./start-web.sh          # Java web API on http://localhost:4000 (for the React UI)
+./start-backend.sh        # or ./run.sh
+```
+- **Demo Accounts:** `admin@threatgate.dev` / `Admin123!` and `viewer@threatgate.dev` / `Viewer123!`
+- **Try Mode:** Pick `[2] Try Mode` at Sign-In (or `[4]` inside the console) to dispatch **500 realistic requests** across 4 consumer threads into MySQL.
+
+### 2. Full-Stack Web UI (Java Web API + React)
+```bash
+# Terminal 1: Start pure-Java WebApiServer on http://localhost:4000
+./start-web.sh
+
+# Terminal 2: Install & start React + Vite UI on http://localhost:5173
 npm install --prefix frontend
 npm run dev --prefix frontend
-./test-backend.sh       # 188 automated assertions against throw-away MySQL test databases
-npm test --prefix frontend
 ```
 
-Demo accounts: `admin@threatgate.dev` / `Admin123!` and `viewer@threatgate.dev` / `Viewer123!`.
+### 3. Automated Tests & Production Build
+```bash
+./test-backend.sh               # 188 Java assertions (63-payload matrix, DB, RBAC, threads, File I/O)
+npm test --prefix frontend      # 3 Jest + React Testing Library suites (12 tests)
+npm run build --prefix frontend # Vite production build (code-split chunks in frontend/dist/)
+```
 
-## CLI menus
+---
 
-| Sign-In | Main Console |
-| :--- | :--- |
-| 1 Sign In | 1 Dashboard · 2 Live Feed · 3 Inspect Request |
-| 2 Try Mode (500 demo requests saved to MySQL) | 4 Try Mode · 5 Detection Rules · 6 Blocked IPs |
-| 3 Register viewer | 7 Database Explorer (list tables, CSV export, CSV/token-file import, binary snapshot, byte backup) |
-| 4 Exit | 8 Sign Out · 9 Save and Exit |
+## Key Features Across Both Tiers
 
-## Syllabus coverage (backend)
+- **32 OWASP CRS Rules-as-Data:** Detects SQLi (including bare tautologies, MySQL `/*!...*/` versioned comments, `SLEEP()`/`UNION`), XSS (`<script>`, `onload=`, whitespace-obfuscated `javascript:`), Path Traversal (`../`, `..;/`, `%252e`, `%00`, `file://`), OS Command Injection, SSRF, SSTI/JNDI, CRLF splitting, RFI, and scanner User-Agents (`sqlmap`, `nikto`, `nuclei`).
+- **Brute-Force & Rate-Limit Protection:** Three thread-safe sliding windows (login failures, request rate, repeat attack strikes) with automatic temporary bans and daemon expiry sweeping.
+- **Interactive React Security Console:** Live neon-green Hacker CLI homepage, validated registration with 4-bar password strength meter, pure-SVG memoized charts, debounced search (`/` shortcut), dual Pagination / Infinite Scroll feed, Rules CRUD modal, Blocked IPs jail + 3rd-party GeoIP lookup (`https://ipwho.is/<ip>`), and Vercel/Netlify SPA deployment configs.
 
-OOP (inheritance, interfaces, abstraction), exceptions (custom checked exceptions, multi-catch, try-with-resources), collections (`List`, `Map`, `Deque`, `Set`, `Comparator`), generics (`GenericStore<T, ID>`, bounded wildcards), multithreading (`Thread`, `Runnable`, `synchronized`, `wait()/notifyAll()` producer-consumer, daemon sweeper), JDBC (`DriverManager`, `PreparedStatement`, `ResultSet`, DAOs), lambdas and Stream API, file handling (`FileReader/Writer`, `FileInputStream/OutputStream`, `StreamTokenizer`, CSV). See [explanation.md](explanation.md) for the full viva guide with flowcharts and the ER diagram.
+---
 
-## Repository layout
+## Repository Layout
 
 ```text
 threatgate/
-├── backend/        Java CLI + WebApiServer (src/com/threatgate/{app,model,exception,db,service,server,test})
-├── frontend/       React + Vite UI (Jest + React Testing Library tests)
-├── schema/         schema.sql (shared data contract)
-├── explanation.md  Viva guide: flow, diagrams, every Java topic used
+├── backend/                  # Core Java CLI, WAF engine, JDBC DAOs, WebApiServer & 188-assertion tests
+├── frontend/                 # React 18 + Vite UI, Tailwind CSS, Jest + RTL tests, Vercel/Netlify configs
+├── schema/                   # schema.sql (shared MySQL table contract)
+├── backend-flow.md           # Backend full project flow, ER diagram & viva guide
+├── java-topics.md            # Core Java syllabus topics explained simply + syntax
+├── frontend-flow.md          # Frontend full project flow, architecture & deployment
+├── frontend-topics.md        # Frontend JS & React syllabus topics explained simply + syntax
 ├── start-backend.sh · start-web.sh · test-backend.sh · run.sh
 ```
