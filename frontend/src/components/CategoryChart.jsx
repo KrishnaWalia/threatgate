@@ -1,4 +1,4 @@
-import { BarChart, Bar, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { memo, useMemo } from 'react';
 
 const CATEGORY_LABEL = {
   sqli: 'SQLi',
@@ -16,38 +16,52 @@ const CATEGORY_COLOR = {
   none: '#00FF66',
 };
 
-export default function CategoryChart({ data }) {
-  const chartData = data.map((d) => ({
-    name: CATEGORY_LABEL[d.category] || d.category,
-    count: Number(d.count),
-    fill: CATEGORY_COLOR[d.category] || '#6D9B82',
-  }));
+const CategoryChart = memo(function CategoryChart({ data = [] }) {
+  const rows = useMemo(() => {
+    const max = Math.max(1, ...data.map((d) => Number(d.count) || 0));
+    return data.map((d) => {
+      const count = Number(d.count) || 0;
+      return {
+        key: d.category,
+        name: CATEGORY_LABEL[d.category] || d.category,
+        count,
+        pct: Math.max(3, Math.round((count / max) * 100)),
+        color: CATEGORY_COLOR[d.category] || '#6D9B82',
+      };
+    });
+  }, [data]);
 
   return (
     <div className="bg-surface/90 backdrop-blur border border-border rounded-xl p-4 h-full flex flex-col">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-medium font-mono text-ink">Attacks by category (24h)</h2>
-        <span className="text-[11px] font-mono text-brand/80">[telemetry]</span>
+        <span className="text-[11px] font-mono text-brand/80">[pure-svg]</span>
       </div>
-      <div className="flex-1 min-h-[180px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={chartData} layout="vertical" margin={{ left: 8, right: 16 }}>
-            <CartesianGrid stroke="#163826" horizontal={false} />
-            <XAxis type="number" stroke="#6D9B82" fontSize={11} allowDecimals={false} />
-            <YAxis type="category" dataKey="name" stroke="#6D9B82" fontSize={11} width={96} />
-            <Tooltip
-              contentStyle={{ background: '#07120D', border: '1px solid #163826', borderRadius: 10 }}
-              labelStyle={{ color: '#E4FFF0' }}
-              cursor={{ fill: 'rgba(0, 255, 102, 0.06)' }}
-            />
-            <Bar dataKey="count" radius={[0, 6, 6, 0]}>
-              {chartData.map((entry, index) => (
-                <Cell key={index} fill={entry.fill} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+
+      {rows.length === 0 ? (
+        <div className="flex-1 flex items-center justify-center text-xs font-mono text-muted">
+          No 24h traffic recorded yet.
+        </div>
+      ) : (
+        <div className="flex-1 flex flex-col justify-center space-y-3 overflow-y-auto scroll-thin pr-1">
+          {rows.map((row) => (
+            <div key={row.key} className="space-y-1">
+              <div className="flex items-center justify-between text-xs font-mono">
+                <span className="text-ink">{row.name}</span>
+                <span className="text-muted">{row.count.toLocaleString()}</span>
+              </div>
+              <div className="h-2.5 w-full bg-base/80 rounded-full overflow-hidden border border-border/70">
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{ width: `${row.pct}%`, backgroundColor: row.color }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
-}
+});
+
+export default CategoryChart;
