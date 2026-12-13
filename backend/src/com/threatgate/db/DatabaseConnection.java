@@ -1,7 +1,6 @@
 package com.threatgate.db;
 
 import com.threatgate.exception.DatabaseException;
-import java.io.File;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -47,14 +46,6 @@ public class DatabaseConnection {
     }
 
     public void ensureDatabaseExists() throws DatabaseException {
-        if (config.isEmbeddedH2()) {
-            File dbFile = new File(config.getDatabaseFilePath());
-            File parent = dbFile.getParentFile();
-            if (parent != null && !parent.exists()) {
-                parent.mkdirs();
-            }
-            return;
-        }
         if (config.getServerUrl() == null || config.getServerUrl().trim().isEmpty()) {
             return;
         }

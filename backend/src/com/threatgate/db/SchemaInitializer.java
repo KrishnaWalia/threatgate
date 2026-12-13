@@ -91,10 +91,6 @@ public class SchemaInitializer {
             statement.executeUpdate(CREATE_RULES_SQL);
             statement.executeUpdate(CREATE_ATTACK_LOGS_SQL);
             statement.executeUpdate(CREATE_BLOCKED_IPS_SQL);
-            if (databaseConnection.getConfig().isEmbeddedH2()) {
-                statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_logs_org_created ON attack_logs (org_id, created_at)");
-                statement.executeUpdate("CREATE INDEX IF NOT EXISTS idx_logs_ip ON attack_logs (ip_address)");
-            }
         } catch (SQLException e) {
             throw new DatabaseException("Failed to initialize database schema: " + e.getMessage(), e);
         }
