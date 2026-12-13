@@ -13,7 +13,7 @@ public class DatabaseConnection {
     public DatabaseConnection(DatabaseConfig config) {
         this.config = config;
         this.lastError = "";
-        DriverManager.setLoginTimeout(3);
+        DriverManager.setLoginTimeout(15);
     }
 
     public void loadDriver() throws DatabaseException {
@@ -30,8 +30,9 @@ public class DatabaseConnection {
         try {
             return DriverManager.getConnection(config.getServerUrl(), config.getUser(), config.getPassword());
         } catch (SQLException e) {
-            this.lastError = e.getMessage();
-            throw new DatabaseException("Failed to connect to database server: " + e.getMessage(), e);
+            String root = rootCauseMessage(e);
+            this.lastError = e.getMessage() + (root.isEmpty() ? "" : " | Cause: " + root);
+            throw new DatabaseException("Failed to connect to database server: " + this.lastError, e);
         }
     }
 
@@ -40,9 +41,22 @@ public class DatabaseConnection {
         try {
             return DriverManager.getConnection(config.getUrl(), config.getUser(), config.getPassword());
         } catch (SQLException e) {
-            this.lastError = e.getMessage();
-            throw new DatabaseException("Failed to connect to ThreatGate database: " + e.getMessage(), e);
+            String root = rootCauseMessage(e);
+            this.lastError = e.getMessage() + (root.isEmpty() ? "" : " | Cause: " + root);
+            throw new DatabaseException("Failed to connect to ThreatGate database: " + this.lastError, e);
         }
+    }
+
+    private static String rootCauseMessage(Throwable throwable) {
+        Throwable cursor = throwable;
+        while (cursor.getCause() != null && cursor.getCause() != cursor) {
+            cursor = cursor.getCause();
+        }
+        if (cursor == throwable) {
+            return "";
+        }
+        String msg = cursor.getMessage();
+        return cursor.getClass().getSimpleName() + (msg != null && !msg.isEmpty() ? ": " + msg : "");
     }
 
     public void ensureDatabaseExists() throws DatabaseException {
