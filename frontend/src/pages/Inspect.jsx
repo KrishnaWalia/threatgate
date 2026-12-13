@@ -312,9 +312,9 @@ export default function Inspect() {
           <button
             type="submit"
             disabled={submitting}
-            className="bg-gradient-to-r from-brand to-accent hover:opacity-90 disabled:opacity-60 text-base font-semibold rounded-lg px-5 py-2 text-sm transition-all shadow-glow"
+            className="bg-brand hover:bg-brand/90 disabled:opacity-60 text-[#030806] font-mono font-bold rounded-lg px-5 py-2 text-sm transition-all shadow-glow"
           >
-            {submitting ? 'Inspecting…' : 'Inspect Request'}
+            {submitting ? 'Inspecting…' : '>_ INSPECT REQUEST'}
           </button>
         </form>
 

@@ -123,9 +123,9 @@ export default function Login() {
             <button
               type="submit"
               disabled={submitting || tryBusy}
-              className="w-full bg-gradient-to-r from-brand to-accent hover:opacity-90 disabled:opacity-60 text-base font-semibold rounded-lg py-2.5 text-sm transition-all shadow-glow"
+              className="w-full bg-brand hover:bg-brand/90 disabled:opacity-60 text-[#030806] font-mono font-bold rounded-lg py-2.5 text-sm transition-all shadow-glow"
             >
-              {submitting ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Register viewer'}
+              {submitting ? 'Please wait…' : mode === 'login' ? '>_ SIGN IN' : '>_ REGISTER VIEWER'}
             </button>
           </form>
 

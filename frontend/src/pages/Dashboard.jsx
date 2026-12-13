@@ -69,7 +69,7 @@ export default function Dashboard() {
           <button
             onClick={handleRunTryMode}
             disabled={tryBusy}
-            className="bg-gradient-to-r from-brand to-accent hover:opacity-90 disabled:opacity-60 text-base font-semibold rounded-lg px-4 py-2 text-xs transition-all shadow-glow"
+            className="bg-brand hover:bg-brand/90 disabled:opacity-60 text-[#030806] font-mono font-bold rounded-lg px-4 py-2 text-xs transition-all shadow-glow"
           >
             {tryBusy ? 'Generating 500 requests…' : '⚡ Run Try Mode (500 Requests)'}
           </button>

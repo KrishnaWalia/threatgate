@@ -182,7 +182,7 @@ export default function Rules() {
             <button
               type="submit"
               disabled={adding}
-              className="bg-gradient-to-r from-brand to-accent hover:opacity-90 text-base font-semibold rounded-lg px-4 py-1.5 text-sm transition-all disabled:opacity-60"
+              className="bg-brand hover:bg-brand/90 text-[#030806] font-mono font-bold rounded-lg px-4 py-1.5 text-sm transition-all disabled:opacity-60 shadow-glow"
             >
               {adding ? 'Adding…' : '+ Add rule'}
             </button>
