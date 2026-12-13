@@ -16,6 +16,7 @@ import com.threatgate.model.Organization;
 import com.threatgate.model.TimelineBucket;
 import com.threatgate.model.User;
 import com.threatgate.service.AuthService;
+import com.threatgate.service.FilePersistenceService;
 import com.threatgate.service.ThreatGateFacade;
 import com.threatgate.service.TrafficPipelineService;
 import java.io.File;
@@ -51,11 +52,46 @@ public final class Main {
         ThreatGateFacade threatGateFacade = new ThreatGateFacade(dataDir, configPath, examplePath);
         Main cli = new Main(inputScanner, threatGateFacade);
         try {
-            cli.run();
+            if (threatGateFacade.isDatabaseActive() || cli.promptDatabaseSetup()) {
+                cli.run();
+            } else {
+                System.err.println("  [EXIT] MySQL is required. Start MySQL and edit backend/db.properties, then run again.");
+            }
         } finally {
             threatGateFacade.shutdown();
             inputScanner.close();
         }
+    }
+
+    private boolean promptDatabaseSetup() {
+        System.out.println(LINE_WIDE);
+        System.out.println("  [DB ERROR] Could not connect to MySQL: " + facade.getDatabaseConnection().getLastError());
+        System.out.println("  Enter your MySQL details (type q as host to quit). Settings are saved to db.properties.");
+        System.out.println(LINE_WIDE);
+        for (int attempt = 1; attempt <= 3; attempt++) {
+            String host = readOptionalString("MySQL host [localhost]: ");
+            if (host.equalsIgnoreCase("q")) {
+                return false;
+            }
+            String portRaw = readOptionalString("MySQL port [3306]: ");
+            int port = 3306;
+            try {
+                port = portRaw.isEmpty() ? 3306 : Integer.parseInt(portRaw);
+            } catch (NumberFormatException e) {
+                System.err.println("  [!] Invalid port, using 3306.");
+            }
+            String dbName = readOptionalString("Database name [threatgate]: ");
+            String user = readOptionalString("MySQL user [root]: ");
+            String password = readOptionalString("MySQL password: ");
+            try {
+                facade.reconnectDatabase(host, port, dbName, user, password, true);
+                System.out.println("  [SUCCESS] Connected to MySQL and verified schema.");
+                return true;
+            } catch (DatabaseException e) {
+                System.err.println("  [DB ERROR] " + e.getMessage());
+            }
+        }
+        return false;
     }
 
     private static String resolveBackendBaseDir() {
@@ -514,16 +550,8 @@ public final class Main {
         DatabaseConfig cfg = facade.getDatabaseConfig();
         System.out.println("  JDBC Driver  : " + cfg.getDriver());
         System.out.println("  JDBC URL     : " + cfg.getUrl());
-        if (cfg.isEmbeddedH2()) {
-            File dbFile = new File(cfg.getDatabaseFilePath());
-            String sizeInfo = dbFile.exists() ? String.format(" (%d KB)", Math.max(1L, dbFile.length() / 1024L)) : " (new)";
-            System.out.println("  DB File      : " + dbFile.getAbsolutePath() + sizeInfo);
-        }
-        System.out.println("  Mode         : " + getStorageModeLabel());
-        String lastErr = facade.getDatabaseConnection().getLastError();
-        if (!lastErr.isEmpty()) {
-            System.out.println("  Last DB Info : " + lastErr);
-        }
+        System.out.println("  Database     : " + cfg.getDatabaseName() + " (user " + cfg.getUser() + ")");
+        System.out.println("  Status       : " + (facade.isDatabaseActive() ? "MySQL CONNECTED" : "DISCONNECTED"));
 
         try {
             printTableCountsSummary(facade.getDatabaseTableCounts());
@@ -539,8 +567,12 @@ public final class Main {
         System.out.println("  [5] Extract & List 'attack_logs' Table from DB");
         System.out.println("  [6] Extract & List 'blocked_ips' Table from DB (Admin)");
         System.out.println("  [7] Export Entire Database to CSV Files (Admin)");
-        System.out.print("  Select option [1-7]: ");
-        int sub = readMenuChoice(1, 7, 1);
+        System.out.println("  [8] Import Rules from CSV into DB (Admin)");
+        System.out.println("  [9] Import Rules from Token File into DB - StreamTokenizer (Admin)");
+        System.out.println("  [10] Write & Read Binary Audit Snapshot - Byte Streams (Admin)");
+        System.out.println("  [11] Backup a File Byte-by-Byte (Admin)");
+        System.out.print("  Select option [1-11]: ");
+        int sub = readMenuChoice(1, 11, 1);
 
         int orgId = currentUser.getOrgId();
         try {
@@ -570,6 +602,37 @@ public final class Main {
                     facade.exportEntireDatabaseToCsv(orgId, currentUser);
                     System.out.println("  [SUCCESS] Extracted all DB tables to CSV files in " + facade.getDataDirectory());
                 }
+                case 8 -> {
+                    String path = readOptionalString("CSV path [" + facade.getRulesCsvPath() + "]: ");
+                    ThreatGateFacade.ImportSummary summary =
+                            facade.importRulesFromCsv(currentUser, path.isEmpty() ? facade.getRulesCsvPath() : path);
+                    System.out.printf("  [SUCCESS] Imported %d new rule(s), skipped %d duplicate/invalid.%n",
+                            summary.getAdded(), summary.getSkipped());
+                }
+                case 9 -> {
+                    String path = readOptionalString("Token file path [" + facade.getTokenizedRulesPath() + "]: ");
+                    String effective = path.isEmpty() ? facade.getTokenizedRulesPath() : path;
+                    if (!new File(effective).exists() && path.isEmpty()) {
+                        facade.getFilePersistenceService().writeSampleTokenizedRulesFile(effective);
+                        System.out.println("  [INFO] Created sample token file: " + effective);
+                    }
+                    ThreatGateFacade.ImportSummary summary = facade.importTokenizedRules(currentUser, effective);
+                    System.out.printf("  [SUCCESS] Imported %d new rule(s), skipped %d duplicate/invalid.%n",
+                            summary.getAdded(), summary.getSkipped());
+                }
+                case 10 -> {
+                    facade.writeAuditSnapshot(currentUser, facade.getAuditSnapshotPath());
+                    FilePersistenceService.AuditSnapshotSummary snap = facade.readAuditSnapshot(facade.getAuditSnapshotPath());
+                    System.out.printf("  [SUCCESS] Snapshot saved: total=%d blocked=%d allowed=%d activeIpBlocks=%d logs=%d%n",
+                            snap.getTotalRequests(), snap.getTotalBlocked(), snap.getTotalAllowed(),
+                            snap.getActiveBlockedIps(), snap.getLogPreviews().size());
+                }
+                case 11 -> {
+                    String source = readRequiredString("Source file path: ");
+                    String target = readRequiredString("Backup file path: ");
+                    long copied = facade.copyFile(currentUser, source, target);
+                    System.out.println("  [SUCCESS] Copied " + copied + " byte(s) to " + target);
+                }
                 default -> System.out.println("  [!] Unknown option.");
             }
         } catch (UnauthorizedRoleException e) {
@@ -587,20 +650,15 @@ public final class Main {
     }
 
     private void printStorageBanner() {
-        if (facade.isDatabaseActive() && facade.getDatabaseConfig().isEmbeddedH2()) {
-            System.out.println("  [Database] Embedded H2 JDBC ACTIVE -> " + facade.getDatabaseConfig().getDatabaseFilePath());
-        } else if (facade.isDatabaseActive()) {
-            System.out.println("  [Database] JDBC CONNECTED -> " + facade.getDatabaseConfig().getUrl());
+        if (facade.isDatabaseActive()) {
+            System.out.println("  [Database] MySQL JDBC CONNECTED -> " + facade.getDatabaseConfig().getUrl());
         } else {
-            System.out.println("  [Storage] Offline CSV Fallback Mode -> " + facade.getDataDirectory());
+            System.out.println("  [Database] MySQL DISCONNECTED");
         }
     }
 
     private String getStorageModeLabel() {
-        if (facade.isDatabaseActive() && facade.getDatabaseConfig().isEmbeddedH2()) {
-            return "EMBEDDED-H2-JDBC";
-        }
-        return facade.isDatabaseActive() ? "EXTERNAL-JDBC" : "OFFLINE-CSV";
+        return facade.isDatabaseActive() ? "MYSQL-JDBC" : "DISCONNECTED";
     }
 
     private void printMainMenu() {

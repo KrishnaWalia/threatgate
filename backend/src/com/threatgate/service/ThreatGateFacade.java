@@ -9,6 +9,7 @@ import com.threatgate.db.RuleJdbcDao;
 import com.threatgate.db.SchemaInitializer;
 import com.threatgate.db.UserJdbcDao;
 import com.threatgate.exception.DatabaseException;
+import com.threatgate.exception.InvalidDataException;
 import com.threatgate.exception.UnauthorizedRoleException;
 import com.threatgate.model.AttackLog;
 import com.threatgate.model.BlockedIp;
@@ -17,11 +18,6 @@ import com.threatgate.model.Organization;
 import com.threatgate.model.User;
 import java.io.File;
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Timestamp;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -49,18 +45,17 @@ public final class ThreatGateFacade {
     private int activeOrgId;
 
     public ThreatGateFacade(String dataDirectory, String configFilePath, String exampleConfigPath) {
-        this(dataDirectory, configFilePath, exampleConfigPath, true, DEFAULT_SWEEPER_INTERVAL_MS);
+        this(dataDirectory, configFilePath, exampleConfigPath, DEFAULT_SWEEPER_INTERVAL_MS);
     }
 
     public ThreatGateFacade(
             String dataDirectory,
             String configFilePath,
             String exampleConfigPath,
-            boolean attemptDatabaseConnection,
             long sweeperIntervalMs) {
         this.dataDirectory = dataDirectory;
         this.configFilePath = configFilePath;
-        this.databaseConfig = DatabaseConfig.forEmbeddedDirectory(dataDirectory, configFilePath, exampleConfigPath);
+        this.databaseConfig = DatabaseConfig.load(configFilePath, exampleConfigPath);
         this.databaseConnection = new DatabaseConnection(databaseConfig);
         this.schemaInitializer = new SchemaInitializer(databaseConnection);
         this.orgJdbcDao = new OrgJdbcDao(databaseConnection);
@@ -72,13 +67,12 @@ public final class ThreatGateFacade {
         AttackLogJdbcDao attackLogJdbcDao = new AttackLogJdbcDao(databaseConnection);
         BlockedIpJdbcDao blockedIpJdbcDao = new BlockedIpJdbcDao(databaseConnection);
 
-        this.authService = new AuthService(userJdbcDao, false);
-        this.ruleService = new RuleService(ruleJdbcDao, authService, false);
+        this.authService = new AuthService(userJdbcDao);
+        this.ruleService = new RuleService(ruleJdbcDao, authService);
         this.detectionEngine = new DetectionEngine(databaseConfig.getBlockThreshold());
         this.bruteForceService = new BruteForceService(
                 blockedIpJdbcDao,
                 authService,
-                false,
                 databaseConfig.getLoginFailMax(),
                 databaseConfig.getLoginFailWindowMs(),
                 databaseConfig.getRateLimitMax(),
@@ -87,7 +81,7 @@ public final class ThreatGateFacade {
                 databaseConfig.getAttackStrikeWindowMs(),
                 databaseConfig.getBlockDurationMs()
         );
-        this.attackLogService = new AttackLogService(attackLogJdbcDao, false);
+        this.attackLogService = new AttackLogService(attackLogJdbcDao);
         this.dashboardService = new DashboardService(attackLogService, bruteForceService);
         this.trafficPipelineService = new TrafficPipelineService(
                 detectionEngine,
@@ -96,17 +90,10 @@ public final class ThreatGateFacade {
                 attackLogService
         );
 
-        initializeStorage(attemptDatabaseConnection);
+        tryActivateDatabase();
         if (sweeperIntervalMs > 0) {
             this.trafficPipelineService.startExpirySweeper(sweeperIntervalMs);
         }
-    }
-
-    private void initializeStorage(boolean attemptDatabaseConnection) {
-        if (attemptDatabaseConnection && tryActivateDatabase()) {
-            return;
-        }
-        activateOfflineCsvMode();
     }
 
     private boolean tryActivateDatabase() {
@@ -125,90 +112,13 @@ public final class ThreatGateFacade {
                     viewerHash
             );
             this.activeOrgId = seededOrgId;
-            applyStorageMode(true);
+            this.databaseActive = true;
             ruleService.loadFromDatabase(activeOrgId);
             return true;
         } catch (DatabaseException e) {
-            applyStorageMode(false);
+            this.databaseActive = false;
             return false;
         }
-    }
-
-    private void applyStorageMode(boolean useDatabase) {
-        this.databaseActive = useDatabase;
-        authService.setUseDatabase(useDatabase);
-        ruleService.setUseDatabase(useDatabase);
-        bruteForceService.setUseDatabase(useDatabase);
-        attackLogService.setUseDatabase(useDatabase);
-    }
-
-    private void activateOfflineCsvMode() {
-        applyStorageMode(false);
-        File dir = new File(dataDirectory);
-        if (!dir.exists()) {
-            dir.mkdirs();
-        }
-        loadOfflineCsvFiles();
-    }
-
-    private void loadOfflineCsvFiles() {
-        try {
-            File usersFile = new File(getUsersCsvPath());
-            if (usersFile.exists() && usersFile.length() > 0) {
-                List<User> loadedUsers = filePersistenceService.importUsersFromCsv(getUsersCsvPath()).getItems();
-                authService.replaceOfflineUsers(loadedUsers);
-            } else {
-                authService.seedDefaultOfflineUsers();
-                filePersistenceService.exportUsersToCsv(authService.getAllOfflineUsers(), getUsersCsvPath());
-            }
-
-            File rulesFile = new File(getRulesCsvPath());
-            if (rulesFile.exists() && rulesFile.length() > 0) {
-                List<DetectionRule> loadedRules = filePersistenceService.importRulesFromCsv(getRulesCsvPath()).getItems();
-                if (!loadedRules.isEmpty()) {
-                    ruleService.replaceRules(loadedRules);
-                }
-            } else {
-                ruleService.seedDefaultRules(activeOrgId);
-                filePersistenceService.exportRulesToCsv(ruleService.listRules(activeOrgId), getRulesCsvPath());
-            }
-
-            File logsFile = new File(getAttackLogsCsvPath());
-            if (logsFile.exists() && logsFile.length() > 0) {
-                List<AttackLog> loadedLogs = filePersistenceService.importAttackLogsFromCsv(getAttackLogsCsvPath()).getItems();
-                attackLogService.replaceOfflineLogs(loadedLogs);
-            }
-
-            File blocksFile = new File(getBlockedIpsCsvPath());
-            if (blocksFile.exists() && blocksFile.length() > 0) {
-                List<BlockedIp> loadedBlocks = filePersistenceService.importBlockedIpsFromCsv(getBlockedIpsCsvPath()).getItems();
-                bruteForceService.replaceOfflineBlocks(loadedBlocks);
-            }
-        } catch (IOException ignored) {
-        }
-    }
-
-    public boolean switchToEmbeddedDatabase(String dbFilePath, boolean saveProperties) throws DatabaseException {
-        String effectivePath = dbFilePath != null && !dbFilePath.trim().isEmpty()
-                ? dbFilePath.trim()
-                : new File(dataDirectory, "threatgate").getAbsolutePath();
-        databaseConfig.setDriver("org.h2.Driver");
-        databaseConfig.setUrl(DatabaseConfig.buildH2Url(effectivePath));
-        databaseConfig.setServerUrl("");
-        databaseConfig.setUser("sa");
-        databaseConfig.setPassword("");
-
-        if (!tryActivateDatabase()) {
-            throw new DatabaseException("Could not open Embedded H2 database: " + databaseConnection.getLastError());
-        }
-        if (saveProperties && configFilePath != null) {
-            try {
-                databaseConfig.saveToFile(configFilePath);
-            } catch (IOException e) {
-                throw new DatabaseException("Opened H2 database, but failed saving db.properties: " + e.getMessage(), e);
-            }
-        }
-        return true;
     }
 
     public boolean reconnectDatabase(
@@ -260,23 +170,11 @@ public final class ThreatGateFacade {
     }
 
     public Map<String, Long> getDatabaseTableCounts() throws DatabaseException {
-        if (databaseActive) {
-            return schemaInitializer.countAllTables();
-        }
-        Map<String, Long> counts = new LinkedHashMap<>();
-        counts.put("orgs", 1L);
-        counts.put("users", (long) authService.getAllOfflineUsers().size());
-        counts.put("rules", (long) ruleService.listRules(activeOrgId).size());
-        counts.put("attack_logs", (long) attackLogService.getAllOfflineLogs().size());
-        counts.put("blocked_ips", (long) bruteForceService.getAllOfflineBlocks().size());
-        return counts;
+        return schemaInitializer.countAllTables();
     }
 
     public List<Organization> extractAllOrganizations() throws DatabaseException {
-        if (databaseActive) {
-            return orgJdbcDao.findAll();
-        }
-        return Collections.singletonList(new Organization(activeOrgId, "Demo Org", new Timestamp(System.currentTimeMillis())));
+        return orgJdbcDao.findAll();
     }
 
     public List<User> extractAllUsers(User actor) throws UnauthorizedRoleException, DatabaseException {
@@ -284,10 +182,7 @@ public final class ThreatGateFacade {
     }
 
     public List<DetectionRule> extractAllRules(int orgId) throws DatabaseException {
-        if (databaseActive) {
-            return ruleJdbcDao.findAllByOrg(orgId);
-        }
-        return ruleService.listRules(orgId);
+        return ruleJdbcDao.findAllByOrg(orgId);
     }
 
     public List<AttackLog> extractAllAttackLogs(int orgId) throws DatabaseException {
@@ -300,25 +195,7 @@ public final class ThreatGateFacade {
 
     public TrafficPipelineService.TryModeReport runTryModeDemo(int orgId, int totalRequests)
             throws InterruptedException {
-        TrafficPipelineService.TryModeReport report;
-        if (databaseActive) {
-            try (Connection keepAlive = databaseConnection.getConnection()) {
-                if (keepAlive != null) {
-                    report = trafficPipelineService.runTryModeDemo(orgId, totalRequests);
-                } else {
-                    report = trafficPipelineService.runTryModeDemo(orgId, totalRequests);
-                }
-            } catch (DatabaseException | SQLException e) {
-                report = trafficPipelineService.runTryModeDemo(orgId, totalRequests);
-            }
-        } else {
-            report = trafficPipelineService.runTryModeDemo(orgId, totalRequests);
-            try {
-                saveOfflineState();
-            } catch (IOException ignored) {
-            }
-        }
-        return report;
+        return trafficPipelineService.runTryModeDemo(orgId, totalRequests);
     }
 
     public void exportEntireDatabaseToCsv(int orgId, User actor)
@@ -330,25 +207,99 @@ public final class ThreatGateFacade {
         filePersistenceService.exportBlockedIpsToCsv(extractActiveBlockedIps(actor), getBlockedIpsCsvPath());
     }
 
-    public void saveOfflineState() throws IOException {
-        if (databaseActive) {
-            return;
+    public ImportSummary importRulesFromCsv(User actor, String filePath)
+            throws UnauthorizedRoleException, DatabaseException, IOException {
+        authService.requireRole(actor, "admin");
+        if (!new File(filePath).isFile()) {
+            throw new IOException("CSV file not found: " + filePath);
         }
-        filePersistenceService.exportUsersToCsv(authService.getAllOfflineUsers(), getUsersCsvPath());
-        filePersistenceService.exportRulesToCsv(ruleService.listRules(activeOrgId), getRulesCsvPath());
-        filePersistenceService.exportAttackLogsToCsv(attackLogService.getAllOfflineLogs(), getAttackLogsCsvPath());
-        filePersistenceService.exportBlockedIpsToCsv(bruteForceService.getAllOfflineBlocks(), getBlockedIpsCsvPath());
+        List<DetectionRule> parsed = filePersistenceService.importRulesFromCsv(filePath).getItems();
+        return addImportedRules(actor, parsed);
+    }
+
+    public ImportSummary importTokenizedRules(User actor, String filePath)
+            throws UnauthorizedRoleException, DatabaseException, IOException {
+        authService.requireRole(actor, "admin");
+        List<DetectionRule> parsed = filePersistenceService
+                .parseTokenizedRulesFile(actor.getOrgId(), filePath).getRules();
+        return addImportedRules(actor, parsed);
+    }
+
+    private ImportSummary addImportedRules(User actor, List<DetectionRule> candidates) throws DatabaseException {
+        int added = 0;
+        int skipped = 0;
+        List<DetectionRule> existing = ruleService.listRules(actor.getOrgId());
+        for (DetectionRule candidate : candidates) {
+            boolean duplicate = existing.stream()
+                    .anyMatch(rule -> rule.getPattern().equals(candidate.getPattern()));
+            if (duplicate) {
+                skipped++;
+                continue;
+            }
+            try {
+                DetectionRule saved = ruleService.addRule(
+                        actor,
+                        candidate.getCategory(),
+                        candidate.getPattern(),
+                        candidate.getWeight(),
+                        candidate.getDescription());
+                existing.add(saved);
+                added++;
+            } catch (InvalidDataException | UnauthorizedRoleException e) {
+                skipped++;
+            }
+        }
+        return new ImportSummary(added, skipped);
+    }
+
+    public void writeAuditSnapshot(User actor, String filePath)
+            throws UnauthorizedRoleException, DatabaseException, IOException {
+        authService.requireRole(actor, "admin");
+        filePersistenceService.writeBinaryAuditSnapshot(
+                dashboardService.getStats(actor.getOrgId()),
+                attackLogService.listRecentLogs(actor.getOrgId(), 500),
+                filePath);
+    }
+
+    public FilePersistenceService.AuditSnapshotSummary readAuditSnapshot(String filePath) throws IOException {
+        return filePersistenceService.readBinaryAuditSnapshot(filePath);
+    }
+
+    public long copyFile(User actor, String sourcePath, String destinationPath)
+            throws UnauthorizedRoleException, IOException {
+        authService.requireRole(actor, "admin");
+        return filePersistenceService.copyFileByteByByte(sourcePath, destinationPath);
+    }
+
+    public String getAuditSnapshotPath() {
+        return dataDirectory + File.separator + "audit_snapshot.bin";
+    }
+
+    public String getTokenizedRulesPath() {
+        return dataDirectory + File.separator + "sample_rules_tokens.txt";
+    }
+
+    public static final class ImportSummary {
+        private final int added;
+        private final int skipped;
+
+        public ImportSummary(int added, int skipped) {
+            this.added = added;
+            this.skipped = skipped;
+        }
+
+        public int getAdded() {
+            return added;
+        }
+
+        public int getSkipped() {
+            return skipped;
+        }
     }
 
     public void shutdown() {
         trafficPipelineService.stopLiveSimulation();
         trafficPipelineService.stopExpirySweeper();
-        if (!databaseActive) {
-            try {
-                saveOfflineState();
-            } catch (IOException ignored) {
-            }
-        }
     }
 
     public String getUsersCsvPath() {

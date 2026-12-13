@@ -58,6 +58,12 @@ public final class WebApiServer {
         int port = resolvePort(args);
 
         ThreatGateFacade facade = new ThreatGateFacade(dataDir, configPath, examplePath);
+        if (!facade.isDatabaseActive()) {
+            System.err.println("  [EXIT] Could not connect to MySQL: " + facade.getDatabaseConnection().getLastError());
+            System.err.println("  Start MySQL and set db.user / db.password in backend/db.properties, then run again.");
+            facade.shutdown();
+            return;
+        }
         WebApiServer apiServer = new WebApiServer(facade, port);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             apiServer.stop();
@@ -67,7 +73,7 @@ public final class WebApiServer {
         apiServer.start();
         System.out.println("===================================================================================");
         System.out.println("  THREATGATE JAVA WEB API BRIDGE RUNNING ON http://localhost:" + port);
-        System.out.println("  Database Mode: " + (facade.isDatabaseActive() ? facade.getDatabaseConfig().getUrl() : "Offline CSV"));
+        System.out.println("  Database Mode: " + (facade.isDatabaseActive() ? facade.getDatabaseConfig().getUrl() : "MySQL DISCONNECTED"));
         System.out.println("  Frontend CORS: Enabled for React/Vite UI (http://localhost:5173)");
         System.out.println("===================================================================================");
         Thread.currentThread().join();
