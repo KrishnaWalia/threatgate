@@ -3,70 +3,31 @@ package com.threatgate.service;
 import com.threatgate.db.AttackLogJdbcDao;
 import com.threatgate.exception.DatabaseException;
 import com.threatgate.model.AttackLog;
-import com.threatgate.model.GenericStore;
-import java.util.ArrayDeque;
-import java.util.Collections;
 import java.util.Comparator;
-import java.util.Deque;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class AttackLogService {
-    private static final int MAX_MEMORY_LOGS = 5000;
-
-    private final GenericStore<AttackLog, Long> offlineLogs = new GenericStore<>();
-    private final Deque<Long> insertionOrder = new ArrayDeque<>();
     private final AttackLogJdbcDao attackLogJdbcDao;
-    private volatile boolean useDatabase;
-    private long nextOfflineId = 1L;
     private long totalRecordedCounter = 0L;
 
-    public AttackLogService(AttackLogJdbcDao attackLogJdbcDao, boolean useDatabase) {
+    public AttackLogService(AttackLogJdbcDao attackLogJdbcDao) {
         this.attackLogJdbcDao = attackLogJdbcDao;
-        this.useDatabase = useDatabase;
-    }
-
-    public synchronized void setUseDatabase(boolean useDatabase) {
-        this.useDatabase = useDatabase;
     }
 
     public synchronized AttackLog recordLog(AttackLog log) throws DatabaseException {
+        AttackLog saved = attackLogJdbcDao.insert(log);
         totalRecordedCounter++;
-        if (useDatabase && attackLogJdbcDao != null) {
-            return attackLogJdbcDao.insert(log);
-        }
-        long assignedId = nextOfflineId++;
-        log.setId(assignedId);
-        offlineLogs.save(log);
-        insertionOrder.addLast(assignedId);
-        while (insertionOrder.size() > MAX_MEMORY_LOGS) {
-            Long oldestId = insertionOrder.pollFirst();
-            if (oldestId != null) {
-                offlineLogs.deleteById(oldestId);
-            }
-        }
-        return log;
+        return saved;
     }
 
     public List<AttackLog> listRecentLogs(int orgId, int limit) throws DatabaseException {
         int safeLimit = Math.max(1, Math.min(limit, 500));
-        if (useDatabase && attackLogJdbcDao != null) {
-            return attackLogJdbcDao.findRecentByOrg(orgId, safeLimit);
-        }
-        return listAllLogs(orgId).stream()
-                .limit(safeLimit)
-                .collect(Collectors.toList());
+        return attackLogJdbcDao.findRecentByOrg(orgId, safeLimit);
     }
 
     public List<AttackLog> listAllLogs(int orgId) throws DatabaseException {
-        if (useDatabase && attackLogJdbcDao != null) {
-            return attackLogJdbcDao.findAllByOrg(orgId);
-        }
-        return offlineLogs.findAll().stream()
-                .filter(log -> log.getOrgId() == orgId)
-                .sorted(Comparator.comparing(AttackLog::getCreatedAt).reversed()
-                        .thenComparing(Comparator.comparingLong(AttackLog::getId).reversed()))
-                .collect(Collectors.toList());
+        return attackLogJdbcDao.findAllByOrg(orgId);
     }
 
     public List<AttackLog> getPagedLogs(
@@ -106,34 +67,6 @@ public class AttackLogService {
                         .thenComparing(Comparator.comparingLong(AttackLog::getId).reversed()))
                 .limit(safeLimit)
                 .collect(Collectors.toList());
-    }
-
-    public synchronized void replaceOfflineLogs(List<AttackLog> loadedLogs) {
-        offlineLogs.clear();
-        insertionOrder.clear();
-        nextOfflineId = 1L;
-        if (loadedLogs != null) {
-            List<AttackLog> ordered = loadedLogs.stream()
-                    .sorted(Comparator.comparingLong(AttackLog::getId))
-                    .collect(Collectors.toList());
-            for (AttackLog log : ordered) {
-                offlineLogs.save(log);
-                insertionOrder.addLast(log.getId());
-                if (log.getId() >= nextOfflineId) {
-                    nextOfflineId = log.getId() + 1L;
-                }
-            }
-            while (insertionOrder.size() > MAX_MEMORY_LOGS) {
-                Long oldest = insertionOrder.pollFirst();
-                if (oldest != null) {
-                    offlineLogs.deleteById(oldest);
-                }
-            }
-        }
-    }
-
-    public synchronized List<AttackLog> getAllOfflineLogs() {
-        return Collections.unmodifiableList(offlineLogs.findAll());
     }
 
     public synchronized long getTotalRecordedCounter() {

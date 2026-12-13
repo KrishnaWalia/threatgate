@@ -34,13 +34,10 @@ public class RuleService {
     private final Map<Integer, Pattern> compiledPatterns = new LinkedHashMap<>();
     private final RuleJdbcDao ruleJdbcDao;
     private final AuthService authService;
-    private volatile boolean useDatabase;
-    private int nextOfflineId = 1;
 
-    public RuleService(RuleJdbcDao ruleJdbcDao, AuthService authService, boolean useDatabase) {
+    public RuleService(RuleJdbcDao ruleJdbcDao, AuthService authService) {
         this.ruleJdbcDao = ruleJdbcDao;
         this.authService = authService;
-        this.useDatabase = useDatabase;
         initRules(createDefaultRules(1));
     }
 
@@ -134,18 +131,7 @@ public class RuleService {
         return defaults;
     }
 
-    public synchronized void setUseDatabase(boolean useDatabase) {
-        this.useDatabase = useDatabase;
-    }
-
-    public synchronized void seedDefaultRules(int orgId) {
-        replaceRules(createDefaultRules(orgId));
-    }
-
     public synchronized void loadFromDatabase(int orgId) throws DatabaseException {
-        if (!useDatabase || ruleJdbcDao == null) {
-            return;
-        }
         List<DetectionRule> loaded = ruleJdbcDao.findAllByOrg(orgId);
         if (!loaded.isEmpty()) {
             replaceRules(loaded);
@@ -158,13 +144,9 @@ public class RuleService {
 
     private void initRules(List<DetectionRule> rules) {
         ruleStore.clear();
-        nextOfflineId = 1;
         if (rules != null) {
             for (DetectionRule rule : rules) {
                 ruleStore.save(rule);
-                if (rule.getId() >= nextOfflineId) {
-                    nextOfflineId = rule.getId() + 1;
-                }
             }
         }
         recompilePatterns();
@@ -230,9 +212,7 @@ public class RuleService {
             }
             nextWeight = weight;
         }
-        if (useDatabase && ruleJdbcDao != null) {
-            ruleJdbcDao.update(actor.getOrgId(), ruleId, nextActive, nextWeight);
-        }
+        ruleJdbcDao.update(actor.getOrgId(), ruleId, nextActive, nextWeight);
         existing.setActive(nextActive);
         existing.setWeight(nextWeight);
         ruleStore.save(existing);
@@ -273,11 +253,7 @@ public class RuleService {
                 description != null ? description.trim() : "",
                 new Timestamp(System.currentTimeMillis())
         );
-        if (useDatabase && ruleJdbcDao != null) {
-            ruleJdbcDao.create(rule);
-        } else {
-            rule.setId(nextOfflineId++);
-        }
+        ruleJdbcDao.create(rule);
         ruleStore.save(rule);
         recompilePatterns();
         return rule;
@@ -287,9 +263,7 @@ public class RuleService {
             throws UnauthorizedRoleException, EntityNotFoundException, DatabaseException {
         authService.requireRole(actor, "admin");
         DetectionRule existing = findById(actor.getOrgId(), ruleId);
-        if (useDatabase && ruleJdbcDao != null) {
-            ruleJdbcDao.deleteById(actor.getOrgId(), ruleId);
-        }
+        ruleJdbcDao.deleteById(actor.getOrgId(), ruleId);
         ruleStore.deleteById(existing.getId());
         recompilePatterns();
     }

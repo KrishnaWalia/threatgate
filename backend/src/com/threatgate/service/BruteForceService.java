@@ -6,14 +6,11 @@ import com.threatgate.exception.EntityNotFoundException;
 import com.threatgate.exception.InvalidDataException;
 import com.threatgate.exception.UnauthorizedRoleException;
 import com.threatgate.model.BlockedIp;
-import com.threatgate.model.GenericStore;
 import com.threatgate.model.User;
 import java.sql.Timestamp;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 public class BruteForceService {
     private static final Pattern LOGIN_PATH_PATTERN =
@@ -27,16 +24,12 @@ public class BruteForceService {
     private final int attackStrikeMax;
     private final long blockDurationMs;
 
-    private final GenericStore<BlockedIp, Integer> offlineBlocks = new GenericStore<>();
     private final BlockedIpJdbcDao blockedIpJdbcDao;
     private final AuthService authService;
-    private volatile boolean useDatabase;
-    private int nextOfflineId = 1;
 
     public BruteForceService(
             BlockedIpJdbcDao blockedIpJdbcDao,
             AuthService authService,
-            boolean useDatabase,
             int loginFailMax,
             long loginFailWindowMs,
             int rateLimitMax,
@@ -46,7 +39,6 @@ public class BruteForceService {
             long blockDurationMs) {
         this.blockedIpJdbcDao = blockedIpJdbcDao;
         this.authService = authService;
-        this.useDatabase = useDatabase;
         this.loginFailMax = loginFailMax;
         this.rateLimitMax = rateLimitMax;
         this.attackStrikeMax = attackStrikeMax;
@@ -54,10 +46,6 @@ public class BruteForceService {
         this.failedLogins = new SlidingWindow(loginFailWindowMs);
         this.requestRate = new SlidingWindow(rateLimitWindowMs);
         this.attackStrikes = new SlidingWindow(attackStrikeWindowMs);
-    }
-
-    public synchronized void setUseDatabase(boolean useDatabase) {
-        this.useDatabase = useDatabase;
     }
 
     public boolean isLoginPath(String url) {
@@ -70,22 +58,7 @@ public class BruteForceService {
     }
 
     public synchronized Optional<BlockedIp> findActiveBlock(int orgId, String ipAddress) throws DatabaseException {
-        if (useDatabase && blockedIpJdbcDao != null) {
-            return blockedIpJdbcDao.findActiveByOrgAndIp(orgId, ipAddress);
-        }
-        long now = System.currentTimeMillis();
-        Optional<BlockedIp> match = offlineBlocks.findAll().stream()
-                .filter(block -> block.getOrgId() == orgId && block.getIpAddress().equals(ipAddress))
-                .findFirst();
-        if (match.isEmpty()) {
-            return Optional.empty();
-        }
-        BlockedIp block = match.get();
-        if (!block.isActiveAt(now)) {
-            offlineBlocks.deleteById(block.getId());
-            return Optional.empty();
-        }
-        return Optional.of(block);
+        return blockedIpJdbcDao.findActiveByOrgAndIp(orgId, ipAddress);
     }
 
     public Optional<BlockedIp> trackRequest(int orgId, String ipAddress) throws DatabaseException {
@@ -147,19 +120,7 @@ public class BruteForceService {
                 : null;
         BlockedIp candidate = new BlockedIp(0, orgId, ipAddress, reason, blockedAt, expiresAt);
 
-        BlockedIp saved;
-        if (useDatabase && blockedIpJdbcDao != null) {
-            saved = blockedIpJdbcDao.upsertBlock(candidate);
-        } else {
-            List<BlockedIp> staleForIp = offlineBlocks.findMatching(
-                    b -> b.getOrgId() == orgId && b.getIpAddress().equals(ipAddress)
-            );
-            for (BlockedIp stale : staleForIp) {
-                offlineBlocks.deleteById(stale.getId());
-            }
-            candidate.setId(nextOfflineId++);
-            saved = offlineBlocks.save(candidate);
-        }
+        BlockedIp saved = blockedIpJdbcDao.upsertBlock(candidate);
         clearAllWindows(orgId, ipAddress);
         return saved;
     }
@@ -182,14 +143,7 @@ public class BruteForceService {
     }
 
     public synchronized List<BlockedIp> listActiveBlockedIpsInternal(int orgId) throws DatabaseException {
-        if (useDatabase && blockedIpJdbcDao != null) {
-            return blockedIpJdbcDao.findActiveByOrg(orgId);
-        }
-        long now = System.currentTimeMillis();
-        return offlineBlocks.findAll().stream()
-                .filter(block -> block.getOrgId() == orgId && block.isActiveAt(now))
-                .sorted(Comparator.comparing(BlockedIp::getBlockedAt).reversed())
-                .collect(Collectors.toList());
+        return blockedIpJdbcDao.findActiveByOrg(orgId);
     }
 
     public long countActiveBlockedIps(int orgId) throws DatabaseException {
@@ -199,16 +153,7 @@ public class BruteForceService {
     public synchronized BlockedIp unblockIp(User actor, int blockId)
             throws UnauthorizedRoleException, EntityNotFoundException, DatabaseException {
         authService.requireRole(actor, "admin");
-        Optional<BlockedIp> removedOpt;
-        if (useDatabase && blockedIpJdbcDao != null) {
-            removedOpt = blockedIpJdbcDao.deleteById(actor.getOrgId(), blockId);
-        } else {
-            removedOpt = offlineBlocks.findById(blockId)
-                    .filter(block -> block.getOrgId() == actor.getOrgId());
-            if (removedOpt.isPresent()) {
-                offlineBlocks.deleteById(blockId);
-            }
-        }
+        Optional<BlockedIp> removedOpt = blockedIpJdbcDao.deleteById(actor.getOrgId(), blockId);
         if (removedOpt.isEmpty()) {
             throw new EntityNotFoundException("Blocked IP", String.valueOf(blockId));
         }
@@ -222,32 +167,7 @@ public class BruteForceService {
         failedLogins.sweep(now);
         requestRate.sweep(now);
         attackStrikes.sweep(now);
-
-        if (useDatabase && blockedIpJdbcDao != null) {
-            return blockedIpJdbcDao.purgeExpired();
-        }
-        List<BlockedIp> expired = offlineBlocks.findMatching(block -> !block.isActiveAt(now));
-        for (BlockedIp block : expired) {
-            offlineBlocks.deleteById(block.getId());
-        }
-        return expired.size();
-    }
-
-    public synchronized void replaceOfflineBlocks(List<BlockedIp> loadedBlocks) {
-        offlineBlocks.clear();
-        nextOfflineId = 1;
-        if (loadedBlocks != null) {
-            for (BlockedIp block : loadedBlocks) {
-                offlineBlocks.save(block);
-                if (block.getId() >= nextOfflineId) {
-                    nextOfflineId = block.getId() + 1;
-                }
-            }
-        }
-    }
-
-    public synchronized List<BlockedIp> getAllOfflineBlocks() {
-        return offlineBlocks.findAll();
+        return blockedIpJdbcDao.purgeExpired();
     }
 
     public int getLoginFailMax() {
