@@ -33,8 +33,27 @@ export default function Rules() {
   const [createOpen, setCreateOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [newRule, setNewRule] = useState({ category: 'other', pattern: '', weight: '75', description: '' });
+  const [testSample, setTestSample] = useState('');
   const [formErr, setFormErr] = useState('');
   const [adding, setAdding] = useState(false);
+
+  const regexTestResult = useMemo(() => {
+    const pattern = newRule.pattern.trim();
+    if (!pattern) {
+      return { state: 'idle', message: 'Enter a regex pattern above to test.' };
+    }
+    try {
+      const compiled = new RegExp(pattern, 'i');
+      if (!testSample) {
+        return { state: 'idle', message: 'Valid regex — type a sample payload below to test.' };
+      }
+      return compiled.test(testSample)
+        ? { state: 'match', message: 'MATCHES — WOULD TRIGGER RULE' }
+        : { state: 'nomatch', message: 'NO MATCH' };
+    } catch {
+      return { state: 'invalid', message: 'INVALID REGEX' };
+    }
+  }, [newRule.pattern, testSample]);
 
   const load = useCallback(async (attempt = 0) => {
     setLoading(true);
@@ -134,6 +153,7 @@ export default function Rules() {
       });
       setRules((prev) => [...prev, data.rule]);
       setNewRule({ category: 'other', pattern: '', weight: '75', description: '' });
+      setTestSample('');
       setCreateOpen(false);
       addToast(`Created custom rule #${data.rule.id}`, 'success');
     } catch (err) {
@@ -285,7 +305,10 @@ export default function Rules() {
         <Modal
           open={createOpen}
           title="+ Create Custom Detection Rule"
-          onClose={() => setCreateOpen(false)}
+          onClose={() => {
+            setCreateOpen(false);
+            setTestSample('');
+          }}
         >
           <form onSubmit={handleAddRule} className="space-y-3 font-mono text-xs">
             <div className="grid grid-cols-2 gap-3">
@@ -334,11 +357,43 @@ export default function Rules() {
                 className="w-full bg-surface2 border border-border rounded-lg px-2.5 py-2 text-ink"
               />
             </div>
+            <div className="rounded-lg border border-border bg-base/70 p-3 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="regex-sandbox-input" className="text-muted">
+                  Test Sample Payload (Live Regex Sandbox)
+                </label>
+                <span
+                  data-testid="regex-sandbox-status"
+                  className={`text-[10px] px-2 py-0.5 rounded border ${
+                    regexTestResult.state === 'match'
+                      ? 'bg-brand/15 text-brand border-brand/40'
+                      : regexTestResult.state === 'invalid'
+                        ? 'bg-danger/15 text-danger border-danger/40'
+                        : regexTestResult.state === 'nomatch'
+                          ? 'bg-warn/15 text-warn border-warn/40'
+                          : 'bg-surface2 text-muted border-border'
+                  }`}
+                >
+                  {regexTestResult.message}
+                </span>
+              </div>
+              <input
+                id="regex-sandbox-input"
+                type="text"
+                value={testSample}
+                onChange={(e) => setTestSample(e.target.value)}
+                placeholder="e.g. /api/users?token=forbidden_token"
+                className="w-full bg-surface2 border border-border rounded-lg px-2.5 py-2 text-ink"
+              />
+            </div>
             {formErr && <p className="text-danger">{formErr}</p>}
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setCreateOpen(false)}
+                onClick={() => {
+                  setCreateOpen(false);
+                  setTestSample('');
+                }}
                 className="px-3 py-1.5 rounded-lg border border-border text-muted"
               >
                 Cancel
