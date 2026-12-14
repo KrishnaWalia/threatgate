@@ -24,13 +24,13 @@ Think of a WAF like a **security checkpoint** standing in front of a web applica
 | **Language & Runtime** | Pure Core Java (`JDK 8+`, compiled and verified on `JDK 26.0.2`) |
 | **Frameworks Used** | **None** in the backend (no Spring, no Maven/Gradle, no Jackson, no JUnit) |
 | **Forbidden Packages Avoided** | No `java.util.concurrent.*` and no `java.nio.file.*` — concurrency and file I/O are written directly with Core Java primitives (`Thread`, `Runnable`, `synchronized`, `wait()`/`notifyAll()`, `FileInputStream`/`FileOutputStream`, `FileReader`/`FileWriter`, `StreamTokenizer`) |
-| **Codebase Size** | **51 Java source files** across **6 subpackages** under `com.threatgate` + **5 Bash launch/test scripts** |
-| **Database Support** | **External MySQL 8.0 only** (`mysql-connector-j-26.10.0.jar`, config in `backend/db.properties`) |
-| **Default Security Rules** | **32 compiled OWASP CRS rules** (`9` SQLi, `7` XSS, `6` Path Traversal) stored in the `rules` table and editable at runtime |
+| **Codebase Size** | **53 Java source files** across **7 subpackages** under `com.threatgate` + Bash launch/test & Docker scripts |
+| **Database Support** | **External MySQL 8.0 only** (`mysql-connector-j`, config in `backend/db.properties` or Render env vars) |
+| **Default Security Rules** | **32 compiled OWASP CRS rules** stored in the `rules` table and editable at runtime |
 | **Block Threshold** | `risk_score >= 50` blocks a request |
 | **Brute-Force Thresholds** | `5` failed logins / `60s`, `> 100` requests / `10s`, or `8` malicious attack strikes / `60s` triggers a `300s` (5-min) IP ban |
 | **Presentation Try Mode** | Generates & inspects **500 realistic HTTP requests** across 4 consumer threads (`[2]` at Sign-In or `[4]` in Console) |
-| **Automated Verification** | `ThreatGateTestRunner` runs **188 assertions** live against MySQL (throw-away `threatgate_test_*` databases) via `./test-backend.sh` |
+| **Automated Verification** | `ThreatGateTestRunner` runs **190 assertions** live against MySQL (throw-away `threatgate_test_*` databases, including `WebApiServer` stateless signed-token tests) via `./test-backend.sh` |
 | **Strict Code Style Rules** | Zero comments in `.java` files; explicit single-class imports only (zero `*` wildcards); `.sh` files use LF endings and zero comments after `#!/usr/bin/env bash` |
 
 ---
@@ -722,11 +722,11 @@ When you trigger Try Mode (Sign-In `[2]` or Console `[4]`):
 4. Open **`[6]` Blocked IPs Management** to show the 4 auto-banned IPs and unblock one (demonstrating RBAC & window reset).
 5. Open **`[3]` Inspect Single HTTP Request** and type `/api/ 1=1` to show it is **BLOCKED (HTTP 403, sqli, risk 70)**, then a clean `/search?q=hello` to show **ALLOWED (HTTP 200)**.
 6. Open **`[7]` Database Explorer -> `[1]` Overview** (or open `mysql>` / MySQL Workbench) to show live rows saved in MySQL (`orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`).
-7. Exit (`[9]`) and run `./test-backend.sh` to show **all 188 automated assertions passing**.
+7. Exit (`[9]`) and run `./test-backend.sh` to show **all 190 automated assertions passing**.
 
 ---
 
-## 10. Automated Verification Suite (`ThreatGateTestRunner` — 188 Assertions)
+## 10. Automated Verification Suite (`ThreatGateTestRunner` — 190 Assertions)
 
 Running `./test-backend.sh` executes `com.threatgate.test.ThreatGateTestRunner` against MySQL using throw-away databases `threatgate_test_main`, `_reload`, `_try` and `_down` (dropped at start and end; your real `threatgate` DB is never touched):
 
@@ -746,6 +746,7 @@ Running `./test-backend.sh` executes `com.threatgate.test.ThreatGateTestRunner` 
 | **Test 12 (12.x)** | Import rules from CSV / token file into MySQL (skips duplicates, admin-only) |
 | **Test 13 (13.x)** | 24 input-validation, RBAC and edge tests using a functional interface `Action` + lambdas |
 | **Test 10 (10.1–10.4)** | 500-request Try Mode processes all 500 requests concurrently, covers all 5 categories (`none`, `sqli`, `xss`, `path_traversal`, `brute_force`), and persists `>= 500` `attack_logs` + `>= 2` blocked IPs |
+| **Test 11 (11.1–11.6)** | `WebApiServer` HTTP bridge: login Bearer token, stats JSON, live `/api/waf/inspect` SQLi block, HTTP `403` viewer RBAC, stateless SHA-256 signed-token verification across server restart (`11.5`), and tampered token rejection `401` (`11.6`) |
 
 ---
 

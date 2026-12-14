@@ -27,7 +27,7 @@ ThreatGate is a full-stack **Reverse-Proxy Web Application Firewall (WAF)** buil
 
 | Guide | What It Covers |
 | :--- | :--- |
-| **[backend-flow.md](backend-flow.md)** | Full backend architecture, startup-to-shutdown flowcharts, WAF inspection pipeline, ER diagram, all **32 OWASP CRS rules**, CLI guide, 188-assertion tests, and viva Q&A |
+| **[backend-flow.md](backend-flow.md)** | Full backend architecture, startup-to-shutdown flowcharts, WAF inspection pipeline, ER diagram, all **32 OWASP CRS rules**, CLI guide, 190-assertion tests, and viva Q&A |
 | **[java-topics.md](java-topics.md)** | Every Core Java syllabus topic explained in simple words with syntax and ThreatGate code examples |
 | **[frontend-flow.md](frontend-flow.md)** | Full React UI architecture, routing, Context API, `WebApiServer` API flow, page-by-page working, Jest tests, and Vercel/Netlify deployment |
 | **[frontend-topics.md](frontend-topics.md)** | Every Frontend JS & React syllabus topic explained in simple words with syntax and ThreatGate code examples |
@@ -69,8 +69,8 @@ npm run dev --prefix frontend
 
 ### 3. Automated Tests & Production Build
 ```bash
-./test-backend.sh               # 188 Java assertions (63-payload matrix, DB, RBAC, threads, File I/O)
-npm test --prefix frontend      # 3 Jest + React Testing Library suites (12 tests)
+./test-backend.sh               # 190 Java assertions (63-payload matrix, DB, RBAC, threads, File I/O, signed tokens)
+npm test --prefix frontend      # 5 Jest + React Testing Library suites (17 tests)
 npm run build --prefix frontend # Vite production build (code-split chunks in frontend/dist/)
 ```
 
@@ -80,7 +80,7 @@ npm run build --prefix frontend # Vite production build (code-split chunks in fr
 
 - **32 OWASP CRS Rules-as-Data:** Detects SQLi (including bare tautologies, MySQL `/*!...*/` versioned comments, `SLEEP()`/`UNION`), XSS (`<script>`, `onload=`, whitespace-obfuscated `javascript:`), Path Traversal (`../`, `..;/`, `%252e`, `%00`, `file://`), OS Command Injection, SSRF, SSTI/JNDI, CRLF splitting, RFI, and scanner User-Agents (`sqlmap`, `nikto`, `nuclei`).
 - **Brute-Force & Rate-Limit Protection:** Three thread-safe sliding windows (login failures, request rate, repeat attack strikes) with automatic temporary bans and daemon expiry sweeping.
-- **Interactive React Security Console:** Live neon-green Hacker CLI homepage, validated registration with 4-bar password strength meter, pure-SVG memoized charts, debounced search (`/` shortcut), dual Pagination / Infinite Scroll feed, Rules CRUD modal, Blocked IPs jail + 3rd-party GeoIP lookup (`https://ipwho.is/<ip>`), and Vercel/Netlify SPA deployment configs.
+- **Interactive React Security Console:** Live neon-green Hacker CLI homepage, validated registration with 4-bar password strength meter, pure-SVG memoized charts, debounced search (`/` shortcut), dual Pagination / Infinite Scroll feed, Rules CRUD modal with Live Regex Sandbox, CSV/JSON DOM Blob exports, Blocked IPs jail + 3rd-party GeoIP lookup (`https://ipwho.is/<ip>`), `ErrorBoundary`, `404 NotFound`, stateless signed tokens, and Render/Vercel deployment configs.
 
 ---
 
@@ -88,7 +88,7 @@ npm run build --prefix frontend # Vite production build (code-split chunks in fr
 
 ```text
 threatgate/
-├── backend/                  # Core Java CLI, WAF engine, JDBC DAOs, WebApiServer & 188-assertion tests
+├── backend/                  # Core Java CLI, WAF engine, JDBC DAOs, WebApiServer & 190-assertion tests
 ├── frontend/                 # React 18 + Vite UI, Tailwind CSS, Jest + RTL tests, Vercel/Netlify configs
 ├── schema/                   # schema.sql (shared MySQL table contract)
 ├── backend-flow.md           # Backend full project flow, ER diagram & viva guide

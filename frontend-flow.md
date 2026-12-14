@@ -41,10 +41,11 @@ flowchart LR
 2. **`frontend/src/App.jsx`** wraps the app in two global Context providers:
    - `<ToastProvider>` (`src/context/ToastContext.jsx`): manages a floating queue of success/error/info toast notifications with auto-dismiss timers.
    - `<AuthProvider>` (`src/context/AuthContext.jsx`): restores `token` and `user` from `localStorage` (`tg_token`, `tg_user`), exposes `login()`, `register()`, `logout()`, and `isAdmin`.
-3. **Code Splitting (`React.lazy` + `<Suspense>`):** Every page (`Landing`, `Login`, `Dashboard`, `Inspect`, `Rules`, `BlockedIps`) is lazy-loaded so Vite splits each route into its own chunk instead of one giant bundle.
-4. **Route Protection (`ProtectedRoute`):**
+3. **Code Splitting (`React.lazy` + `<Suspense>`) & Crash Protection (`ErrorBoundary`):** Every page (`Landing`, `Login`, `Dashboard`, `Inspect`, `Rules`, `BlockedIps`, `NotFound`) is lazy-loaded so Vite splits each route into its own chunk, wrapped inside `<ErrorBoundary>` (`src/components/ui/ErrorBoundary.jsx`) for graceful render crash recovery.
+4. **Route Protection (`ProtectedRoute`) & 404 Fallback:**
    - Unauthenticated users visiting `/dashboard`, `/inspect`, `/rules`, or `/blocked-ips` are redirected to `/login`.
    - Non-admin (`viewer`) users visiting `/blocked-ips` are redirected to `/dashboard` (matching backend RBAC `HTTP 403`).
+   - Unknown routes render `NotFound.jsx` (`HTTP 404 // ROUTE_NOT_FOUND`).
 
 ---
 
@@ -66,8 +67,8 @@ sequenceDiagram
     Note over H: Response interceptor clears token on 401 & redirects to /login
 ```
 
-- **Base URL Configuration (`src/config/env.js`):** Reads `VITE_API_BASE_URL` (defaults to `http://localhost:4000`). Isolated in its own module so Jest can swap in `src/config/env.jest.js` without choking on Vite's `import.meta.env`.
-- **Automatic Token Injection:** The Axios request interceptor reads `localStorage.getItem('tg_token')` and adds `Authorization: Bearer <token>` on every API call.
+- **Base URL & Timeout (`src/config/env.js`, `src/api/http.js`):** Reads `VITE_API_URL` (defaults to `http://localhost:4000`) with a `30s` Axios timeout. Isolated in its own module so Jest can swap in `src/config/env.jest.js` without choking on Vite's `import.meta.env`.
+- **Stateless Bearer Token:** `WebApiServer` issues SHA-256 signed tokens so browser sessions survive backend restarts. The Axios request interceptor reads `localStorage.getItem('threatgate_token')` and attaches `Authorization: Bearer <token>`.
 - **Session Expiry Handling:** If any endpoint returns `401 Unauthorized`, the response interceptor clears `tg_token` and `tg_user` and redirects to `/login`.
 
 ---
@@ -87,7 +88,7 @@ sequenceDiagram
   - Displays field-level errors on blur/submit and triggers a `ToastContext` notification on success.
 
 ### 4.3 `Dashboard.jsx` (`/dashboard`) — Analytics & Live Traffic Feed
-- **Stats & Polling (`5s` interval):** Calls `GET /api/dashboard/stats` and `GET /api/dashboard/logs` with loading states, error banner, and a **Retry** button if the backend is offline.
+- **Stats, Non-Overlapping Polling (`10s`) & Audit Export:** Calls `GET /api/dashboard/stats` and `GET /api/dashboard/logs` sequentially (preventing overlapping cloud requests) with loading states, error banner, **Retry** button, and one-click **Export CSV / Export JSON** (`src/utils/exportData.js`).
 - **Memoized Pure-SVG Visualizations (no heavy chart libraries):**
   - `StatCard.jsx` (`React.memo`): Total Requests, Blocked, Allowed, Active Blocked IPs.
   - `CategoryChart.jsx` (`React.memo`): Pure-SVG horizontal bar breakdown (`sqli`, `xss`, `path_traversal`, `brute_force`, `none`).
@@ -108,11 +109,11 @@ sequenceDiagram
 - Supports **debounced search**, **category tabs** (`All`, `SQLi`, `XSS`, `Path Traversal`, `Other`), and **sorting** by weight/ID.
 - **Admin CRUD Workflow:**
   - Toggle rule **Active ON/OFF** or adjust **Weight (`1–100`)** inline (`PATCH /api/dashboard/rules/:id`).
-  - **Add Custom Rule Modal (`Modal.jsx`):** Validates category, Java regex pattern, weight, and description (`POST /api/dashboard/rules`).
+  - **Add Custom Rule Modal (`Modal.jsx`) + Live Regex Sandbox:** Validates category, Java regex pattern, weight, and description (`POST /api/dashboard/rules`), with a live sample payload tester showing instant `MATCHES` / `NO MATCH` / `INVALID REGEX` feedback.
   - **Delete Rule (`DELETE /api/dashboard/rules/:id`):** Removes custom rules with confirmation toast feedback.
 
 ### 4.6 `BlockedIps.jsx` (`/blocked-ips`) — Admin IP Jail & 3rd-Party GeoIP Lookup
-- Protected for `admin` role only.
+- Protected for `admin` role only with non-overlapping `10s` polling, automatic transient retry, and **Export CSV**.
 - **Manual Block Modal (`Modal.jsx`):** Admin can block any IP (`POST /api/dashboard/blocked-ips`) with reason and duration (minutes or permanent).
 - **Unblock Action:** Removes a block (`DELETE /api/dashboard/blocked-ips/:id`) and refreshes the active jail table.
 - **3rd-Party GeoIP Intelligence (`IpIntelModal.jsx`):** Clicking **Inspect IP** opens a modal that calls `https://ipwho.is/<ip>` using native `fetch()` + `AbortController` (aborts cleanly if the user closes the modal mid-request) to display ISP, ASN, country, city, and coordinates.
@@ -141,14 +142,17 @@ frontend/
     │   ├── AuthContext.jsx      # User session, login, register, logout, isAdmin
     │   └── ToastContext.jsx     # Global toast notification stack
     ├── hooks/useDebounce.js     # Generic 300ms debounce hook
-    ├── utils/validation.js      # Email, password, rule & IP validators + strength meter
+    ├── utils/
+    │   ├── validation.js        # Email, password, rule & IP validators + strength meter
+    │   └── exportData.js        # Pure-JS RFC-4180 CSV & JSON DOM Blob export helpers
     ├── components/
-    │   ├── Sidebar.jsx          # Navigation layout + active links + role badge
+    │   ├── Sidebar.jsx          # Navigation layout + active links + role/API badge
     │   ├── StatCard.jsx         # Memoized KPI card
     │   ├── CategoryChart.jsx    # Memoized pure-SVG bar chart
     │   ├── TimelineChart.jsx    # Memoized pure-SVG dual-line timeline
     │   ├── LiveFeed.jsx         # Search, filter, sort, pagination & infinite scroll
     │   └── ui/
+    │       ├── ErrorBoundary.jsx# Render crash containment + reset recovery
     │       ├── Modal.jsx        # Accessible Escape-key + scroll-lock modal
     │       ├── Tabs.jsx         # Reusable tab switcher
     │       ├── LoadingState.jsx # Spinner + error retry UI
@@ -159,11 +163,14 @@ frontend/
     │   ├── Dashboard.jsx
     │   ├── Inspect.jsx
     │   ├── Rules.jsx
-    │   └── BlockedIps.jsx
+    │   ├── BlockedIps.jsx
+    │   └── NotFound.jsx
     └── __tests__/
-        ├── validation.test.js       # Unit tests for validators & strength meter
-        ├── uiComponents.test.jsx    # UI tests for Modal, Tabs, LoadingState
-        └── integrationFlows.test.jsx# Integration tests for Login/Register & LiveFeed
+        ├── validation.test.js           # Unit tests for validators & strength meter
+        ├── uiComponents.test.jsx        # UI tests for Modal, Tabs, LoadingState
+        ├── integrationFlows.test.jsx    # Integration tests for Login/Register & LiveFeed
+        ├── errorBoundaryAndExport.test.jsx # ErrorBoundary, NotFound & CSV export tests
+        └── rulesAndBlocked.test.jsx     # Rules regex sandbox & BlockedIps validation tests
 ```
 
 ---
@@ -178,7 +185,7 @@ frontend/
 npm install --prefix frontend
 npm run dev --prefix frontend
 
-# 3. Run Jest + React Testing Library suite (3 suites, 12 tests)
+# 3. Run Jest + React Testing Library suite (5 suites, 17 tests)
 npm test --prefix frontend
 
 # 4. Production build (outputs frontend/dist/)
