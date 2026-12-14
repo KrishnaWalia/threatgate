@@ -26,6 +26,8 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -225,8 +227,13 @@ public final class WebApiServer {
         sendJson(exchange, 200, mapOf("logs", rows));
     }
 
-    private void handleListRules(HttpExchange exchange, User actor) throws IOException {
+    private void handleListRules(HttpExchange exchange, User actor)
+            throws IOException, DatabaseException {
         List<DetectionRule> rules = facade.getRuleService().listRules(actor.getOrgId());
+        if (rules.isEmpty()) {
+            facade.getRuleService().loadFromDatabase(actor.getOrgId());
+            rules = facade.getRuleService().listRules(actor.getOrgId());
+        }
         List<Map<String, Object>> rows = new ArrayList<>();
         for (DetectionRule rule : rules) {
             rows.add(toRuleMap(rule));
@@ -329,6 +336,9 @@ public final class WebApiServer {
             throws IOException, InterruptedException {
         Map<String, Object> body = readJsonBody(exchange);
         int count = getInt(body, "count", TrafficPipelineService.DEFAULT_TRY_MODE_REQUESTS);
+        if (isRemoteDatabase()) {
+            count = Math.max(40, Math.min(count, 40));
+        }
         TrafficPipelineService.TryModeReport report = facade.runTryModeDemo(actor.getOrgId(), count);
 
         Map<String, Object> response = new LinkedHashMap<>();
@@ -341,10 +351,23 @@ public final class WebApiServer {
         sendJson(exchange, 200, response);
     }
 
+    private boolean isRemoteDatabase() {
+        String url = facade.getDatabaseConfig().getUrl();
+        if (url == null || url.trim().isEmpty()) {
+            return false;
+        }
+        String lower = url.toLowerCase();
+        return !lower.contains("localhost") && !lower.contains("127.0.0.1");
+    }
+
     private synchronized String issueToken(User user) {
-        byte[] raw = new byte[24];
-        RANDOM.nextBytes(raw);
-        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
+        byte[] nonceBytes = new byte[12];
+        RANDOM.nextBytes(nonceBytes);
+        String nonce = Base64.getUrlEncoder().withoutPadding().encodeToString(nonceBytes);
+        String payload = user.getId() + "|" + user.getOrgId() + "|" + user.getRole() + "|" + user.getEmail() + "|" + nonce;
+        String payloadB64 = Base64.getUrlEncoder().withoutPadding()
+                .encodeToString(payload.getBytes(StandardCharsets.UTF_8));
+        String token = payloadB64 + "." + signPayload(payloadB64);
         activeTokens.put(token, user);
         return token;
     }
@@ -355,7 +378,76 @@ public final class WebApiServer {
             return null;
         }
         String token = authHeader.substring(7).trim();
-        return activeTokens.get(token);
+        User cached = activeTokens.get(token);
+        if (cached != null) {
+            return cached;
+        }
+        User verified = verifySignedToken(token);
+        if (verified != null) {
+            activeTokens.put(token, verified);
+        }
+        return verified;
+    }
+
+    private String signingSecret() {
+        return "threatgate-token-v1:"
+                + facade.getDatabaseConfig().getUrl()
+                + ":"
+                + facade.getDatabaseConfig().getPassword();
+    }
+
+    private byte[] signPayloadBytes(String payloadB64) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] input = (signingSecret() + ":" + payloadB64).getBytes(StandardCharsets.UTF_8);
+            return digest.digest(input);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 unavailable", e);
+        }
+    }
+
+    private String signPayload(String payloadB64) {
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(signPayloadBytes(payloadB64));
+    }
+
+    private User verifySignedToken(String token) {
+        if (token == null) {
+            return null;
+        }
+        int dot = token.indexOf('.');
+        if (dot <= 0 || dot >= token.length() - 1) {
+            return null;
+        }
+        String payloadB64 = token.substring(0, dot);
+        String providedSigB64 = token.substring(dot + 1);
+        byte[] expectedSig = signPayloadBytes(payloadB64);
+        byte[] providedSig;
+        try {
+            providedSig = Base64.getUrlDecoder().decode(providedSigB64);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+        if (!MessageDigest.isEqual(expectedSig, providedSig)) {
+            return null;
+        }
+        try {
+            String raw = new String(Base64.getUrlDecoder().decode(payloadB64), StandardCharsets.UTF_8);
+            String[] parts = raw.split("\\|", -1);
+            if (parts.length != 5) {
+                return null;
+            }
+            int id = Integer.parseInt(parts[0]);
+            int orgId = Integer.parseInt(parts[1]);
+            String role = parts[2];
+            String email = parts[3];
+            if (id <= 0 || orgId <= 0 || email.isEmpty()
+                    || (!"admin".equals(role) && !"viewer".equals(role))) {
+                return null;
+            }
+            return new User(id, orgId, email, "", role, null);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private Map<String, Object> toUserMap(User user) {
