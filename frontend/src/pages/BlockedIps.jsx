@@ -6,6 +6,7 @@ import { LoadingSkeleton, ErrorRetryBanner } from '../components/ui/LoadingState
 import { useDebounce } from '../hooks/useDebounce';
 import { useToast } from '../context/ToastContext';
 import { validateIpAddress } from '../utils/validation';
+import { exportRowsToCsv } from '../utils/exportData';
 import http from '../api/http';
 
 function formatDate(ts) {
@@ -145,7 +146,7 @@ export default function BlockedIps() {
               Admin-only. {rows.length} active IP ban(s) enforced by sliding-window & manual rules.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <input
               type="text"
               value={search}
@@ -163,6 +164,17 @@ export default function BlockedIps() {
               <option value="permanent_first">Sort: Permanent First</option>
               <option value="ip_asc">Sort: IP A→Z</option>
             </select>
+            <button
+              type="button"
+              disabled={filtered.length === 0}
+              onClick={() => {
+                exportRowsToCsv(['id', 'ip_address', 'reason', 'blocked_at', 'expires_at'], filtered, 'threatgate-blocked-ips.csv');
+                addToast(`Exported ${filtered.length} blocked IP record(s) to CSV.`, 'success');
+              }}
+              className="bg-surface border border-border hover:border-brand/50 disabled:opacity-40 rounded-lg px-3 py-1.5 text-xs font-mono text-ink transition-colors"
+            >
+              Export CSV
+            </button>
           </div>
         </div>
 
