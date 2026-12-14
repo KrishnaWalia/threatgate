@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { API_BASE_URL } from '../config/env';
 
 const linkBase =
   'flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-mono transition-all duration-150 border border-transparent';
@@ -89,7 +90,9 @@ export default function Sidebar() {
             >
               {user?.role}
             </span>
-            <span className="text-[10px] font-mono text-brand/80">API :4000</span>
+            <span className="text-[10px] font-mono text-brand/80">
+              {API_BASE_URL.includes('localhost') || API_BASE_URL.includes('127.0.0.1') ? 'LOCAL :4000' : 'CLOUD API'}
+            </span>
           </div>
         </div>
         <button

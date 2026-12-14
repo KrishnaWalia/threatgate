@@ -27,17 +27,28 @@ export default function Dashboard() {
       setStats(statsRes.data);
       setLoadError('');
     } catch {
-      setLoadError('Could not reach the ThreatGate API on port 4000. Is WebApiServer running?');
+      setLoadError('Could not reach the ThreatGate API. Backend may be waking up — click Retry.');
     } finally {
       setInitialLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadAll();
-    if (paused) return undefined;
-    const timer = setInterval(loadAll, 3000);
-    return () => clearInterval(timer);
+    let cancelled = false;
+    let timerId;
+
+    async function poll() {
+      await loadAll();
+      if (!cancelled && !paused) {
+        timerId = setTimeout(poll, 10000);
+      }
+    }
+
+    poll();
+    return () => {
+      cancelled = true;
+      clearTimeout(timerId);
+    };
   }, [loadAll, paused]);
 
   async function handleRunTryMode() {
