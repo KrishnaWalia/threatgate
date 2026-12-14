@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { API_BASE_URL } from '../config/env';
 
-const http = axios.create({ baseURL: API_BASE_URL });
+const http = axios.create({ baseURL: API_BASE_URL, timeout: 30000 });
 
 http.interceptors.request.use((config) => {
   const token = localStorage.getItem('threatgate_token');

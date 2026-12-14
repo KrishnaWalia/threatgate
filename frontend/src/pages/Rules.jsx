@@ -36,17 +36,28 @@ export default function Rules() {
   const [formErr, setFormErr] = useState('');
   const [adding, setAdding] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (attempt = 0) => {
     setLoading(true);
     try {
       const { data } = await http.get('/api/dashboard/rules');
-      setRules(data.rules);
+      setRules(Array.isArray(data?.rules) ? data.rules : []);
       setError('');
     } catch (err) {
-      setError(err.response?.data?.error || 'Could not load rules.');
+      const status = err.response?.status;
+      if (attempt < 1 && (!status || status >= 500)) {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        return load(attempt + 1);
+      }
+      setError(
+        err.response?.data?.error ||
+          (err.code === 'ECONNABORTED'
+            ? 'Request timed out while backend was busy. Click Retry.'
+            : 'Could not load rules. Backend may be waking up — click Retry.')
+      );
     } finally {
       setLoading(false);
     }
+    return undefined;
   }, []);
 
   useEffect(() => {
@@ -195,7 +206,7 @@ export default function Rules() {
           </div>
         </div>
 
-        <ErrorRetryBanner message={error} onRetry={load} />
+        <ErrorRetryBanner message={error} onRetry={() => load(0)} />
 
         {loading ? (
           <LoadingSkeleton rows={6} label="Loading OWASP CRS signature database…" />
