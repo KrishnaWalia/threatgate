@@ -6,6 +6,7 @@ import CategoryChart from '../components/CategoryChart';
 import TimelineChart from '../components/TimelineChart';
 import { LoadingSkeleton, ErrorRetryBanner } from '../components/ui/LoadingState';
 import { useToast } from '../context/ToastContext';
+import { exportRowsToCsv, exportJsonFile } from '../utils/exportData';
 import http from '../api/http';
 
 export default function Dashboard() {
@@ -69,6 +70,20 @@ export default function Dashboard() {
     }
   }
 
+  function handleExportCsv() {
+    exportRowsToCsv(
+      ['id', 'ip_address', 'method', 'path', 'category', 'risk_score', 'action', 'user_agent', 'created_at'],
+      logs,
+      'threatgate-audit-logs.csv'
+    );
+    addToast(`Exported ${logs.length} audit log(s) to CSV.`, 'success');
+  }
+
+  function handleExportJson() {
+    exportJsonFile({ exportedAt: new Date().toISOString(), stats, logs }, 'threatgate-audit-report.json');
+    addToast(`Exported dashboard stats & ${logs.length} log(s) to JSON.`, 'success');
+  }
+
   const blockRate =
     stats && stats.totalRequests > 0
       ? `${((stats.totalBlocked / stats.totalRequests) * 100).toFixed(1)}% block rate`
@@ -84,13 +99,31 @@ export default function Dashboard() {
             <h1 className="text-xl font-mono font-bold tracking-tight">Security Overview</h1>
             <p className="text-sm text-muted">Real-time OWASP CRS telemetry across your organization.</p>
           </div>
-          <button
-            onClick={handleRunTryMode}
-            disabled={tryBusy}
-            className="bg-brand hover:bg-brand/90 disabled:opacity-60 text-[#030806] font-mono font-bold rounded-lg px-4 py-2 text-xs transition-all shadow-glow"
-          >
-            {tryBusy ? 'Generating 500 requests…' : '⚡ Run Try Mode (500 Requests)'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              disabled={logs.length === 0}
+              className="px-3 py-2 rounded-lg border border-border bg-surface hover:border-brand/50 disabled:opacity-40 text-xs font-mono text-ink transition-colors"
+            >
+              Export CSV
+            </button>
+            <button
+              type="button"
+              onClick={handleExportJson}
+              disabled={logs.length === 0}
+              className="px-3 py-2 rounded-lg border border-border bg-surface hover:border-accent/50 disabled:opacity-40 text-xs font-mono text-accent transition-colors"
+            >
+              Export JSON
+            </button>
+            <button
+              onClick={handleRunTryMode}
+              disabled={tryBusy}
+              className="bg-brand hover:bg-brand/90 disabled:opacity-60 text-[#030806] font-mono font-bold rounded-lg px-4 py-2 text-xs transition-all shadow-glow"
+            >
+              {tryBusy ? 'Generating 500 requests…' : '⚡ Run Try Mode (500 Requests)'}
+            </button>
+          </div>
         </div>
 
         <ErrorRetryBanner message={loadError} onRetry={loadAll} />
