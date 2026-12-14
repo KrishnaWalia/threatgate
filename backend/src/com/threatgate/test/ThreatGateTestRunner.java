@@ -727,6 +727,7 @@ public final class ThreatGateTestRunner {
         WebApiServer server = new WebApiServer(facade, 0);
         server.start();
         String baseUrl = "http://127.0.0.1:" + server.getPort();
+        String adminToken;
         try {
             String loginBody = JsonCodec.stringify(Map.of(
                     "email", AuthService.DEFAULT_ADMIN_EMAIL,
@@ -734,7 +735,7 @@ public final class ThreatGateTestRunner {
             ));
             HttpResponse loginRes = sendHttp(baseUrl + "/api/auth/login", "POST", loginBody, null);
             Map<String, Object> loginJson = JsonCodec.parseObject(loginRes.body);
-            String adminToken = String.valueOf(loginJson.get("token"));
+            adminToken = String.valueOf(loginJson.get("token"));
             assertCondition(loginRes.status == 200 && adminToken != null && !adminToken.isEmpty(),
                     "Test 11.1: WebApiServer POST /api/auth/login issued Bearer token");
 
@@ -764,6 +765,24 @@ public final class ThreatGateTestRunner {
                     "Test 11.4: WebApiServer enforced HTTP 403 RBAC on viewer accessing blocked-ips");
         } finally {
             server.stop();
+        }
+
+        WebApiServer restartedServer = new WebApiServer(facade, 0);
+        restartedServer.start();
+        String restartedUrl = "http://127.0.0.1:" + restartedServer.getPort();
+        try {
+            HttpResponse rulesRes = sendHttp(restartedUrl + "/api/dashboard/rules", "GET", null, adminToken);
+            Map<String, Object> rulesJson = JsonCodec.parseObject(rulesRes.body);
+            boolean hasDefaultRules = rulesJson.get("rules") instanceof List<?> rulesList
+                    && rulesList.size() >= RuleService.DEFAULT_RULE_COUNT;
+            assertCondition(rulesRes.status == 200 && hasDefaultRules,
+                    "Test 11.5: WebApiServer verified stateless signed Bearer token after restart");
+
+            HttpResponse tamperedRes = sendHttp(restartedUrl + "/api/dashboard/rules", "GET", null, adminToken + "x");
+            assertCondition(tamperedRes.status == 401,
+                    "Test 11.6: WebApiServer rejected tampered Bearer token with HTTP 401");
+        } finally {
+            restartedServer.stop();
         }
     }
 
