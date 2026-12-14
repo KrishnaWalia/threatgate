@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { LoadingSkeleton } from './components/ui/LoadingState';
+import ErrorBoundary from './components/ui/ErrorBoundary';
 
 const Landing = lazy(() => import('./pages/Landing'));
 const Login = lazy(() => import('./pages/Login'));
@@ -10,6 +11,7 @@ const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Inspect = lazy(() => import('./pages/Inspect'));
 const BlockedIps = lazy(() => import('./pages/BlockedIps'));
 const Rules = lazy(() => import('./pages/Rules'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 function PageFallback() {
   return (
@@ -67,7 +69,7 @@ function Shell() {
             </ProtectedRoute>
           }
         />
-        <Route path="*" element={<Navigate to={user ? '/dashboard' : '/login'} replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
   );
@@ -75,12 +77,14 @@ function Shell() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ToastProvider>
-        <AuthProvider>
-          <Shell />
-        </AuthProvider>
-      </ToastProvider>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <ToastProvider>
+          <AuthProvider>
+            <Shell />
+          </AuthProvider>
+        </ToastProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
