@@ -39,6 +39,7 @@ import java.sql.Connection;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -728,6 +729,7 @@ public final class ThreatGateTestRunner {
         server.start();
         String baseUrl = "http://127.0.0.1:" + server.getPort();
         String adminToken;
+        String viewerToken;
         try {
             String loginBody = JsonCodec.stringify(Map.of(
                     "email", AuthService.DEFAULT_ADMIN_EMAIL,
@@ -758,7 +760,7 @@ public final class ThreatGateTestRunner {
                     "email", AuthService.DEFAULT_VIEWER_EMAIL,
                     "password", AuthService.DEFAULT_VIEWER_PASSWORD
             ));
-            String viewerToken = String.valueOf(JsonCodec.parseObject(
+            viewerToken = String.valueOf(JsonCodec.parseObject(
                     sendHttp(baseUrl + "/api/auth/login", "POST", viewerLoginBody, null).body).get("token"));
             HttpResponse viewerBlockedRes = sendHttp(baseUrl + "/api/dashboard/blocked-ips", "GET", null, viewerToken);
             assertCondition(viewerBlockedRes.status == 403,
@@ -781,9 +783,49 @@ public final class ThreatGateTestRunner {
             HttpResponse tamperedRes = sendHttp(restartedUrl + "/api/dashboard/rules", "GET", null, adminToken + "x");
             assertCondition(tamperedRes.status == 401,
                     "Test 11.6: WebApiServer rejected tampered Bearer token with HTTP 401");
+
+            String viewerInspectBody = JsonCodec.stringify(Map.of(
+                    "ip_address", "203.0.113.15",
+                    "method", "GET",
+                    "path", "/search?q=benign"
+            ));
+            HttpResponse viewerInspectRes = sendHttp(restartedUrl + "/api/waf/inspect", "POST", viewerInspectBody, viewerToken);
+            Map<String, Object> viewerInspectJson = JsonCodec.parseObject(viewerInspectRes.body);
+            assertCondition(viewerInspectRes.status == 200 && Boolean.FALSE.equals(viewerInspectJson.get("blocked")),
+                    "Test 11.7: Viewer inspected benign request via stateless token with HTTP 200 ALLOWED");
+
+            HttpResponse healthRes = sendHttp(restartedUrl + "/api/health", "GET", null, null);
+            Map<String, Object> healthJson = JsonCodec.parseObject(healthRes.body);
+            assertCondition(healthRes.status == 200
+                            && Boolean.TRUE.equals(healthJson.get("ok"))
+                            && Boolean.TRUE.equals(healthJson.get("databaseActive")),
+                    "Test 11.8: WebApiServer GET /api/health reported ok=true and databaseActive=true");
+
+            HttpResponse unauthRes = sendHttp(restartedUrl + "/api/dashboard/rules", "GET", null, null);
+            assertCondition(unauthRes.status == 401,
+                    "Test 11.9: WebApiServer rejected unauthenticated request with HTTP 401");
         } finally {
             restartedServer.stop();
         }
+
+        List<Object> tags = new ArrayList<>();
+        tags.add("sqli");
+        tags.add(75L);
+        Map<String, Object> nested = new LinkedHashMap<>();
+        nested.put("active", Boolean.TRUE);
+        nested.put("note", "line1\n\"quoted\"");
+        nested.put("empty", null);
+        nested.put("tags", tags);
+        Map<String, Object> parsedCodec = JsonCodec.parseObject(JsonCodec.stringify(nested));
+        boolean codecOk = Boolean.TRUE.equals(parsedCodec.get("active"))
+                && "line1\n\"quoted\"".equals(parsedCodec.get("note"))
+                && parsedCodec.containsKey("empty")
+                && parsedCodec.get("empty") == null
+                && parsedCodec.get("tags") instanceof List<?> parsedTags
+                && parsedTags.size() == 2
+                && "sqli".equals(parsedTags.get(0));
+        assertCondition(codecOk,
+                "Test 11.10: JsonCodec round-tripped nested map, list, null, boolean, and escaped strings");
     }
 
     private interface Action {
