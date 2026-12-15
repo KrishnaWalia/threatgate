@@ -12,7 +12,7 @@ Core Java backend for **ThreatGate**: an interactive CLI (`com.threatgate.app.Ma
 | `db` | `DatabaseConfig`, `DatabaseConnection`, `SchemaInitializer`, 5 JDBC DAOs, `RowMapper` / `StatementBinder` functional interfaces |
 | `service` | `DetectionEngine`, `RuleService` (32 CRS rules), `BruteForceService`, `AttackLogService`, `DashboardService`, producer-consumer threads, `FilePersistenceService`, `ThreatGateFacade` |
 | `server` | `WebApiServer`, `JsonCodec` (stateless signed-token HTTP bridge for the React UI) |
-| `test` | `ThreatGateTestRunner` (190 assertions) |
+| `test` | `ThreatGateTestRunner` (176 assertions) |
 
 ## Configure MySQL
 
@@ -29,21 +29,17 @@ From the repository root:
 ```bash
 ./start-backend.sh     # CLI
 ./start-web.sh         # web API on port 4000
-./test-backend.sh      # 190 assertions
+./test-backend.sh      # 176 assertions
 ```
 
 The tests create and drop their own databases (`threatgate_test_main`, `_reload`, `_try`, `_down`), so your real `threatgate` data is never touched.
 
-## Database Explorer (menu 7)
+## Slimmed CLI Menus (`Main.java`)
 
-1. Overview of all tables, or list `orgs`, `users`, `rules`, `attack_logs`, `blocked_ips`
-2. Export the whole database to CSV
-3. Import rules from CSV into MySQL (duplicates skipped)
-4. Import rules from a token file parsed with `StreamTokenizer`
-5. Write and read a binary audit snapshot (`FileOutputStream` / `FileInputStream`)
-6. Backup any file byte by byte
+- **Sign-In `[1-3]`:** `[1]` Sign In (Admin / Viewer), `[2]` Try Mode Start (500 demo requests), `[3]` Exit
+- **Main Console `[1-4]`:** `[1]` Single Request Check, `[2]` Try Mode Start (500 demo requests), `[3]` Sign Out, `[4]` Exit
 
-Options 3 to 6 and the CSV export are admin-only (`UnauthorizedRoleException` for viewers).
+All admin rules/IP-management, analytics dashboards, and React SPA endpoints remain available via `WebApiServer` (`./start-web.sh`).
 
 ## What the tests cover
 
@@ -52,4 +48,4 @@ Options 3 to 6 and the CSV export are admin-only (`UnauthorizedRoleException` fo
 - JDBC DAOs and persistence across restarts, fail-closed `503` when MySQL is unreachable
 - Brute-force windows, IP block expiry, Stream API analytics, generics
 - Multithreaded producer-consumer pipeline, 8-thread stress test, all 6 `Thread.State` values
-- CSV, binary snapshot, byte copy and `StreamTokenizer` imports into MySQL, web API login, RBAC and inspection
+- Rule CSV round-trip, binary snapshot, byte copy, `StreamTokenizer` parsing, and WebApiServer login/RBAC/inspect/stateless-token tests
