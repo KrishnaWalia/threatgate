@@ -404,17 +404,6 @@ public class TrafficPipelineService {
         } else {
             lines.add("threatgate-expiry-sweeper: NOT STARTED");
         }
-        synchronized (simulationLock) {
-            if (liveProducerThread != null) {
-                lines.add(formatThreadLine(liveProducerThread));
-            }
-            if (liveConsumerWorker != null) {
-                lines.add(formatThreadLine(liveConsumerWorker));
-            }
-            if (liveProducerThread == null && liveConsumerWorker == null) {
-                lines.add("Simulation threads: IDLE (not running)");
-            }
-        }
 
         lines.add("");
         lines.add("=== Thread Lifecycle State Trace (All 6 States) ===");
