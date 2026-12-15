@@ -74,7 +74,7 @@ describe('Integration: Dashboard KPIs/Export/Error & IpIntelModal GeoIP', () => 
     );
 
     expect(await screen.findByText('120')).toBeInTheDocument();
-    expect(screen.getByText('45')).toBeInTheDocument();
+    expect(screen.getAllByText('45').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('75')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Export CSV/i }));

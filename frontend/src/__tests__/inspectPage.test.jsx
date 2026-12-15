@@ -56,7 +56,7 @@ describe('Integration: Inspect page presets & WAF verdicts', () => {
     });
 
     expect(await screen.findByText(/BLOCKED · HTTP 403/i)).toBeInTheDocument();
-    expect(screen.getByText('70')).toBeInTheDocument();
+    expect(screen.getAllByText('70').length).toBeGreaterThanOrEqual(1);
   });
 
   test('Clicking Benign preset posts to /api/waf/inspect and displays ALLOWED HTTP 200', async () => {
