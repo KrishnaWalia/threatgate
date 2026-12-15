@@ -10,7 +10,7 @@ Neon-green Hacker Terminal SPA for **ThreatGate**, aligned strictly with the Fro
 - **State & Alerts:** Context API (`AuthContext`, `ToastContext`)
 - **Networking:** `axios` (Bearer token & `401` interceptors, 30s timeout) + native `fetch()` with `AbortController` for 3rd-party GeoIP lookup (`https://ipwho.is`)
 - **Styling:** Tailwind CSS (`#030806` base, `#00FF66` neon green, `#00E5FF` cyan, `#FF2E54` crimson) + pure-SVG memoized charts
-- **Testing:** Jest + React Testing Library (`5` test suites, `17` tests)
+- **Testing:** Jest + React Testing Library (`7` test suites, `22` tests)
 
 ---
 
@@ -23,7 +23,7 @@ npm install
 # Run development server (http://localhost:5173)
 npm run dev
 
-# Run Jest + React Testing Library test suites (5 suites / 17 tests)
+# Run Jest + React Testing Library test suites (7 suites / 22 tests)
 npm test
 
 # Build optimized code-split bundle into dist/

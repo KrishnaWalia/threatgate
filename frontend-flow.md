@@ -170,7 +170,9 @@ frontend/
         ├── uiComponents.test.jsx        # UI tests for Modal, Tabs, LoadingState
         ├── integrationFlows.test.jsx    # Integration tests for Login/Register & LiveFeed
         ├── errorBoundaryAndExport.test.jsx # ErrorBoundary, NotFound & CSV export tests
-        └── rulesAndBlocked.test.jsx     # Rules regex sandbox & BlockedIps validation tests
+        ├── rulesAndBlocked.test.jsx     # Rules regex sandbox & BlockedIps validation tests
+        ├── inspectPage.test.jsx         # Inspect presets & verdict rendering tests
+        └── dashboardAndIntel.test.jsx   # Dashboard KPI/export/error & GeoIP fetch tests
 ```
 
 ---
@@ -185,7 +187,7 @@ frontend/
 npm install --prefix frontend
 npm run dev --prefix frontend
 
-# 3. Run Jest + React Testing Library suite (5 suites, 17 tests)
+# 3. Run Jest + React Testing Library suite (7 suites, 22 tests)
 npm test --prefix frontend
 
 # 4. Production build (outputs frontend/dist/)
