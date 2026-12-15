@@ -1,0 +1,36 @@
+name: ThreatGate CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Download MySQL Connector/J & compile with -Xlint:all
+        run: |
+          mkdir -p backend/lib backend/bin
+          curl -fsSL https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.4.0/mysql-connector-j-8.4.0.jar -o backend/lib/mysql-connector-j-8.4.0.jar
+          find backend/src -name '*.java' > /tmp/sources.txt
+          javac -Xlint:all -Werror -cp backend/lib/mysql-connector-j-8.4.0.jar -d backend/bin -sourcepath backend/src @/tmp/sources.txt
+
+  frontend-test-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend
+      - run: npm test --prefix frontend
+      - run: npm run build --prefix frontend
