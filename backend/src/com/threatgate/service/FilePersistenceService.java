@@ -1,10 +1,8 @@
 package com.threatgate.service;
 
 import com.threatgate.model.AttackLog;
-import com.threatgate.model.BlockedIp;
 import com.threatgate.model.DashboardStats;
 import com.threatgate.model.DetectionRule;
-import com.threatgate.model.User;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.EOFException;
@@ -35,35 +33,6 @@ public class FilePersistenceService {
 
     public CsvImportResult<DetectionRule> importRulesFromCsv(String filePath) throws IOException {
         return importCsv(filePath, DetectionRule::fromCsvRow);
-    }
-
-    public void exportAttackLogsToCsv(List<AttackLog> logs, String filePath) throws IOException {
-        exportCsv(
-                logs,
-                "id,org_id,ip_address,method,path,category,risk_score,action,matched_rule_id,user_agent,created_at",
-                AttackLog::toCsvRow,
-                filePath
-        );
-    }
-
-    public CsvImportResult<AttackLog> importAttackLogsFromCsv(String filePath) throws IOException {
-        return importCsv(filePath, AttackLog::fromCsvRow);
-    }
-
-    public void exportBlockedIpsToCsv(List<BlockedIp> blocks, String filePath) throws IOException {
-        exportCsv(blocks, "id,org_id,ip_address,reason,blocked_at,expires_at", BlockedIp::toCsvRow, filePath);
-    }
-
-    public CsvImportResult<BlockedIp> importBlockedIpsFromCsv(String filePath) throws IOException {
-        return importCsv(filePath, BlockedIp::fromCsvRow);
-    }
-
-    public void exportUsersToCsv(List<User> users, String filePath) throws IOException {
-        exportCsv(users, "id,org_id,email,password_hash,role,created_at", User::toCsvRow, filePath);
-    }
-
-    public CsvImportResult<User> importUsersFromCsv(String filePath) throws IOException {
-        return importCsv(filePath, User::fromCsvRow);
     }
 
     private <T> void exportCsv(
