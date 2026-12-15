@@ -216,7 +216,7 @@ public class GenericStore<T extends Identifiable<ID>, ID> {
   - **Byte streams (`FileInputStream` / `FileOutputStream`):** Read/write raw bytes (`audit_snapshot.bin`, byte-by-byte file backup).
   - **Character streams (`FileReader` / `FileWriter` + `BufferedReader` / `BufferedWriter`):** Read/write UTF-8 text and CSV files line by line.
   - **`StreamTokenizer`:** Splits a text rule file (`sample_rules_tokens.txt`) into words, numbers, and quoted strings (`RULE sqli 75 "pattern" "description"`).
-- **Where in ThreatGate:** `FilePersistenceService.java`, `CsvCodec.java`, and CLI Menu `[7]` options `7–11`.
+- **Where in ThreatGate:** `FilePersistenceService.java`, `CsvCodec.java`, and verified live in `ThreatGateTestRunner.java` (`Test 8.1–8.4`), while `WebApiServer.java` also uses `java.security.MessageDigest` (`SHA-256`) for stateless Bearer token signing.
 - **Syntax:**
 ```java
 try (FileInputStream in = new FileInputStream(src);
