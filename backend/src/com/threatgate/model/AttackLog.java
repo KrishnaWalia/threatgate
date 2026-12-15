@@ -3,7 +3,6 @@ package com.threatgate.model;
 import java.io.Serial;
 import java.io.Serializable;
 import java.sql.Timestamp;
-import java.util.List;
 import java.util.Objects;
 
 public class AttackLog implements Identifiable<Long>, Serializable {
@@ -153,57 +152,6 @@ public class AttackLog implements Identifiable<Long>, Serializable {
 
     public boolean isBlocked() {
         return "blocked".equalsIgnoreCase(action);
-    }
-
-    public String toCsvRow() {
-        return CsvCodec.joinFields(
-                String.valueOf(id),
-                String.valueOf(orgId),
-                CsvCodec.escapeField(ipAddress),
-                CsvCodec.escapeField(method),
-                CsvCodec.escapeField(path),
-                CsvCodec.escapeField(category),
-                String.valueOf(riskScore),
-                CsvCodec.escapeField(action),
-                matchedRuleId != null ? String.valueOf(matchedRuleId) : "",
-                CsvCodec.escapeField(userAgent != null ? userAgent : ""),
-                CsvCodec.formatTimestampMillis(createdAt)
-        );
-    }
-
-    public static AttackLog fromCsvRow(String csvLine) {
-        if (csvLine == null || csvLine.trim().isEmpty()) {
-            throw new IllegalArgumentException("Empty CSV line cannot be parsed into an AttackLog.");
-        }
-        List<String> parts = CsvCodec.parseRow(csvLine);
-        if (parts.size() < 11) {
-            throw new IllegalArgumentException("Invalid AttackLog CSV row: expected 11 fields, got " + parts.size());
-        }
-        long parsedId = Long.parseLong(parts.get(0).trim());
-        int parsedOrgId = Integer.parseInt(parts.get(1).trim());
-        String parsedIp = parts.get(2).trim();
-        String parsedMethod = parts.get(3).trim();
-        String parsedPath = parts.get(4);
-        String parsedCategory = parts.get(5).trim();
-        int parsedRisk = Integer.parseInt(parts.get(6).trim());
-        String parsedAction = parts.get(7).trim();
-        String rawRuleId = parts.get(8).trim();
-        Integer parsedRuleId = rawRuleId.isEmpty() ? null : Integer.valueOf(rawRuleId);
-        String parsedUa = parts.get(9).isEmpty() ? null : parts.get(9);
-        Timestamp parsedCreated = CsvCodec.parseTimestampMillis(parts.get(10));
-        return new AttackLog(
-                parsedId,
-                parsedOrgId,
-                parsedIp,
-                parsedMethod,
-                parsedPath,
-                parsedCategory,
-                parsedRisk,
-                parsedAction,
-                parsedRuleId,
-                parsedUa,
-                parsedCreated
-        );
     }
 
     @Override

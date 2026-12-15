@@ -3,7 +3,6 @@ package com.threatgate.model;
 import java.io.Serial;
 import java.io.Serializable;
 import java.sql.Timestamp;
-import java.util.List;
 import java.util.Objects;
 
 public class User implements Identifiable<Integer>, Serializable {
@@ -85,34 +84,6 @@ public class User implements Identifiable<Integer>, Serializable {
 
     public boolean isAdmin() {
         return "admin".equalsIgnoreCase(role);
-    }
-
-    public String toCsvRow() {
-        return CsvCodec.joinFields(
-                String.valueOf(id),
-                String.valueOf(orgId),
-                CsvCodec.escapeField(email),
-                CsvCodec.escapeField(passwordHash),
-                CsvCodec.escapeField(role),
-                CsvCodec.formatTimestampMillis(createdAt)
-        );
-    }
-
-    public static User fromCsvRow(String csvLine) {
-        if (csvLine == null || csvLine.trim().isEmpty()) {
-            throw new IllegalArgumentException("Empty CSV line cannot be parsed into a User.");
-        }
-        List<String> parts = CsvCodec.parseRow(csvLine);
-        if (parts.size() < 6) {
-            throw new IllegalArgumentException("Invalid User CSV row: expected 6 fields, got " + parts.size());
-        }
-        int parsedId = Integer.parseInt(parts.get(0).trim());
-        int parsedOrgId = Integer.parseInt(parts.get(1).trim());
-        String parsedEmail = parts.get(2).trim();
-        String parsedHash = parts.get(3).trim();
-        String parsedRole = parts.get(4).trim();
-        Timestamp parsedCreated = CsvCodec.parseTimestampMillis(parts.get(5));
-        return new User(parsedId, parsedOrgId, parsedEmail, parsedHash, parsedRole, parsedCreated);
     }
 
     @Override

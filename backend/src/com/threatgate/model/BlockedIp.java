@@ -3,7 +3,6 @@ package com.threatgate.model;
 import java.io.Serial;
 import java.io.Serializable;
 import java.sql.Timestamp;
-import java.util.List;
 import java.util.Objects;
 
 public class BlockedIp implements Identifiable<Integer>, Serializable {
@@ -94,34 +93,6 @@ public class BlockedIp implements Identifiable<Integer>, Serializable {
 
     public boolean isActiveAt(long nowMillis) {
         return expiresAt == null || expiresAt.getTime() > nowMillis;
-    }
-
-    public String toCsvRow() {
-        return CsvCodec.joinFields(
-                String.valueOf(id),
-                String.valueOf(orgId),
-                CsvCodec.escapeField(ipAddress),
-                CsvCodec.escapeField(reason != null ? reason : ""),
-                CsvCodec.formatTimestampMillis(blockedAt),
-                CsvCodec.formatTimestampMillis(expiresAt)
-        );
-    }
-
-    public static BlockedIp fromCsvRow(String csvLine) {
-        if (csvLine == null || csvLine.trim().isEmpty()) {
-            throw new IllegalArgumentException("Empty CSV line cannot be parsed into a BlockedIp.");
-        }
-        List<String> parts = CsvCodec.parseRow(csvLine);
-        if (parts.size() < 6) {
-            throw new IllegalArgumentException("Invalid BlockedIp CSV row: expected 6 fields, got " + parts.size());
-        }
-        int parsedId = Integer.parseInt(parts.get(0).trim());
-        int parsedOrgId = Integer.parseInt(parts.get(1).trim());
-        String parsedIp = parts.get(2).trim();
-        String parsedReason = parts.get(3).isEmpty() ? null : parts.get(3);
-        Timestamp parsedBlockedAt = CsvCodec.parseTimestampMillis(parts.get(4));
-        Timestamp parsedExpiresAt = CsvCodec.parseTimestampMillis(parts.get(5));
-        return new BlockedIp(parsedId, parsedOrgId, parsedIp, parsedReason, parsedBlockedAt, parsedExpiresAt);
     }
 
     @Override
