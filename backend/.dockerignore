@@ -1,0 +1,9 @@
+bin/
+lib/
+db.properties
+data/*_data.csv
+data/*_backup.csv
+data/*.bin
+data/test_*
+*.log
+*.tmp
