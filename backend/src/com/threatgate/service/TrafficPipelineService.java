@@ -24,11 +24,6 @@ public class TrafficPipelineService {
     private final BruteForceService bruteForceService;
     private final AttackLogService attackLogService;
 
-    private final RequestBuffer<InspectionRequest> liveBuffer = new RequestBuffer<>(64);
-    private final Object simulationLock = new Object();
-    private Thread liveProducerThread;
-    private TrafficProducerWorker liveProducerWorker;
-    private TrafficConsumerWorker liveConsumerWorker;
     private ExpirySweeperWorker expirySweeperWorker;
 
     public TrafficPipelineService(
@@ -197,84 +192,6 @@ public class TrafficPipelineService {
             }
             expirySweeperWorker = null;
         }
-    }
-
-    public synchronized void startLiveSimulation(int orgId, long intervalMs) {
-        synchronized (simulationLock) {
-            if (isSimulationRunning()) {
-                return;
-            }
-            liveBuffer.reopen();
-            liveProducerWorker = new TrafficProducerWorker(liveBuffer, orgId, intervalMs, 0);
-            liveProducerThread = new Thread(liveProducerWorker, "threatgate-sim-producer");
-            liveProducerThread.setPriority(Thread.NORM_PRIORITY);
-            liveConsumerWorker = new TrafficConsumerWorker(
-                    "threatgate-sim-consumer",
-                    liveBuffer,
-                    this,
-                    Thread.MAX_PRIORITY,
-                    false
-            );
-            liveConsumerWorker.start();
-            liveProducerThread.start();
-        }
-    }
-
-    public synchronized void stopLiveSimulation() {
-        synchronized (simulationLock) {
-            if (liveProducerWorker != null) {
-                liveProducerWorker.stopWorker();
-            }
-            if (liveProducerThread != null) {
-                liveProducerThread.interrupt();
-            }
-            liveBuffer.close();
-            if (liveProducerThread != null) {
-                try {
-                    liveProducerThread.join(2000L);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            }
-            if (liveConsumerWorker != null) {
-                try {
-                    liveConsumerWorker.join(2000L);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-            }
-            liveProducerThread = null;
-            liveProducerWorker = null;
-            liveConsumerWorker = null;
-        }
-    }
-
-    public boolean isSimulationRunning() {
-        synchronized (simulationLock) {
-            return (liveProducerThread != null && liveProducerThread.isAlive())
-                    || (liveConsumerWorker != null && liveConsumerWorker.isAlive());
-        }
-    }
-
-    public List<WafDecision> runAttackDemoBatch(int orgId) throws InterruptedException {
-        List<InspectionRequest> demoRequests = new ArrayList<>();
-        demoRequests.add(new InspectionRequest(orgId, "203.0.113.10", "GET", "/search?q=hello", "", "demo-cli/1.0"));
-        demoRequests.add(new InspectionRequest(orgId, "203.0.113.11", "GET", "/search?q=O'Brien", "", "demo-cli/1.0"));
-        demoRequests.add(new InspectionRequest(orgId, "203.0.113.12", "GET", "/api/users?id=1' OR '1'='1", "", "demo-cli/1.0"));
-        demoRequests.add(new InspectionRequest(orgId, "203.0.113.13", "GET", "/search?q=<script>alert(1)</script>", "", "demo-cli/1.0"));
-        demoRequests.add(new InspectionRequest(orgId, "203.0.113.14", "GET", "/files?name=%252e%252e%252fetc/passwd", "", "demo-cli/1.0"));
-
-        for (int i = 0; i < bruteForceService.getLoginFailMax(); i++) {
-            demoRequests.add(new InspectionRequest(orgId, "198.51.100.77", "POST", "/login", "email=admin@threatgate.dev", "demo-cli/1.0", "", "", 401));
-        }
-        demoRequests.add(new InspectionRequest(orgId, "198.51.100.77", "GET", "/search?q=after_bruteforce", "", "demo-cli/1.0"));
-
-        for (int i = 0; i < bruteForceService.getAttackStrikeMax(); i++) {
-            demoRequests.add(new InspectionRequest(orgId, "192.0.2.88", "GET", "/api/items?id=1 UNION/**/SELECT password FROM users", "", "demo-cli/1.0"));
-        }
-        demoRequests.add(new InspectionRequest(orgId, "192.0.2.88", "GET", "/search?q=after_strikes", "", "demo-cli/1.0"));
-
-        return runConcurrentBatch(demoRequests, 2, 5L, true, "attack-demo");
     }
 
     public TryModeReport runTryModeDemo(int orgId, int totalRequests) throws InterruptedException {
@@ -478,50 +395,6 @@ public class TrafficPipelineService {
         return list;
     }
 
-    public BenchmarkReport runSequentialVsConcurrentBenchmark(int orgId, int requestCount) throws InterruptedException {
-        int safeCount = Math.max(4, Math.min(requestCount, 500));
-        List<InspectionRequest> requests = new ArrayList<>();
-        for (int i = 0; i < safeCount; i++) {
-            String ip = "10.20.0." + ((i % 200) + 1);
-            String path = (i % 4 == 0) ? "/api/users?id=1 OR 1=1" : "/api/products?page=" + i;
-            requests.add(new InspectionRequest(orgId, ip, "GET", path, "", "benchmark-client/1.0"));
-        }
-
-        long seqStart = System.nanoTime();
-        int seqProcessed = 0;
-        for (InspectionRequest req : requests) {
-            processSingleRequest(req);
-            seqProcessed++;
-        }
-        long seqElapsedMs = Math.max(1L, (System.nanoTime() - seqStart) / 1_000_000L);
-
-        int workerCount = 4;
-        RequestBuffer<InspectionRequest> benchBuffer = new RequestBuffer<>(32);
-        List<TrafficConsumerWorker> consumers = new ArrayList<>();
-        for (int w = 0; w < workerCount; w++) {
-            consumers.add(new TrafficConsumerWorker("bench-consumer-" + (w + 1), benchBuffer, this, Thread.NORM_PRIORITY, false));
-        }
-        TrafficProducerWorker producerWorker = new TrafficProducerWorker(benchBuffer, requests, 0L);
-        Thread producerThread = new Thread(producerWorker, "bench-producer");
-
-        long conStart = System.nanoTime();
-        for (TrafficConsumerWorker consumer : consumers) {
-            consumer.start();
-        }
-        producerThread.start();
-        producerThread.join();
-        benchBuffer.close();
-
-        int conProcessed = 0;
-        for (TrafficConsumerWorker consumer : consumers) {
-            consumer.join();
-            conProcessed += consumer.getConsumedCount();
-        }
-        long conElapsedMs = Math.max(1L, (System.nanoTime() - conStart) / 1_000_000L);
-
-        return new BenchmarkReport(safeCount, seqProcessed, seqElapsedMs, conProcessed, conElapsedMs, workerCount);
-    }
-
     public List<String> captureThreadLifecycleReport() throws InterruptedException {
         List<String> lines = new ArrayList<>();
         lines.add("=== Active Pipeline Threads ===");
@@ -702,54 +575,6 @@ public class TrafficPipelineService {
 
         public String getReason() {
             return reason;
-        }
-    }
-
-    public static final class BenchmarkReport {
-        private final int totalRequests;
-        private final int sequentialProcessed;
-        private final long sequentialMs;
-        private final int concurrentProcessed;
-        private final long concurrentMs;
-        private final int workerCount;
-
-        public BenchmarkReport(
-                int totalRequests,
-                int sequentialProcessed,
-                long sequentialMs,
-                int concurrentProcessed,
-                long concurrentMs,
-                int workerCount) {
-            this.totalRequests = totalRequests;
-            this.sequentialProcessed = sequentialProcessed;
-            this.sequentialMs = sequentialMs;
-            this.concurrentProcessed = concurrentProcessed;
-            this.concurrentMs = concurrentMs;
-            this.workerCount = workerCount;
-        }
-
-        public int getTotalRequests() {
-            return totalRequests;
-        }
-
-        public int getSequentialProcessed() {
-            return sequentialProcessed;
-        }
-
-        public long getSequentialMs() {
-            return sequentialMs;
-        }
-
-        public int getConcurrentProcessed() {
-            return concurrentProcessed;
-        }
-
-        public long getConcurrentMs() {
-            return concurrentMs;
-        }
-
-        public int getWorkerCount() {
-            return workerCount;
         }
     }
 
