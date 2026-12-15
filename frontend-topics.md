@@ -237,9 +237,19 @@ const Dashboard = lazy(() => import('./pages/Dashboard'));
 
 ---
 
-## 14. Testing with Jest & React Testing Library
+## 14. Production Error Handling, DOM Blob Export & Regex Sandbox
 
-- **Simple words:** **Unit tests** check pure functions (`validation.test.js`); **UI tests** verify reusable components (`uiComponents.test.jsx`); **Integration tests** simulate user typing/clicking through Login, Registration, and LiveFeed filtering (`integrationFlows.test.jsx`).
+- **Simple words:**
+  - **`ErrorBoundary.jsx` (`getDerivedStateFromError` + `componentDidCatch`)** catches unexpected React render crashes and lets the user reset without a blank white screen.
+  - **`NotFound.jsx`** handles unknown URLs cleanly (`HTTP 404 // ROUTE_NOT_FOUND`).
+  - **DOM `Blob` Export (`exportData.js`)** converts dashboard logs or blocked IPs into CSV/JSON in the browser using `new Blob()`, `URL.createObjectURL()`, and a temporary `<a>` download link.
+  - **Live Regex Sandbox (`Rules.jsx`)** tests `new RegExp(pattern, 'i').test(sample)` live inside the custom-rule modal before saving.
+
+---
+
+## 15. Testing with Jest & React Testing Library
+
+- **Simple words:** **Unit tests** check pure functions (`validation.test.js`, `exportData` helpers); **UI tests** verify reusable components (`uiComponents.test.jsx`, `errorBoundaryAndExport.test.jsx`); **Integration tests** simulate user typing/clicking through Login, Registration, LiveFeed, Inspect, Rules sandbox, BlockedIps, Dashboard, and `IpIntelModal` (`7` suites, `22` tests).
 - **Where in ThreatGate:** `frontend/src/__tests__/`, configured via `jest.config.cjs`, `babel.config.cjs`, and `src/setupTests.js`.
 - **Syntax:**
 ```jsx
@@ -251,7 +261,7 @@ test('disables submit until valid fields are entered', () => {
 
 ---
 
-## 15. Build, Environment Variables & Deployment (Vercel / Netlify)
+## 16. Build, Environment Variables & Deployment (Vercel / Netlify)
 
-- **Simple words:** Vite reads `VITE_*` variables from `.env` at build time and outputs minified static files into `frontend/dist/`. SPA rewrite rules ensure deep links (`/dashboard`) serve `index.html`.
+- **Simple words:** Vite reads `VITE_*` variables from `.env` at build time and outputs minified static files into `frontend/dist/`. SPA rewrite rules ensure deep links (`/dashboard`) serve `index.html`. GitHub Actions (`.github/workflows/ci.yml`) automatically runs `npm test` and `npm run build` on every push.
 - **Where in ThreatGate:** `frontend/.env.example`, `frontend/src/config/env.js`, `frontend/vite.config.js`, `frontend/vercel.json`, `frontend/netlify.toml`, `frontend/public/_redirects`.
