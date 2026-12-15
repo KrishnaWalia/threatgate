@@ -12,7 +12,7 @@ Core Java backend for **ThreatGate**: an interactive CLI (`com.threatgate.app.Ma
 | `db` | `DatabaseConfig`, `DatabaseConnection`, `SchemaInitializer`, 5 JDBC DAOs, `RowMapper` / `StatementBinder` functional interfaces |
 | `service` | `DetectionEngine`, `RuleService` (32 CRS rules), `BruteForceService`, `AttackLogService`, `DashboardService`, producer-consumer threads, `FilePersistenceService`, `ThreatGateFacade` |
 | `server` | `WebApiServer`, `JsonCodec` (stateless signed-token HTTP bridge for the React UI) |
-| `test` | `ThreatGateTestRunner` (176 assertions) |
+| `test` | `ThreatGateTestRunner` (180 assertions) |
 
 ## Configure MySQL
 
@@ -29,7 +29,7 @@ From the repository root:
 ```bash
 ./start-backend.sh     # CLI
 ./start-web.sh         # web API on port 4000
-./test-backend.sh      # 176 assertions
+./test-backend.sh      # 180 assertions
 ```
 
 The tests create and drop their own databases (`threatgate_test_main`, `_reload`, `_try`, `_down`), so your real `threatgate` data is never touched.

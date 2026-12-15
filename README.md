@@ -27,7 +27,7 @@ ThreatGate is a full-stack **Reverse-Proxy Web Application Firewall (WAF)** buil
 
 | Guide | What It Covers |
 | :--- | :--- |
-| **[backend-flow.md](backend-flow.md)** | Full backend architecture, startup-to-shutdown flowcharts, WAF inspection pipeline, ER diagram, all **32 OWASP CRS rules**, slimmed CLI guide, 176-assertion tests, and viva Q&A |
+| **[backend-flow.md](backend-flow.md)** | Full backend architecture, startup-to-shutdown flowcharts, WAF inspection pipeline, ER diagram, all **32 OWASP CRS rules**, slimmed CLI guide, 180-assertion tests, and viva Q&A |
 | **[java-topics.md](java-topics.md)** | Every Core Java syllabus topic explained in simple words with syntax and ThreatGate code examples |
 | **[frontend-flow.md](frontend-flow.md)** | Full React UI architecture, routing, Context API, `WebApiServer` API flow, page-by-page working, Jest tests, and Vercel/Netlify deployment |
 | **[frontend-topics.md](frontend-topics.md)** | Every Frontend JS & React syllabus topic explained in simple words with syntax and ThreatGate code examples |
@@ -69,10 +69,12 @@ npm run dev --prefix frontend
 
 ### 3. Automated Tests & Production Build
 ```bash
-./test-backend.sh               # 176 Java assertions (63-payload matrix, DB, RBAC, threads, File I/O, signed tokens)
-npm test --prefix frontend      # 5 Jest + React Testing Library suites (17 tests)
+./test-backend.sh               # 180 Java assertions (63-payload matrix, DB, RBAC, threads, File I/O, signed tokens)
+npm test --prefix frontend      # 7 Jest + React Testing Library suites (22 tests)
 npm run build --prefix frontend # Vite production build (code-split chunks in frontend/dist/)
 ```
+
+GitHub Actions CI (`.github/workflows/ci.yml`) runs `javac -Xlint:all -Werror`, Jest tests, and `vite build` on every push to `main`.
 
 ---
 
@@ -88,8 +90,9 @@ npm run build --prefix frontend # Vite production build (code-split chunks in fr
 
 ```text
 threatgate/
-├── backend/                  # Core Java CLI (~7,590 LOC), WAF engine, JDBC DAOs, WebApiServer & 176-assertion tests
+├── backend/                  # Core Java CLI (~7,630 LOC), WAF engine, JDBC DAOs, WebApiServer & 180-assertion tests
 ├── frontend/                 # React 18 + Vite UI, Tailwind CSS, Jest + RTL tests, Vercel/Netlify configs
+├── .github/workflows/ci.yml  # GitHub Actions CI (Java -Xlint compile + Jest + Vite build)
 ├── schema/                   # schema.sql (shared MySQL table contract)
 ├── backend-flow.md           # Backend full project flow, ER diagram & viva guide
 ├── java-topics.md            # Core Java syllabus topics explained simply + syntax

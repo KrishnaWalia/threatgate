@@ -24,13 +24,13 @@ Think of a WAF like a **security checkpoint** standing in front of a web applica
 | **Language & Runtime** | Pure Core Java (`JDK 8+`, compiled and verified on `JDK 26.0.2`) |
 | **Frameworks Used** | **None** in the backend (no Spring, no Maven/Gradle, no Jackson, no JUnit) |
 | **Forbidden Packages Avoided** | No `java.util.concurrent.*` and no `java.nio.file.*` — concurrency and file I/O are written directly with Core Java primitives (`Thread`, `Runnable`, `synchronized`, `wait()`/`notifyAll()`, `FileInputStream`/`FileOutputStream`, `FileReader`/`FileWriter`, `StreamTokenizer`) |
-| **Codebase Size** | **53 Java source files (~7,590 LOC)** across **7 subpackages** under `com.threatgate` + Bash launch/test & Docker scripts |
+| **Codebase Size** | **53 Java source files (~7,630 LOC)** across **7 subpackages** under `com.threatgate` + Bash launch/test & Docker scripts |
 | **Database Support** | **External MySQL 8.0 only** (`mysql-connector-j`, config in `backend/db.properties` or Render env vars) |
 | **Default Security Rules** | **32 compiled OWASP CRS rules** stored in the `rules` table and editable at runtime |
 | **Block Threshold** | `risk_score >= 50` blocks a request |
 | **Brute-Force Thresholds** | `5` failed logins / `60s`, `> 100` requests / `10s`, or `8` malicious attack strikes / `60s` triggers a `300s` (5-min) IP ban |
 | **Presentation Try Mode** | Generates & inspects **500 realistic HTTP requests** across 4 consumer threads (`[2]` at Sign-In or `[2]` in Console) |
-| **Automated Verification** | `ThreatGateTestRunner` runs **176 assertions** live against MySQL (throw-away `threatgate_test_*` databases, including `WebApiServer` stateless signed-token tests) via `./test-backend.sh` |
+| **Automated Verification** | `ThreatGateTestRunner` runs **180 assertions** live against MySQL (throw-away `threatgate_test_*` databases, including `WebApiServer` & `JsonCodec` tests) via `./test-backend.sh` |
 | **Strict Code Style Rules** | Zero comments in `.java` files; explicit single-class imports only (zero `*` wildcards); `.sh` files use LF endings and zero comments after `#!/usr/bin/env bash` |
 
 ---
@@ -657,7 +657,7 @@ classDiagram
 | **`db`** *(11)* | `RowMapper`, `StatementBinder`, `JdbcTemplateHelper`, `DatabaseConfig`, `DatabaseConnection`, `SchemaInitializer`, `OrgJdbcDao`, `UserJdbcDao`, `RuleJdbcDao`, `AttackLogJdbcDao`, `BlockedIpJdbcDao` | JDBC driver loading, `db.properties`, auto schema/seed, all 5 table DAOs |
 | **`service`** *(17)* | `PasswordUtil`, `RequestValidator`, `RuleMatcher`, `AuthService`, `RuleService`, `DetectionEngine`, `SlidingWindow`, `BruteForceService`, `AttackLogService`, `DashboardService`, `RequestBuffer`, `TrafficProducerWorker`, `TrafficConsumerWorker`, `ExpirySweeperWorker`, `TrafficPipelineService`, `FilePersistenceService`, `ThreatGateFacade` | Password security, 32 CRS rules, normalization & scoring, brute force windows, Streams analytics, multithreading workers, file I/O, unified facade |
 | **`server`** *(2)* | `WebApiServer`, `JsonCodec` | Pure-JDK HTTP/JSON bridge + stateless signed tokens for React UI |
-| **`test`** *(1)* | `ThreatGateTestRunner` | Automated 176-assertion verification suite running live against MySQL |
+| **`test`** *(1)* | `ThreatGateTestRunner` | Automated 180-assertion verification suite running live against MySQL |
 
 ### Scripts, Libraries, Config, Schema & Frontend
 
@@ -710,11 +710,11 @@ When you trigger Try Mode (Sign-In `[2]` or Console `[2]`):
 2. Press **`[2]`** at Sign-In to run **500-Request Try Mode Start** — populates live MySQL data across 4 threads.
 3. Press **`[1]`** (**Single Request Check**) and test `/api/users?id=1' '1'='1` (**BLOCKED HTTP 403, SQL Injection, risk 75**) and `/search?q=hello` (**ALLOWED HTTP 200**).
 4. Press **`[3]`** to Sign Out and sign in as **`viewer@threatgate.dev` / `Viewer123!`** to show Viewer inspection works.
-5. Press **`[4]`** to Exit cleanly and run `./test-backend.sh` to show **all 176 automated assertions passing**.
+5. Press **`[4]`** to Exit cleanly and run `./test-backend.sh` to show **all 180 automated assertions passing**.
 
 ---
 
-## 10. Automated Verification Suite (`ThreatGateTestRunner` — 176 Assertions)
+## 10. Automated Verification Suite (`ThreatGateTestRunner` — 180 Assertions)
 
 Running `./test-backend.sh` executes `com.threatgate.test.ThreatGateTestRunner` against MySQL using throw-away databases `threatgate_test_main`, `_reload`, `_try` and `_down` (dropped at start and end; your real `threatgate` DB is never touched):
 
@@ -733,7 +733,7 @@ Running `./test-backend.sh` executes `com.threatgate.test.ThreatGateTestRunner` 
 | **Payload Matrix (63 rows)** | 63 requests: 38 malicious blocked + scanner User-Agent + 25 benign allowed, covering SQLi, XSS, path traversal, RCE, SSRF, SSTI, CRLF and encoding evasion |
 | **Test 13 (13.x)** | 24 input-validation, RBAC and edge tests using a functional interface `Action` + lambdas |
 | **Test 10 (10.1–10.4)** | 500-request Try Mode processes all 500 requests concurrently, covers all 5 categories (`none`, `sqli`, `xss`, `path_traversal`, `brute_force`), and persists `>= 500` `attack_logs` + `>= 2` blocked IPs |
-| **Test 11 (11.1–11.6)** | `WebApiServer` HTTP bridge: login Bearer token, stats JSON, live `/api/waf/inspect` SQLi block, HTTP `403` viewer RBAC, stateless SHA-256 signed-token verification across server restart (`11.5`), and tampered token rejection `401` (`11.6`) |
+| **Test 11 (11.1–11.10)** | `WebApiServer` & `JsonCodec`: login Bearer token, stats JSON, `/api/waf/inspect` SQLi block, HTTP `403` viewer RBAC, stateless SHA-256 token across restart (`11.5`), `401` tampered/unauth checks, viewer benign inspect, `/api/health`, and `JsonCodec` nested round-trip |
 
 ---
 
