@@ -23,10 +23,11 @@ ThreatGate is a full-stack **Reverse-Proxy Web Application Firewall (WAF)** buil
 
 ---
 
-## Documentation Guides (4 Complete References)
+## Documentation Guides (5 Complete References)
 
 | Guide | What It Covers |
 | :--- | :--- |
+| **[dbms-report.md](dbms-report.md)** · **[PDF Report](docs/ThreatGate_DBMS_Report.pdf)** | Full 24-page DBMS Project Report matching academic submission format: Chen-notation ER diagram, MySQL Workbench `DESCRIBE` grids, schema DDL, and 17 SQL Use Cases with real outputs |
 | **[backend-flow.md](backend-flow.md)** | Full backend architecture, startup-to-shutdown flowcharts, WAF inspection pipeline, ER diagram, all **32 OWASP CRS rules**, slimmed CLI guide, 180-assertion tests, and viva Q&A |
 | **[java-topics.md](java-topics.md)** | Every Core Java syllabus topic explained in simple words with syntax and ThreatGate code examples |
 | **[frontend-flow.md](frontend-flow.md)** | Full React UI architecture, routing, Context API, `WebApiServer` API flow, page-by-page working, Jest tests, and Vercel/Netlify deployment |
@@ -93,7 +94,9 @@ threatgate/
 ├── backend/                  # Core Java CLI (~7,630 LOC), WAF engine, JDBC DAOs, WebApiServer & 180-assertion tests
 ├── frontend/                 # React 18 + Vite UI, Tailwind CSS, Jest + RTL tests, Vercel/Netlify configs
 ├── .github/workflows/ci.yml  # GitHub Actions CI (Java -Xlint compile + Jest + Vite build)
+├── docs/                     # Submission-ready ThreatGate_DBMS_Report.pdf & HTML source
 ├── schema/                   # schema.sql (shared MySQL table contract)
+├── dbms-report.md            # Complete DBMS project report (ER diagram, schema & 17 SQL use cases)
 ├── backend-flow.md           # Backend full project flow, ER diagram & viva guide
 ├── java-topics.md            # Core Java syllabus topics explained simply + syntax
 ├── frontend-flow.md          # Frontend full project flow, architecture & deployment
