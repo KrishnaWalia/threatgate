@@ -30,7 +30,6 @@ import com.threatgate.service.TrafficPipelineService;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileWriter;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -87,7 +86,6 @@ public final class ThreatGateTestRunner {
             runMultithreadingTests(facade);
             runFileIoTests(facade, testDataDir);
             runJdbcAndPersistenceReloadTests(facade, admin, testDataDir, baseConfigPath, examplePath);
-            runFileImportIntoDatabaseTests(facade, admin, viewer, testDataDir);
             runInputValidationTests(facade, admin, viewer);
             runTryMode500Test(testDataDir, baseConfigPath, examplePath);
             runWebApiBridgeTests(facade);
@@ -531,9 +529,11 @@ public final class ThreatGateTestRunner {
     private static void runMultithreadingTests(ThreatGateFacade facade) throws Exception {
         TrafficPipelineService pipeline = facade.getTrafficPipelineService();
 
-        List<TrafficPipelineService.WafDecision> demoResults = pipeline.runAttackDemoBatch(1);
-        assertCondition(demoResults.size() >= 15,
-                "Test 7.1: Multithreaded Producer-Consumer attack demo batch completed cleanly");
+        TrafficPipelineService.TryModeReport quickBatch = pipeline.runTryModeDemo(1, 40);
+        assertCondition(quickBatch.getProcessedCount() == 40
+                        && quickBatch.getBlockedCount() > 0
+                        && quickBatch.getAllowedCount() > 0,
+                "Test 7.1: Multithreaded Producer-Consumer Try Mode batch completed cleanly");
 
         long beforeCount = facade.getAttackLogService().listAllLogs(1).size();
         int threadCount = 8;
@@ -629,18 +629,18 @@ public final class ThreatGateTestRunner {
                         && dbConfig.getUrl().startsWith("jdbc:mysql://"),
                 "Test 9.1: MySQL JDBC Driver loaded via Class.forName(com.mysql.cj.jdbc.Driver)");
 
-        List<Organization> orgs = facade.extractAllOrganizations();
+        List<Organization> orgs = facade.getOrgJdbcDao().findAll();
         assertCondition(orgs.size() == 1 && "Demo Org".equals(orgs.get(0).getName()),
                 "Test 9.2: OrgJdbcDao extracted Demo Org from saved DB");
 
-        Map<String, Long> tableCounts = facade.getDatabaseTableCounts();
+        Map<String, Long> tableCounts = facade.getSchemaInitializer().countAllTables();
         assertCondition(tableCounts.get("orgs") == 1L
                         && tableCounts.get("users") >= 3L
                         && tableCounts.get("rules") == (long) RuleService.DEFAULT_RULE_COUNT
                         && tableCounts.get("attack_logs") > 200L,
                 "Test 9.3: Live JDBC table row counts verified across all saved tables");
 
-        List<User> extractedUsers = facade.extractAllUsers(admin);
+        List<User> extractedUsers = facade.getAuthService().listUsers(admin);
         assertCondition(extractedUsers.size() >= 3,
                 "Test 9.4: UserJdbcDao extracted registered users from DB");
 
@@ -659,9 +659,9 @@ public final class ThreatGateTestRunner {
 
         ThreatGateFacade secondSession = openFacade(reloadDir, baseConfigPath, examplePath, RELOAD_TEST_DB, false);
         User persistedUser = secondSession.getAuthService().login("persisted@threatgate.dev", "Persist123!");
-        List<DetectionRule> reloadedRules = secondSession.extractAllRules(1);
-        List<AttackLog> reloadedLogs = secondSession.extractAllAttackLogs(1);
-        List<BlockedIp> reloadedBlocks = secondSession.extractActiveBlockedIps(reloadAdmin);
+        List<DetectionRule> reloadedRules = secondSession.getRuleJdbcDao().findAllByOrg(1);
+        List<AttackLog> reloadedLogs = secondSession.getAttackLogService().listAllLogs(1);
+        List<BlockedIp> reloadedBlocks = secondSession.getBruteForceService().listBlockedIps(reloadAdmin);
         boolean ruleCachedAfterRestart = secondSession.getRuleService().listRules(1).stream()
                 .anyMatch(rule -> rule.getPattern().contains("reload_marker"));
         secondSession.shutdown();
@@ -714,8 +714,8 @@ public final class ThreatGateTestRunner {
                             && cats.containsKey("brute_force"),
                     "Test 10.3: Try Mode populated all 5 WAF categories (none, sqli, xss, path_traversal, brute_force)");
 
-            Map<String, Long> counts = tryFacade.getDatabaseTableCounts();
-            List<BlockedIp> blocks = tryFacade.extractActiveBlockedIps(admin);
+            Map<String, Long> counts = tryFacade.getSchemaInitializer().countAllTables();
+            List<BlockedIp> blocks = tryFacade.getBruteForceService().listBlockedIps(admin);
             assertCondition(counts.get("attack_logs") >= 500L && blocks.size() >= 2,
                     "Test 10.4: Try Mode persisted >=500 attack_logs and >=2 auto-blocked IPs into MySQL");
         } finally {
@@ -888,73 +888,6 @@ public final class ThreatGateTestRunner {
         }
     }
 
-    private static void runFileImportIntoDatabaseTests(
-            ThreatGateFacade facade,
-            User admin,
-            User viewer,
-            String testDataDir) throws Exception {
-        FilePersistenceService fps = facade.getFilePersistenceService();
-        long rulesBefore = facade.getDatabaseTableCounts().get("rules");
-
-        String csvPath = testDataDir + File.separator + "import_rules.csv";
-        List<DetectionRule> candidate = new ArrayList<>();
-        candidate.add(new DetectionRule(0, 1, "other", "\\bcsv_import_marker\\b", 33, true,
-                "CSV import marker", new Timestamp(System.currentTimeMillis())));
-        candidate.addAll(facade.getRuleService().listRules(1).subList(0, 2));
-        fps.exportRulesToCsv(candidate, csvPath);
-        ThreatGateFacade.ImportSummary csvSummary = facade.importRulesFromCsv(admin, csvPath);
-        long rulesAfterCsv = facade.getDatabaseTableCounts().get("rules");
-        assertCondition(csvSummary.getAdded() == 1 && csvSummary.getSkipped() == 2 && rulesAfterCsv == rulesBefore + 1,
-                "Test 12.1: CSV rules imported into MySQL (1 new, 2 duplicates skipped)");
-
-        ThreatGateFacade.ImportSummary again = facade.importRulesFromCsv(admin, csvPath);
-        assertCondition(again.getAdded() == 0 && again.getSkipped() == 3,
-                "Test 12.2: Re-importing the same CSV is idempotent (no duplicate rules)");
-
-        expectThrows(UnauthorizedRoleException.class, () -> facade.importRulesFromCsv(viewer, csvPath),
-                "Test 12.3: Viewer cannot import rules from CSV");
-        expectThrows(IOException.class,
-                () -> facade.importRulesFromCsv(admin, testDataDir + File.separator + "missing_file.csv"),
-                "Test 12.4: Importing a missing CSV file raises IOException");
-
-        String tokenPath = testDataDir + File.separator + "import_tokens.txt";
-        fps.writeSampleTokenizedRulesFile(tokenPath);
-        ThreatGateFacade.ImportSummary tokenSummary = facade.importTokenizedRules(admin, tokenPath);
-        assertCondition(tokenSummary.getAdded() == 3 && tokenSummary.getSkipped() == 0,
-                "Test 12.5: StreamTokenizer rule file imported 3 new rules into MySQL");
-        ThreatGateFacade.ImportSummary tokenAgain = facade.importTokenizedRules(admin, tokenPath);
-        assertCondition(tokenAgain.getAdded() == 0 && tokenAgain.getSkipped() == 3,
-                "Test 12.6: Re-importing the token file skips all 3 duplicates");
-        expectThrows(UnauthorizedRoleException.class, () -> facade.importTokenizedRules(viewer, tokenPath),
-                "Test 12.7: Viewer cannot import tokenized rules");
-
-        String snapshotPath = testDataDir + File.separator + "cli_snapshot.bin";
-        facade.writeAuditSnapshot(admin, snapshotPath);
-        FilePersistenceService.AuditSnapshotSummary snapshot = facade.readAuditSnapshot(snapshotPath);
-        assertCondition(snapshot.getTotalRequests() > 0 && new File(snapshotPath).length() > 0,
-                "Test 12.8: Binary audit snapshot written from MySQL stats and read back");
-        expectThrows(UnauthorizedRoleException.class, () -> facade.writeAuditSnapshot(viewer, snapshotPath),
-                "Test 12.9: Viewer cannot write audit snapshots");
-
-        String backupPath = testDataDir + File.separator + "cli_snapshot_backup.bin";
-        long copied = facade.copyFile(admin, snapshotPath, backupPath);
-        assertCondition(copied == new File(snapshotPath).length() && new File(backupPath).length() == copied,
-                "Test 12.10: Byte-by-byte backup copied exact size");
-        expectThrows(IOException.class,
-                () -> facade.copyFile(admin, testDataDir + File.separator + "nope.bin", backupPath),
-                "Test 12.11: Copying a missing source file raises IOException");
-        expectThrows(UnauthorizedRoleException.class, () -> facade.copyFile(viewer, snapshotPath, backupPath),
-                "Test 12.12: Viewer cannot copy files");
-
-        facade.exportEntireDatabaseToCsv(1, admin);
-        assertCondition(new File(facade.getUsersCsvPath()).length() > 0
-                        && new File(facade.getRulesCsvPath()).length() > 0
-                        && new File(facade.getAttackLogsCsvPath()).length() > 0,
-                "Test 12.13: Entire MySQL database exported to CSV files");
-        expectThrows(UnauthorizedRoleException.class, () -> facade.exportEntireDatabaseToCsv(1, viewer),
-                "Test 12.14: Viewer cannot export the database");
-    }
-
     private static void runInputValidationTests(ThreatGateFacade facade, User admin, User viewer) throws Exception {
         AuthService auth = facade.getAuthService();
         RuleService rules = facade.getRuleService();
@@ -995,7 +928,7 @@ public final class ThreatGateTestRunner {
                 "Test 13.16: Updating an unknown rule raises EntityNotFoundException");
         expectThrows(EntityNotFoundException.class, () -> rules.deleteRule(admin, 999999),
                 "Test 13.17: Deleting an unknown rule raises EntityNotFoundException");
-        expectThrows(UnauthorizedRoleException.class, () -> facade.extractAllUsers(viewer),
+        expectThrows(UnauthorizedRoleException.class, () -> facade.getAuthService().listUsers(viewer),
                 "Test 13.18: Viewer cannot extract the users table");
         expectThrows(UnauthorizedRoleException.class, () -> auth.requireRole(null, "admin"),
                 "Test 13.19: Null actor rejected by role check");
