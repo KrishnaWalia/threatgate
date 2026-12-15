@@ -37,7 +37,7 @@ describe('Integration: Rules live regex sandbox & BlockedIps validation', () => 
     });
 
     render(
-      <MemoryRouter>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ToastProvider>
           <AuthProvider>
             <Rules />
@@ -84,7 +84,7 @@ describe('Integration: Rules live regex sandbox & BlockedIps validation', () => 
     });
 
     render(
-      <MemoryRouter>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ToastProvider>
           <AuthProvider>
             <BlockedIps />

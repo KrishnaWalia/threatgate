@@ -54,7 +54,7 @@ describe('Unit & UI: ErrorBoundary, NotFound & CSV export helpers', () => {
 
   test('NotFound renders 404 hacker terminal screen and home link', () => {
     render(
-      <MemoryRouter>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AuthProvider>
           <NotFound />
         </AuthProvider>

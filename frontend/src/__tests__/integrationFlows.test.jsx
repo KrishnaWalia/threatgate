@@ -31,7 +31,7 @@ describe('Integration: Validated Registration, Login & LiveFeed Search/Sort/Pagi
     });
 
     render(
-      <MemoryRouter>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ToastProvider>
           <AuthProvider>
             <Login />
@@ -75,7 +75,7 @@ describe('Integration: Validated Registration, Login & LiveFeed Search/Sort/Pagi
     }));
 
     render(
-      <MemoryRouter>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <LiveFeed logs={sampleLogs} paused={false} onTogglePause={() => {}} onRefresh={() => {}} />
       </MemoryRouter>
     );
