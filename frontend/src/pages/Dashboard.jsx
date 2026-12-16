@@ -13,6 +13,7 @@ export default function Dashboard() {
   const { addToast } = useToast();
   const [logs, setLogs] = useState([]);
   const [stats, setStats] = useState(null);
+  const [dbTables, setDbTables] = useState(null);
   const [initialLoading, setInitialLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [tryBusy, setTryBusy] = useState(false);
@@ -20,12 +21,16 @@ export default function Dashboard() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [logsRes, statsRes] = await Promise.all([
+      const [logsRes, statsRes, tablesRes] = await Promise.all([
         http.get('/api/dashboard/logs?limit=200'),
         http.get('/api/dashboard/stats'),
+        http.get('/api/dashboard/tables').catch(() => ({ data: null })),
       ]);
       setLogs(logsRes.data.logs);
       setStats(statsRes.data);
+      if (tablesRes?.data && Array.isArray(tablesRes.data.tables)) {
+        setDbTables(tablesRes.data);
+      }
       setLoadError('');
     } catch {
       setLoadError('Could not reach the ThreatGate API. Backend may be waking up — click Retry.');
@@ -161,6 +166,36 @@ export default function Dashboard() {
                 hint="Auto & manual bans"
               />
             </div>
+
+            {dbTables && Array.isArray(dbTables.tables) && (
+              <section
+                aria-label="MySQL Database Schema"
+                className="rounded-xl border border-border bg-surface/90 px-4 py-3 flex flex-col gap-2.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_8px_#00FF66]" />
+                    <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-ink">
+                      MySQL Database Tables
+                    </h2>
+                  </div>
+                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-brand/15 text-brand border border-brand/35">
+                    {dbTables.tableCount} tables • {dbTables.database}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+                  {dbTables.tables.map((tbl) => (
+                    <div
+                      key={tbl.name}
+                      className="rounded-lg border border-border bg-base/70 px-3 py-2 flex items-center justify-between"
+                    >
+                      <span className="text-xs font-mono text-ink truncate">{tbl.name}</span>
+                      <span className="text-xs font-mono font-bold text-brand ml-2">{tbl.rows}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-64">
               <CategoryChart data={stats?.byCategory || []} />
