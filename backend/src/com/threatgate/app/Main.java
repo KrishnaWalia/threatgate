@@ -368,15 +368,21 @@ public final class Main {
     private void handleViewRecentLogs() {
         System.out.println(LINE_THIN);
         System.out.println("                              RECENT ATTACK LOGS (LATEST 15)");
+        System.out.println("  (Self-contained requests verifiable in [1] Single Request Check -- IP bans appear in [4])");
         System.out.println(LINE_THIN);
         try {
-            List<AttackLog> logs = facade.getAttackLogService().listRecentLogs(currentUser.getOrgId(), 15);
-            if (logs.isEmpty()) {
+            List<AttackLog> logs = facade.getAttackLogService().listRecentLogs(currentUser.getOrgId(), 200);
+            TrafficPipelineService pipeline = facade.getTrafficPipelineService();
+            List<AttackLog> verified = logs.stream()
+                    .filter(pipeline::isStatelessDecisionReproducible)
+                    .limit(15)
+                    .toList();
+            if (verified.isEmpty()) {
                 System.out.println("  No logs recorded yet. Run option [1] or [6] to generate inspection traffic.");
                 return;
             }
             int idx = 1;
-            for (AttackLog log : logs) {
+            for (AttackLog log : verified) {
                 printDetailedLogEntry(idx++, log, null);
             }
             System.out.println(LINE_THIN);

@@ -109,19 +109,23 @@ public class TrafficPipelineService {
             attackLogService.recordLog(allowedLog);
 
             int status = request.getSimulatedLoginStatus();
+            String allowReason = "Allowed";
             if (bruteForceService.isLoginPath(url)) {
                 if (status == 401 || status == 403) {
                     Optional<BlockedIp> loginBlock = bruteForceService.trackFailedLogin(orgId, ip);
                     if (loginBlock.isPresent()) {
                         AttackLog bfLog = buildLog(orgId, ip, method, url, "brute_force", 90, "blocked", null, userAgent, reqBody);
                         attackLogService.recordLog(bfLog);
+                    } else {
+                        allowReason = "Allowed (failed login recorded; auto-blocks at "
+                                + bruteForceService.getLoginFailMax() + " fails)";
                     }
                 } else if (status > 0 && status < 400 && "POST".equalsIgnoreCase(method)) {
                     bruteForceService.clearFailedLogins(orgId, ip);
                 }
             }
 
-            return new WafDecision(allowedLog, result.getRiskScore(), result.getCategory(), false, 200, "Allowed");
+            return new WafDecision(allowedLog, result.getRiskScore(), result.getCategory(), false, 200, allowReason);
         } catch (DatabaseException e) {
             AttackLog fallbackLog = buildLog(orgId, ip, method, url, "none", 100, "blocked", null, userAgent, reqBody);
             return new WafDecision(fallbackLog, 100, "none", true, 503,
@@ -188,7 +192,10 @@ public class TrafficPipelineService {
         long allowedCount = decisions.size() - blockedCount;
         Map<String, Long> categoryCounts = decisions.stream()
                 .collect(Collectors.groupingBy(WafDecision::getCategory, LinkedHashMap::new, Collectors.counting()));
+        List<DetectionRule> activeRules = ruleService.getActiveRules(orgId);
+        Map<Integer, Pattern> compiled = ruleService.getCompiledPatternsSnapshot();
         List<WafDecision> samples = decisions.stream()
+                .filter(d -> isStatelessDecisionReproducible(d.getLog(), activeRules, compiled))
                 .limit(15)
                 .collect(Collectors.toList());
 
@@ -201,6 +208,36 @@ public class TrafficPipelineService {
                 categoryCounts,
                 samples
         );
+    }
+
+    public boolean isStatelessDecisionReproducible(AttackLog log) {
+        if (log == null) {
+            return false;
+        }
+        return isStatelessDecisionReproducible(
+                log,
+                ruleService.getActiveRules(log.getOrgId()),
+                ruleService.getCompiledPatternsSnapshot()
+        );
+    }
+
+    private boolean isStatelessDecisionReproducible(
+            AttackLog log,
+            List<DetectionRule> activeRules,
+            Map<Integer, Pattern> compiled) {
+        if (log == null || "brute_force".equalsIgnoreCase(log.getCategory())) {
+            return false;
+        }
+        InspectionRequest replay = new InspectionRequest(
+                log.getOrgId(),
+                "127.0.0.1",
+                log.getMethod(),
+                log.getPath(),
+                log.getRequestBody(),
+                log.getUserAgent()
+        );
+        InspectionResult recheck = detectionEngine.inspect(replay, activeRules, compiled);
+        return recheck.isBlocked() == log.isBlocked();
     }
 
     private List<WafDecision> runConcurrentBatch(

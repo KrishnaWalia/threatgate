@@ -722,6 +722,12 @@ public final class ThreatGateTestRunner {
             List<BlockedIp> blocks = tryFacade.getBruteForceService().listBlockedIps(admin);
             assertCondition(counts.get("attack_logs") >= 500L && blocks.size() >= 2,
                     "Test 10.4: Try Mode persisted >=500 attack_logs and >=2 auto-blocked IPs into MySQL");
+
+            List<TrafficPipelineService.WafDecision> samples = report.getSampleDecisions();
+            boolean allSamplesReplayable = !samples.isEmpty() && samples.size() <= 15
+                    && samples.stream().allMatch(d -> tryFacade.getTrafficPipelineService().isStatelessDecisionReproducible(d.getLog()));
+            assertCondition(allSamplesReplayable,
+                    "Test 10.5: All Try Mode display samples reproduce exact BLOCKED/ALLOWED verdict from a fresh IP");
         } finally {
             tryFacade.shutdown();
         }
