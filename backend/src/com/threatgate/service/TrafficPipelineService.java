@@ -55,12 +55,13 @@ public class TrafficPipelineService {
         String ip = request.getIpAddress();
         String method = request.getMethod();
         String url = request.getUrl();
+        String reqBody = request.getBody();
         String userAgent = request.getUserAgent();
 
         try {
             Optional<BlockedIp> activeBlock = bruteForceService.findActiveBlock(orgId, ip);
             if (activeBlock.isPresent()) {
-                AttackLog log = buildLog(orgId, ip, method, url, "brute_force", 100, "blocked", null, userAgent);
+                AttackLog log = buildLog(orgId, ip, method, url, "brute_force", 100, "blocked", null, userAgent, reqBody);
                 attackLogService.recordLog(log);
                 String reason = activeBlock.get().getReason();
                 return new WafDecision(log, 100, "brute_force", true, 403,
@@ -69,7 +70,7 @@ public class TrafficPipelineService {
 
             Optional<BlockedIp> rateLimitBlock = bruteForceService.trackRequest(orgId, ip);
             if (rateLimitBlock.isPresent()) {
-                AttackLog log = buildLog(orgId, ip, method, url, "brute_force", 95, "blocked", null, userAgent);
+                AttackLog log = buildLog(orgId, ip, method, url, "brute_force", 95, "blocked", null, userAgent, reqBody);
                 attackLogService.recordLog(log);
                 return new WafDecision(log, 95, "brute_force", true, 429, rateLimitBlock.get().getReason());
             }
@@ -82,14 +83,14 @@ public class TrafficPipelineService {
                 AttackLog log = buildLog(
                         orgId, ip, method, url,
                         toAttackLogCategory(result.getCategory()),
-                        result.getRiskScore(), "blocked", result.getMatchedRuleId(), userAgent
+                        result.getRiskScore(), "blocked", result.getMatchedRuleId(), userAgent, reqBody
                 );
                 attackLogService.recordLog(log);
 
                 Optional<BlockedIp> strikeBlock = bruteForceService.trackAttack(orgId, ip);
                 if (strikeBlock.isPresent()) {
                     AttackLog strikeLog = buildLog(
-                            orgId, ip, method, url, "brute_force", 95, "blocked", null, userAgent
+                            orgId, ip, method, url, "brute_force", 95, "blocked", null, userAgent, reqBody
                     );
                     attackLogService.recordLog(strikeLog);
                 }
@@ -103,7 +104,7 @@ public class TrafficPipelineService {
             AttackLog allowedLog = buildLog(
                     orgId, ip, method, url,
                     toAttackLogCategory(result.getCategory()),
-                    result.getRiskScore(), "allowed", result.getMatchedRuleId(), userAgent
+                    result.getRiskScore(), "allowed", result.getMatchedRuleId(), userAgent, reqBody
             );
             attackLogService.recordLog(allowedLog);
 
@@ -112,7 +113,7 @@ public class TrafficPipelineService {
                 if (status == 401 || status == 403) {
                     Optional<BlockedIp> loginBlock = bruteForceService.trackFailedLogin(orgId, ip);
                     if (loginBlock.isPresent()) {
-                        AttackLog bfLog = buildLog(orgId, ip, method, url, "brute_force", 90, "blocked", null, userAgent);
+                        AttackLog bfLog = buildLog(orgId, ip, method, url, "brute_force", 90, "blocked", null, userAgent, reqBody);
                         attackLogService.recordLog(bfLog);
                     }
                 } else if (status > 0 && status < 400 && "POST".equalsIgnoreCase(method)) {
@@ -122,7 +123,7 @@ public class TrafficPipelineService {
 
             return new WafDecision(allowedLog, result.getRiskScore(), result.getCategory(), false, 200, "Allowed");
         } catch (DatabaseException e) {
-            AttackLog fallbackLog = buildLog(orgId, ip, method, url, "none", 100, "blocked", null, userAgent);
+            AttackLog fallbackLog = buildLog(orgId, ip, method, url, "none", 100, "blocked", null, userAgent, reqBody);
             return new WafDecision(fallbackLog, 100, "none", true, 503,
                     "Inspection unavailable - blocked by default: " + e.getMessage());
         }
@@ -147,9 +148,10 @@ public class TrafficPipelineService {
             int riskScore,
             String action,
             Integer matchedRuleId,
-            String userAgent) {
+            String userAgent,
+            String requestBody) {
         return new AttackLog(
-                0L, orgId, ip, method, path, category, riskScore, action, matchedRuleId, userAgent,
+                0L, orgId, ip, method, path, category, riskScore, action, matchedRuleId, userAgent, requestBody,
                 new Timestamp(System.currentTimeMillis())
         );
     }

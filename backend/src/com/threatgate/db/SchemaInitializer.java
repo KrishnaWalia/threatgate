@@ -65,6 +65,7 @@ public class SchemaInitializer {
                     + "action VARCHAR(16) NOT NULL CHECK (action IN ('allowed', 'blocked')), "
                     + "matched_rule_id INT NULL, "
                     + "user_agent VARCHAR(512), "
+                    + "request_body VARCHAR(1024) NULL, "
                     + "created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, "
                     + "CONSTRAINT fk_logs_org FOREIGN KEY (org_id) REFERENCES orgs(id) ON DELETE CASCADE, "
                     + "CONSTRAINT fk_logs_rule FOREIGN KEY (matched_rule_id) REFERENCES rules(id) ON DELETE SET NULL"
@@ -97,8 +98,25 @@ public class SchemaInitializer {
             statement.executeUpdate(CREATE_RULES_SQL);
             statement.executeUpdate(CREATE_ATTACK_LOGS_SQL);
             statement.executeUpdate(CREATE_BLOCKED_IPS_SQL);
+            ensureAttackLogsRequestBodyColumn(connection, statement);
         } catch (SQLException e) {
             throw new DatabaseException("Failed to initialize database schema: " + e.getMessage(), e);
+        }
+    }
+
+    private void ensureAttackLogsRequestBodyColumn(Connection connection, Statement statement) throws SQLException {
+        boolean hasColumn = false;
+        try (ResultSet rs = connection.getMetaData().getColumns(connection.getCatalog(), null, "attack_logs", null)) {
+            while (rs.next()) {
+                String col = rs.getString("COLUMN_NAME");
+                if ("request_body".equalsIgnoreCase(col)) {
+                    hasColumn = true;
+                    break;
+                }
+            }
+        }
+        if (!hasColumn) {
+            statement.executeUpdate("ALTER TABLE attack_logs ADD COLUMN request_body VARCHAR(1024) NULL AFTER user_agent");
         }
     }
 

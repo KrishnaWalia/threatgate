@@ -292,7 +292,7 @@ public final class ThreatGateDao {
 
     public static class AttackLogDao {
         private static final String SELECT_COLUMNS =
-                "SELECT id, org_id, ip_address, method, path, category, risk_score, action, matched_rule_id, user_agent, created_at FROM attack_logs ";
+                "SELECT id, org_id, ip_address, method, path, category, risk_score, action, matched_rule_id, user_agent, request_body, created_at FROM attack_logs ";
         private final DatabaseConnection databaseConnection;
 
         public AttackLogDao(DatabaseConnection databaseConnection) {
@@ -301,8 +301,8 @@ public final class ThreatGateDao {
 
         public AttackLog insert(AttackLog log) throws DatabaseException {
             String sql = "INSERT INTO attack_logs "
-                    + "(org_id, ip_address, method, path, category, risk_score, action, matched_rule_id, user_agent, created_at) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    + "(org_id, ip_address, method, path, category, risk_score, action, matched_rule_id, user_agent, request_body, created_at) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             Timestamp createdAt = log.getCreatedAt() != null
                     ? log.getCreatedAt()
                     : new Timestamp(System.currentTimeMillis());
@@ -327,7 +327,12 @@ public final class ThreatGateDao {
                 } else {
                     statement.setNull(9, Types.VARCHAR);
                 }
-                statement.setTimestamp(10, createdAt);
+                if (log.getRequestBody() != null && !log.getRequestBody().isEmpty()) {
+                    statement.setString(10, log.getRequestBody());
+                } else {
+                    statement.setNull(10, Types.VARCHAR);
+                }
+                statement.setTimestamp(11, createdAt);
                 statement.executeUpdate();
                 try (ResultSet keys = statement.getGeneratedKeys()) {
                     if (keys.next()) {
@@ -417,6 +422,7 @@ public final class ThreatGateDao {
                     rs.getString("action"),
                     matchedRuleId,
                     rs.getString("user_agent"),
+                    rs.getString("request_body"),
                     rs.getTimestamp("created_at")
             );
         }

@@ -396,6 +396,7 @@ public final class Models {
         private String action;
         private Integer matchedRuleId;
         private String userAgent;
+        private String requestBody;
         private Timestamp createdAt;
 
         public AttackLog() {
@@ -406,6 +407,7 @@ public final class Models {
             this.category = "none";
             this.riskScore = 0;
             this.action = "allowed";
+            this.requestBody = "";
             this.createdAt = new Timestamp(System.currentTimeMillis());
         }
 
@@ -421,6 +423,22 @@ public final class Models {
                 Integer matchedRuleId,
                 String userAgent,
                 Timestamp createdAt) {
+            this(id, orgId, ipAddress, method, path, category, riskScore, action, matchedRuleId, userAgent, "", createdAt);
+        }
+
+        public AttackLog(
+                long id,
+                int orgId,
+                String ipAddress,
+                String method,
+                String path,
+                String category,
+                int riskScore,
+                String action,
+                Integer matchedRuleId,
+                String userAgent,
+                String requestBody,
+                Timestamp createdAt) {
             this.id = id;
             this.orgId = orgId;
             this.ipAddress = ipAddress != null ? truncate(ipAddress, 45) : "unknown";
@@ -431,6 +449,7 @@ public final class Models {
             this.action = "blocked".equalsIgnoreCase(action) ? "blocked" : "allowed";
             this.matchedRuleId = matchedRuleId;
             this.userAgent = userAgent != null ? truncate(userAgent, 512) : null;
+            this.requestBody = requestBody != null ? truncate(requestBody, 1024) : "";
             this.createdAt = createdAt != null ? createdAt : new Timestamp(System.currentTimeMillis());
         }
 
@@ -517,6 +536,14 @@ public final class Models {
 
         public void setUserAgent(String userAgent) {
             this.userAgent = userAgent != null ? truncate(userAgent, 512) : null;
+        }
+
+        public String getRequestBody() {
+            return requestBody;
+        }
+
+        public void setRequestBody(String requestBody) {
+            this.requestBody = requestBody != null ? truncate(requestBody, 1024) : "";
         }
 
         public Timestamp getCreatedAt() {
