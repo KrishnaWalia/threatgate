@@ -1,17 +1,24 @@
 package com.threatgate.service;
 
-import com.threatgate.db.BlockedIpJdbcDao;
-import com.threatgate.exception.DatabaseException;
-import com.threatgate.exception.EntityNotFoundException;
-import com.threatgate.exception.InvalidDataException;
-import com.threatgate.exception.UnauthorizedRoleException;
-import com.threatgate.model.BlockedIp;
-import com.threatgate.model.User;
+import com.threatgate.db.ThreatGateDao.BlockedIpDao;
+import com.threatgate.exception.ThreatGateException.DatabaseException;
+import com.threatgate.exception.ThreatGateException.EntityNotFoundException;
+import com.threatgate.exception.ThreatGateException.InvalidDataException;
+import com.threatgate.exception.ThreatGateException.UnauthorizedRoleException;
+import com.threatgate.model.Models.BlockedIp;
+import com.threatgate.model.Models.User;
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
+/**
+ * Sliding-window brute-force, rate-limit, attack-strike auto-blocking, and admin IP ban management.
+ */
 public class BruteForceService {
     private static final Pattern LOGIN_PATH_PATTERN =
             Pattern.compile("/(login|signin|sign-in|auth(?:enticate)?)\\b", Pattern.CASE_INSENSITIVE);
@@ -24,11 +31,11 @@ public class BruteForceService {
     private final int attackStrikeMax;
     private final long blockDurationMs;
 
-    private final BlockedIpJdbcDao blockedIpJdbcDao;
+    private final BlockedIpDao blockedIpDao;
     private final AuthService authService;
 
     public BruteForceService(
-            BlockedIpJdbcDao blockedIpJdbcDao,
+            BlockedIpDao blockedIpDao,
             AuthService authService,
             int loginFailMax,
             long loginFailWindowMs,
@@ -37,7 +44,7 @@ public class BruteForceService {
             int attackStrikeMax,
             long attackStrikeWindowMs,
             long blockDurationMs) {
-        this.blockedIpJdbcDao = blockedIpJdbcDao;
+        this.blockedIpDao = blockedIpDao;
         this.authService = authService;
         this.loginFailMax = loginFailMax;
         this.rateLimitMax = rateLimitMax;
@@ -58,17 +65,14 @@ public class BruteForceService {
     }
 
     public synchronized Optional<BlockedIp> findActiveBlock(int orgId, String ipAddress) throws DatabaseException {
-        return blockedIpJdbcDao.findActiveByOrgAndIp(orgId, ipAddress);
+        return blockedIpDao.findActiveByOrgAndIp(orgId, ipAddress);
     }
 
     public Optional<BlockedIp> trackRequest(int orgId, String ipAddress) throws DatabaseException {
         int count = requestRate.hit(keyOf(orgId, ipAddress));
         if (count > rateLimitMax) {
-            String reason = String.format(
-                    "Rate limit exceeded (%d requests in %ds)",
-                    count,
-                    requestRate.getWindowMs() / 1000L
-            );
+            String reason = String.format("Rate limit exceeded (%d requests in %ds)",
+                    count, requestRate.getWindowMs() / 1000L);
             return Optional.of(blockIp(orgId, ipAddress, reason, blockDurationMs));
         }
         return Optional.empty();
@@ -77,11 +81,8 @@ public class BruteForceService {
     public Optional<BlockedIp> trackAttack(int orgId, String ipAddress) throws DatabaseException {
         int count = attackStrikes.hit(keyOf(orgId, ipAddress));
         if (count >= attackStrikeMax) {
-            String reason = String.format(
-                    "Repeated attacks (%d malicious requests in %ds)",
-                    count,
-                    attackStrikes.getWindowMs() / 1000L
-            );
+            String reason = String.format("Repeated attacks (%d malicious requests in %ds)",
+                    count, attackStrikes.getWindowMs() / 1000L);
             return Optional.of(blockIp(orgId, ipAddress, reason, blockDurationMs));
         }
         return Optional.empty();
@@ -90,11 +91,8 @@ public class BruteForceService {
     public Optional<BlockedIp> trackFailedLogin(int orgId, String ipAddress) throws DatabaseException {
         int count = failedLogins.hit(keyOf(orgId, ipAddress));
         if (count >= loginFailMax) {
-            String reason = String.format(
-                    "Brute force: %d failed logins in %ds",
-                    count,
-                    failedLogins.getWindowMs() / 1000L
-            );
+            String reason = String.format("Brute force: %d failed logins in %ds",
+                    count, failedLogins.getWindowMs() / 1000L);
             return Optional.of(blockIp(orgId, ipAddress, reason, blockDurationMs));
         }
         return Optional.empty();
@@ -120,7 +118,7 @@ public class BruteForceService {
                 : null;
         BlockedIp candidate = new BlockedIp(0, orgId, ipAddress, reason, blockedAt, expiresAt);
 
-        BlockedIp saved = blockedIpJdbcDao.upsertBlock(candidate);
+        BlockedIp saved = blockedIpDao.upsertBlock(candidate);
         clearAllWindows(orgId, ipAddress);
         return saved;
     }
@@ -143,7 +141,7 @@ public class BruteForceService {
     }
 
     public synchronized List<BlockedIp> listActiveBlockedIpsInternal(int orgId) throws DatabaseException {
-        return blockedIpJdbcDao.findActiveByOrg(orgId);
+        return blockedIpDao.findActiveByOrg(orgId);
     }
 
     public long countActiveBlockedIps(int orgId) throws DatabaseException {
@@ -153,7 +151,7 @@ public class BruteForceService {
     public synchronized BlockedIp unblockIp(User actor, int blockId)
             throws UnauthorizedRoleException, EntityNotFoundException, DatabaseException {
         authService.requireRole(actor, "admin");
-        Optional<BlockedIp> removedOpt = blockedIpJdbcDao.deleteById(actor.getOrgId(), blockId);
+        Optional<BlockedIp> removedOpt = blockedIpDao.deleteById(actor.getOrgId(), blockId);
         if (removedOpt.isEmpty()) {
             throw new EntityNotFoundException("Blocked IP", String.valueOf(blockId));
         }
@@ -167,7 +165,7 @@ public class BruteForceService {
         failedLogins.sweep(now);
         requestRate.sweep(now);
         attackStrikes.sweep(now);
-        return blockedIpJdbcDao.purgeExpired();
+        return blockedIpDao.purgeExpired();
     }
 
     public int getLoginFailMax() {
@@ -188,5 +186,68 @@ public class BruteForceService {
 
     private String keyOf(int orgId, String ipAddress) {
         return orgId + ":" + ipAddress;
+    }
+
+    public static final class SlidingWindow {
+        private final long windowMs;
+        private final Map<String, List<Long>> hits = new LinkedHashMap<>();
+        private final Object lock = new Object();
+
+        public SlidingWindow(long windowMs) {
+            this.windowMs = Math.max(1L, windowMs);
+        }
+
+        public int hit(String key) {
+            return hit(key, System.currentTimeMillis());
+        }
+
+        public int hit(String key, long nowMillis) {
+            long cutoff = nowMillis - windowMs;
+            synchronized (lock) {
+                List<Long> timestamps = hits.computeIfAbsent(key, k -> new ArrayList<>());
+                int dropCount = 0;
+                while (dropCount < timestamps.size() && timestamps.get(dropCount) <= cutoff) {
+                    dropCount++;
+                }
+                if (dropCount > 0) {
+                    timestamps.subList(0, dropCount).clear();
+                }
+                timestamps.add(nowMillis);
+                return timestamps.size();
+            }
+        }
+
+        public void reset(String key) {
+            synchronized (lock) {
+                hits.remove(key);
+            }
+        }
+
+        public int sweep(long nowMillis) {
+            long cutoff = nowMillis - windowMs;
+            int removed = 0;
+            synchronized (lock) {
+                Iterator<Map.Entry<String, List<Long>>> iterator = hits.entrySet().iterator();
+                while (iterator.hasNext()) {
+                    Map.Entry<String, List<Long>> entry = iterator.next();
+                    List<Long> timestamps = entry.getValue();
+                    if (timestamps.isEmpty() || timestamps.get(timestamps.size() - 1) <= cutoff) {
+                        iterator.remove();
+                        removed++;
+                    }
+                }
+            }
+            return removed;
+        }
+
+        public int getTrackedKeyCount() {
+            synchronized (lock) {
+                return hits.size();
+            }
+        }
+
+        public long getWindowMs() {
+            return windowMs;
+        }
     }
 }

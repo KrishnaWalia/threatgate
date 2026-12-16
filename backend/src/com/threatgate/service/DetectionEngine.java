@@ -1,9 +1,9 @@
 package com.threatgate.service;
 
-import com.threatgate.model.DetectionRule;
-import com.threatgate.model.InspectionRequest;
-import com.threatgate.model.InspectionResult;
-import com.threatgate.model.RuleMatch;
+import com.threatgate.model.Models.DetectionRule;
+import com.threatgate.model.Models.InspectionRequest;
+import com.threatgate.model.Models.InspectionResult;
+import com.threatgate.model.Models.RuleMatch;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -14,7 +14,20 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+/**
+ * Multi-pass decoder/normalizer and OWASP CRS pattern matcher with corroboration scoring.
+ */
 public class DetectionEngine {
+    @FunctionalInterface
+    public interface RequestValidator {
+        boolean validate(InspectionRequest request);
+    }
+
+    @FunctionalInterface
+    public interface RuleMatcher {
+        boolean matches(DetectionRule rule, String normalizedText);
+    }
+
     private static final int MAX_VALUE_LEN = 20_000;
     private static final int DEFAULT_BLOCK_THRESHOLD = 50;
 

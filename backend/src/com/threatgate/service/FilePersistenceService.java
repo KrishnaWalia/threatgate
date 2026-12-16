@@ -1,8 +1,8 @@
 package com.threatgate.service;
 
-import com.threatgate.model.AttackLog;
-import com.threatgate.model.DashboardStats;
-import com.threatgate.model.DetectionRule;
+import com.threatgate.model.Models.AttackLog;
+import com.threatgate.model.Models.DashboardStats;
+import com.threatgate.model.Models.DetectionRule;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.EOFException;
@@ -23,6 +23,9 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
+/**
+ * Character/CSV streams, byte streams (FileInputStream/FileOutputStream), and StreamTokenizer utilities.
+ */
 public class FilePersistenceService {
     private static final String AUDIT_MAGIC = "TGAUDIT1";
     private static final Set<String> VALID_RULE_CATEGORIES = Set.of("sqli", "xss", "path_traversal", "other");
@@ -68,13 +71,10 @@ public class FilePersistenceService {
             while ((line = reader.readLine()) != null) {
                 lineNumber++;
                 String trimmed = line.trim();
-                if (trimmed.isEmpty()) {
+                if (trimmed.isEmpty() || trimmed.startsWith("#")) {
                     continue;
                 }
-                if (lineNumber == 1 && (trimmed.startsWith("id,") || trimmed.startsWith("#"))) {
-                    continue;
-                }
-                if (trimmed.startsWith("#")) {
+                if (lineNumber == 1 && trimmed.startsWith("id,")) {
                     continue;
                 }
                 try {
@@ -144,13 +144,7 @@ public class FilePersistenceService {
                         logId, ip, method, path, category, riskScore, action));
             }
             return new AuditSnapshotSummary(
-                    createdAtMillis,
-                    totalRequests,
-                    totalBlocked,
-                    totalAllowed,
-                    activeBlockedIps,
-                    previews
-            );
+                    createdAtMillis, totalRequests, totalBlocked, totalAllowed, activeBlockedIps, previews);
         }
     }
 

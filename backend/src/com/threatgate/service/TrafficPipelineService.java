@@ -1,21 +1,34 @@
 package com.threatgate.service;
 
-import com.threatgate.exception.DatabaseException;
-import com.threatgate.model.AttackLog;
-import com.threatgate.model.BlockedIp;
-import com.threatgate.model.DetectionRule;
-import com.threatgate.model.InspectionRequest;
-import com.threatgate.model.InspectionResult;
+import com.threatgate.db.ThreatGateDao.AttackLogDao;
+import com.threatgate.exception.ThreatGateException.DatabaseException;
+import com.threatgate.model.Models.AttackLog;
+import com.threatgate.model.Models.BlockedIp;
+import com.threatgate.model.Models.CategoryCount;
+import com.threatgate.model.Models.DashboardStats;
+import com.threatgate.model.Models.DetectionRule;
+import com.threatgate.model.Models.InspectionRequest;
+import com.threatgate.model.Models.InspectionResult;
+import com.threatgate.model.Models.TimelineBucket;
 import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+/**
+ * Consolidated inspection pipeline, producer-consumer concurrency buffer/workers,
+ * daemon expiry sweeper, Stream API log queries, and dashboard analytics aggregation.
+ */
 public class TrafficPipelineService {
     public static final int DEFAULT_TRY_MODE_REQUESTS = 500;
 
@@ -67,54 +80,30 @@ public class TrafficPipelineService {
 
             if (result.isBlocked()) {
                 AttackLog log = buildLog(
-                        orgId,
-                        ip,
-                        method,
-                        url,
+                        orgId, ip, method, url,
                         toAttackLogCategory(result.getCategory()),
-                        result.getRiskScore(),
-                        "blocked",
-                        result.getMatchedRuleId(),
-                        userAgent
+                        result.getRiskScore(), "blocked", result.getMatchedRuleId(), userAgent
                 );
                 attackLogService.recordLog(log);
 
                 Optional<BlockedIp> strikeBlock = bruteForceService.trackAttack(orgId, ip);
                 if (strikeBlock.isPresent()) {
                     AttackLog strikeLog = buildLog(
-                            orgId,
-                            ip,
-                            method,
-                            url,
-                            "brute_force",
-                            95,
-                            "blocked",
-                            null,
-                            userAgent
+                            orgId, ip, method, url, "brute_force", 95, "blocked", null, userAgent
                     );
                     attackLogService.recordLog(strikeLog);
                 }
 
                 return new WafDecision(
-                        log,
-                        result.getRiskScore(),
-                        result.getCategory(),
-                        true,
-                        403,
+                        log, result.getRiskScore(), result.getCategory(), true, 403,
                         "Blocked as " + result.getCategory() + " (risk=" + result.getRiskScore() + ")"
                 );
             }
 
             AttackLog allowedLog = buildLog(
-                    orgId,
-                    ip,
-                    method,
-                    url,
+                    orgId, ip, method, url,
                     toAttackLogCategory(result.getCategory()),
-                    result.getRiskScore(),
-                    "allowed",
-                    result.getMatchedRuleId(),
-                    userAgent
+                    result.getRiskScore(), "allowed", result.getMatchedRuleId(), userAgent
             );
             attackLogService.recordLog(allowedLog);
 
@@ -160,16 +149,7 @@ public class TrafficPipelineService {
             Integer matchedRuleId,
             String userAgent) {
         return new AttackLog(
-                0L,
-                orgId,
-                ip,
-                method,
-                path,
-                category,
-                riskScore,
-                action,
-                matchedRuleId,
-                userAgent,
+                0L, orgId, ip, method, path, category, riskScore, action, matchedRuleId, userAgent,
                 new Timestamp(System.currentTimeMillis())
         );
     }
@@ -261,32 +241,20 @@ public class TrafficPipelineService {
 
     private List<InspectionRequest> buildTryModeRequests(int orgId, int totalRequests) {
         String[] benignPaths = {
-                "/",
-                "/api/products?id=101",
-                "/search?q=hello",
-                "/search?q=O'Brien",
-                "/search?q=select+the+best+items+from+our+store",
-                "/pricing",
-                "/docs/getting-started",
-                "/api/orders?page=2",
-                "/catalog?category=security",
-                "/health"
+                "/", "/api/products?id=101", "/search?q=hello", "/search?q=O'Brien",
+                "/search?q=select+the+best+items+from+our+store", "/pricing",
+                "/docs/getting-started", "/api/orders?page=2", "/catalog?category=security", "/health"
         };
         String[] sqliPaths = {
-                "/api/users?id=1' OR '1'='1",
-                "/api/products?id=1 OR 1=1",
+                "/api/users?id=1' OR '1'='1", "/api/products?id=1 OR 1=1",
                 "/api/users?id=1 UNION/**/SELECT password FROM users",
-                "/search?q='; DROP TABLE users;--",
-                "/api/items?id=1 AND SLEEP(5)",
+                "/search?q='; DROP TABLE users;--", "/api/items?id=1 AND SLEEP(5)",
                 "/api/schema?q=information_schema.tables",
-                "/api/profile?id=extractvalue(1,concat(0x7e,version()))",
-                "/login?user=admin'--"
+                "/api/profile?id=extractvalue(1,concat(0x7e,version()))", "/login?user=admin'--"
         };
         String[] xssPaths = {
-                "/search?q=<script>alert(1)</script>",
-                "/comments?text=&#60;script&#62;alert(1)",
-                "/profile?bio=<img src=x onerror=alert(1)>",
-                "/redirect?next=javascript:alert(1)",
+                "/search?q=<script>alert(1)</script>", "/comments?text=&#60;script&#62;alert(1)",
+                "/profile?bio=<img src=x onerror=alert(1)>", "/redirect?next=javascript:alert(1)",
                 "/embed?src=<iframe src=https://evil.example>",
                 "/preview?html=data:text/html,<script>alert(1)</script>",
                 "/search?q=select+title+from+posts&cb=alert(1)"
@@ -294,10 +262,8 @@ public class TrafficPipelineService {
         String[] traversalPaths = {
                 "/files?name=../../../../etc/passwd",
                 "/files?name=%252e%252e%252f%252e%252e%252fetc/passwd",
-                "/download?path=/.env",
-                "/static?file=/.git/config",
-                "/view?doc=file:///etc/passwd",
-                "/upload?img=avatar.php%00.jpg",
+                "/download?path=/.env", "/static?file=/.git/config",
+                "/view?doc=file:///etc/passwd", "/upload?img=avatar.php%00.jpg",
                 "/assets?f=..\\..\\windows\\win.ini"
         };
 
@@ -363,27 +329,23 @@ public class TrafficPipelineService {
                             orgId, ip, "POST", "/login", "email=viewer@threatgate.dev", "Mozilla/5.0", "", "", 200
                     ));
                 } else {
-                    String path = benignPaths[i % benignPaths.length];
-                    list.add(new InspectionRequest(orgId, ip, "GET", path, "", "Mozilla/5.0"));
+                    list.add(new InspectionRequest(orgId, ip, "GET", benignPaths[i % benignPaths.length], "", "Mozilla/5.0"));
                 }
             } else if (bucket < 14) {
                 String ip = "198.51.100." + (10 + (i % 16));
-                String path = sqliPaths[i % sqliPaths.length];
-                list.add(new InspectionRequest(orgId, ip, "GET", path, "", "curl/8.4"));
+                list.add(new InspectionRequest(orgId, ip, "GET", sqliPaths[i % sqliPaths.length], "", "curl/8.4"));
             } else if (bucket < 17) {
                 String ip = "192.0.2." + (10 + (i % 16));
                 if (i % 15 == 1) {
-                    list.add(new InspectionRequest(
-                            orgId, ip, "GET", "/home", "", "<script>alert(1)</script>"
-                    ));
+                    list.add(new InspectionRequest(orgId, ip, "GET", "/home", "", "<script>alert(1)</script>"));
                 } else {
-                    String path = xssPaths[i % xssPaths.length];
-                    list.add(new InspectionRequest(orgId, ip, "POST", path, "note=demo", "Mozilla/5.0"));
+                    list.add(new InspectionRequest(
+                            orgId, ip, "POST", xssPaths[i % xssPaths.length], "note=demo", "Mozilla/5.0"));
                 }
             } else {
                 String ip = "203.0.113." + (100 + (i % 16));
-                String path = traversalPaths[i % traversalPaths.length];
-                list.add(new InspectionRequest(orgId, ip, "GET", path, "", "python-requests/2.31"));
+                list.add(new InspectionRequest(
+                        orgId, ip, "GET", traversalPaths[i % traversalPaths.length], "", "python-requests/2.31"));
             }
         }
         while (loginWave1Count < maxLoginEach && list.size() > 5) {
@@ -400,7 +362,8 @@ public class TrafficPipelineService {
         lines.add("=== Active Pipeline Threads ===");
         if (expirySweeperWorker != null) {
             lines.add(formatThreadLine(expirySweeperWorker)
-                    + String.format(" [sweeps=%d, purged=%d]", expirySweeperWorker.getSweepCount(), expirySweeperWorker.getTotalPurged()));
+                    + String.format(" [sweeps=%d, purged=%d]",
+                    expirySweeperWorker.getSweepCount(), expirySweeperWorker.getTotalPurged()));
         } else {
             lines.add("threatgate-expiry-sweeper: NOT STARTED");
         }
@@ -509,14 +472,350 @@ public class TrafficPipelineService {
     }
 
     private String formatThreadLine(Thread thread) {
-        return String.format(
-                "%s | state=%s | priority=%d | daemon=%s | alive=%s",
-                thread.getName(),
-                thread.getState(),
-                thread.getPriority(),
-                thread.isDaemon(),
-                thread.isAlive()
-        );
+        return String.format("%s | state=%s | priority=%d | daemon=%s | alive=%s",
+                thread.getName(), thread.getState(), thread.getPriority(), thread.isDaemon(), thread.isAlive());
+    }
+
+    public static final class AttackLogService {
+        private final AttackLogDao attackLogDao;
+        private long totalRecordedCounter = 0L;
+
+        public AttackLogService(AttackLogDao attackLogDao) {
+            this.attackLogDao = attackLogDao;
+        }
+
+        public synchronized AttackLog recordLog(AttackLog log) throws DatabaseException {
+            AttackLog saved = attackLogDao.insert(log);
+            totalRecordedCounter++;
+            return saved;
+        }
+
+        public List<AttackLog> listRecentLogs(int orgId, int limit) throws DatabaseException {
+            int safeLimit = Math.max(1, Math.min(limit, 500));
+            return attackLogDao.findRecentByOrg(orgId, safeLimit);
+        }
+
+        public List<AttackLog> listAllLogs(int orgId) throws DatabaseException {
+            return attackLogDao.findAllByOrg(orgId);
+        }
+
+        public List<AttackLog> getPagedLogs(
+                int orgId,
+                int page,
+                int pageSize,
+                String categoryFilter,
+                String actionFilter) throws DatabaseException {
+            int safePage = Math.max(1, page);
+            int safeSize = Math.max(1, Math.min(pageSize, 100));
+            long offset = (long) (safePage - 1) * safeSize;
+            String cat = categoryFilter != null ? categoryFilter.trim().toLowerCase() : "";
+            String act = actionFilter != null ? actionFilter.trim().toLowerCase() : "";
+
+            return listAllLogs(orgId).stream()
+                    .filter(log -> cat.isEmpty() || "all".equals(cat) || log.getCategory().equalsIgnoreCase(cat))
+                    .filter(log -> act.isEmpty() || "all".equals(act) || log.getAction().equalsIgnoreCase(act))
+                    .skip(offset)
+                    .limit(safeSize)
+                    .collect(Collectors.toList());
+        }
+
+        public List<String> getDistinctBlockedIps(int orgId) throws DatabaseException {
+            return listAllLogs(orgId).stream()
+                    .filter(AttackLog::isBlocked)
+                    .map(AttackLog::getIpAddress)
+                    .distinct()
+                    .sorted()
+                    .collect(Collectors.toList());
+        }
+
+        public List<AttackLog> getTopHighRiskLogs(int orgId, int limit) throws DatabaseException {
+            int safeLimit = Math.max(1, Math.min(limit, 100));
+            return listAllLogs(orgId).stream()
+                    .filter(log -> log.getRiskScore() > 0)
+                    .sorted(Comparator.comparingInt(AttackLog::getRiskScore).reversed()
+                            .thenComparing(Comparator.comparingLong(AttackLog::getId).reversed()))
+                    .limit(safeLimit)
+                    .collect(Collectors.toList());
+        }
+
+        public synchronized long getTotalRecordedCounter() {
+            return totalRecordedCounter;
+        }
+    }
+
+    public static final class DashboardService {
+        private static final long ONE_DAY_MS = 24L * 3600L * 1000L;
+        private static final long ONE_HOUR_MS = 3600L * 1000L;
+        private static final DateTimeFormatter BUCKET_FORMATTER =
+                DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault());
+
+        private final AttackLogService attackLogService;
+        private final BruteForceService bruteForceService;
+
+        public DashboardService(AttackLogService attackLogService, BruteForceService bruteForceService) {
+            this.attackLogService = attackLogService;
+            this.bruteForceService = bruteForceService;
+        }
+
+        public DashboardStats getStats(int orgId) throws DatabaseException {
+            List<AttackLog> orgLogs = attackLogService.listAllLogs(orgId);
+            long activeBlockedIps = bruteForceService.countActiveBlockedIps(orgId);
+
+            long totalRequests = orgLogs.size();
+            long totalBlocked = orgLogs.stream().filter(AttackLog::isBlocked).count();
+            long totalAllowed = totalRequests - totalBlocked;
+
+            long now = System.currentTimeMillis();
+            long dayAgo = now - ONE_DAY_MS;
+            long hourAgo = now - ONE_HOUR_MS;
+
+            Map<String, Long> categoryMap = orgLogs.stream()
+                    .filter(log -> log.getCreatedAt() != null && log.getCreatedAt().getTime() >= dayAgo)
+                    .collect(Collectors.groupingBy(AttackLog::getCategory, Collectors.counting()));
+
+            List<CategoryCount> byCategory = categoryMap.entrySet().stream()
+                    .map(entry -> new CategoryCount(entry.getKey(), entry.getValue()))
+                    .sorted(Comparator.comparingLong(CategoryCount::getCount).reversed()
+                            .thenComparing(CategoryCount::getCategory))
+                    .collect(Collectors.toList());
+
+            Map<String, List<AttackLog>> bucketGroups = orgLogs.stream()
+                    .filter(log -> log.getCreatedAt() != null && log.getCreatedAt().getTime() >= hourAgo)
+                    .collect(Collectors.groupingBy(
+                            log -> BUCKET_FORMATTER.format(Instant.ofEpochMilli(log.getCreatedAt().getTime()))
+                    ));
+
+            List<TimelineBucket> timeline = bucketGroups.entrySet().stream()
+                    .map(entry -> {
+                        long allowedCount = entry.getValue().stream().filter(log -> !log.isBlocked()).count();
+                        long blockedCount = entry.getValue().size() - allowedCount;
+                        return new TimelineBucket(entry.getKey(), allowedCount, blockedCount);
+                    })
+                    .sorted(Comparator.comparing(TimelineBucket::getBucket))
+                    .collect(Collectors.toList());
+
+            return new DashboardStats(totalRequests, totalBlocked, totalAllowed, activeBlockedIps, byCategory, timeline);
+        }
+    }
+
+    public static final class RequestBuffer<T> {
+        private final LinkedList<T> queue = new LinkedList<>();
+        private final int capacity;
+        private boolean closed;
+
+        public RequestBuffer(int capacity) {
+            this.capacity = Math.max(1, capacity);
+            this.closed = false;
+        }
+
+        public synchronized void produce(T item) throws InterruptedException {
+            while (queue.size() >= capacity && !closed) {
+                wait();
+            }
+            if (closed) {
+                return;
+            }
+            queue.addLast(item);
+            notifyAll();
+        }
+
+        public synchronized T consume() throws InterruptedException {
+            while (queue.isEmpty() && !closed) {
+                wait();
+            }
+            if (queue.isEmpty()) {
+                return null;
+            }
+            T item = queue.removeFirst();
+            notifyAll();
+            return item;
+        }
+
+        public synchronized void close() {
+            this.closed = true;
+            notifyAll();
+        }
+
+        public synchronized void reopen() {
+            this.closed = false;
+            notifyAll();
+        }
+
+        public synchronized int size() {
+            return queue.size();
+        }
+
+        public synchronized boolean isClosed() {
+            return closed;
+        }
+
+        public int getCapacity() {
+            return capacity;
+        }
+    }
+
+    public static final class TrafficProducerWorker implements Runnable {
+        private final RequestBuffer<InspectionRequest> buffer;
+        private final long delayMs;
+        private final List<InspectionRequest> fixedBatch;
+        private volatile boolean running = true;
+        private int producedCount = 0;
+
+        public TrafficProducerWorker(
+                RequestBuffer<InspectionRequest> buffer,
+                List<InspectionRequest> fixedBatch,
+                long delayMs) {
+            this.buffer = buffer;
+            this.delayMs = Math.max(0L, delayMs);
+            this.fixedBatch = new ArrayList<>(fixedBatch);
+        }
+
+        @Override
+        public void run() {
+            try {
+                for (InspectionRequest request : fixedBatch) {
+                    if (!running || Thread.currentThread().isInterrupted()) {
+                        break;
+                    }
+                    buffer.produce(request);
+                    incrementProduced();
+                    if (delayMs > 0) {
+                        Thread.sleep(delayMs);
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } finally {
+                running = false;
+            }
+        }
+
+        public void stopWorker() {
+            this.running = false;
+        }
+
+        public synchronized int getProducedCount() {
+            return producedCount;
+        }
+
+        private synchronized void incrementProduced() {
+            producedCount++;
+        }
+    }
+
+    public static final class TrafficConsumerWorker extends Thread {
+        private final RequestBuffer<InspectionRequest> buffer;
+        private final TrafficPipelineService pipelineService;
+        private final List<WafDecision> decisions = new ArrayList<>();
+        private final boolean recordDecisions;
+        private volatile boolean running = true;
+        private int consumedCount = 0;
+
+        public TrafficConsumerWorker(
+                String name,
+                RequestBuffer<InspectionRequest> buffer,
+                TrafficPipelineService pipelineService,
+                int priority,
+                boolean recordDecisions) {
+            super(name);
+            this.buffer = buffer;
+            this.pipelineService = pipelineService;
+            this.recordDecisions = recordDecisions;
+            setPriority(Math.max(Thread.MIN_PRIORITY, Math.min(Thread.MAX_PRIORITY, priority)));
+        }
+
+        @Override
+        public void run() {
+            try {
+                while (running && !isInterrupted()) {
+                    InspectionRequest request = buffer.consume();
+                    if (request == null) {
+                        break;
+                    }
+                    WafDecision decision = pipelineService.processSingleRequest(request);
+                    recordProcessed(decision);
+                }
+            } catch (InterruptedException e) {
+                interrupt();
+            } finally {
+                running = false;
+            }
+        }
+
+        private synchronized void recordProcessed(WafDecision decision) {
+            consumedCount++;
+            if (recordDecisions && decision != null) {
+                decisions.add(decision);
+            }
+        }
+
+        public void stopWorker() {
+            this.running = false;
+            interrupt();
+        }
+
+        public synchronized int getConsumedCount() {
+            return consumedCount;
+        }
+
+        public synchronized List<WafDecision> getDecisions() {
+            return Collections.unmodifiableList(new ArrayList<>(decisions));
+        }
+    }
+
+    public static final class ExpirySweeperWorker extends Thread {
+        private final BruteForceService bruteForceService;
+        private final long intervalMs;
+        private volatile boolean running = true;
+        private int sweepCount = 0;
+        private int totalPurged = 0;
+
+        public ExpirySweeperWorker(String name, BruteForceService bruteForceService, long intervalMs) {
+            super(name);
+            this.bruteForceService = bruteForceService;
+            this.intervalMs = Math.max(50L, intervalMs);
+            setDaemon(true);
+            setPriority(Thread.MIN_PRIORITY);
+        }
+
+        @Override
+        public void run() {
+            try {
+                while (running && !isInterrupted()) {
+                    Thread.sleep(intervalMs);
+                    if (!running || isInterrupted()) {
+                        break;
+                    }
+                    try {
+                        int purged = bruteForceService.purgeExpired();
+                        recordSweep(purged);
+                    } catch (DatabaseException ignored) {
+                    }
+                }
+            } catch (InterruptedException e) {
+                interrupt();
+            } finally {
+                running = false;
+            }
+        }
+
+        private synchronized void recordSweep(int purged) {
+            sweepCount++;
+            totalPurged += purged;
+        }
+
+        public void stopWorker() {
+            this.running = false;
+            interrupt();
+        }
+
+        public synchronized int getSweepCount() {
+            return sweepCount;
+        }
+
+        public synchronized int getTotalPurged() {
+            return totalPurged;
+        }
     }
 
     public static final class WafDecision {

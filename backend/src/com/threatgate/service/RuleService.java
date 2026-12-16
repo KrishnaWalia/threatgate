@@ -1,13 +1,13 @@
 package com.threatgate.service;
 
-import com.threatgate.db.RuleJdbcDao;
-import com.threatgate.exception.DatabaseException;
-import com.threatgate.exception.EntityNotFoundException;
-import com.threatgate.exception.InvalidDataException;
-import com.threatgate.exception.UnauthorizedRoleException;
-import com.threatgate.model.DetectionRule;
+import com.threatgate.db.ThreatGateDao.RuleDao;
+import com.threatgate.exception.ThreatGateException.DatabaseException;
+import com.threatgate.exception.ThreatGateException.EntityNotFoundException;
+import com.threatgate.exception.ThreatGateException.InvalidDataException;
+import com.threatgate.exception.ThreatGateException.UnauthorizedRoleException;
 import com.threatgate.model.GenericStore;
-import com.threatgate.model.User;
+import com.threatgate.model.Models.DetectionRule;
+import com.threatgate.model.Models.User;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,7 +21,10 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 
-public class RuleService {
+/**
+ * Manages the 32 OWASP CRS detection rules and custom dynamic rules with in-memory pattern caching.
+ */
+public final class RuleService {
     public static final int DEFAULT_RULE_COUNT = 32;
     public static final String QUOTE_TAUTOLOGY_PATTERN =
             "['\"]\\s*(?:or|and)\\s+['\"]?\\w+['\"]?\\s*(?:=|like)\\s*['\"]?\\w+|['\"]\\w+['\"]\\s*(?:=|like)\\s*['\"]?\\w+['\"]?";
@@ -32,11 +35,11 @@ public class RuleService {
 
     private final GenericStore<DetectionRule, Integer> ruleStore = new GenericStore<>();
     private final Map<Integer, Pattern> compiledPatterns = new LinkedHashMap<>();
-    private final RuleJdbcDao ruleJdbcDao;
+    private final RuleDao ruleDao;
     private final AuthService authService;
 
-    public RuleService(RuleJdbcDao ruleJdbcDao, AuthService authService) {
-        this.ruleJdbcDao = ruleJdbcDao;
+    public RuleService(RuleDao ruleDao, AuthService authService) {
+        this.ruleDao = ruleDao;
         this.authService = authService;
         initRules(createDefaultRules(1));
     }
@@ -132,7 +135,7 @@ public class RuleService {
     }
 
     public synchronized void loadFromDatabase(int orgId) throws DatabaseException {
-        List<DetectionRule> loaded = ruleJdbcDao.findAllByOrg(orgId);
+        List<DetectionRule> loaded = ruleDao.findAllByOrg(orgId);
         if (!loaded.isEmpty()) {
             replaceRules(loaded);
         }
@@ -212,7 +215,7 @@ public class RuleService {
             }
             nextWeight = weight;
         }
-        ruleJdbcDao.update(actor.getOrgId(), ruleId, nextActive, nextWeight);
+        ruleDao.update(actor.getOrgId(), ruleId, nextActive, nextWeight);
         existing.setActive(nextActive);
         existing.setWeight(nextWeight);
         ruleStore.save(existing);
@@ -253,7 +256,7 @@ public class RuleService {
                 description != null ? description.trim() : "",
                 new Timestamp(System.currentTimeMillis())
         );
-        ruleJdbcDao.create(rule);
+        ruleDao.create(rule);
         ruleStore.save(rule);
         recompilePatterns();
         return rule;
@@ -263,7 +266,7 @@ public class RuleService {
             throws UnauthorizedRoleException, EntityNotFoundException, DatabaseException {
         authService.requireRole(actor, "admin");
         DetectionRule existing = findById(actor.getOrgId(), ruleId);
-        ruleJdbcDao.deleteById(actor.getOrgId(), ruleId);
+        ruleDao.deleteById(actor.getOrgId(), ruleId);
         ruleStore.deleteById(existing.getId());
         recompilePatterns();
     }
