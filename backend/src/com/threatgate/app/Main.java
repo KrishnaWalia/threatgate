@@ -1,10 +1,15 @@
 package com.threatgate.app;
 
-import com.threatgate.exception.AuthenticationException;
-import com.threatgate.exception.DatabaseException;
-import com.threatgate.model.AttackLog;
-import com.threatgate.model.InspectionRequest;
-import com.threatgate.model.User;
+import com.threatgate.exception.ThreatGateException.AuthenticationException;
+import com.threatgate.exception.ThreatGateException.DatabaseException;
+import com.threatgate.exception.ThreatGateException.UnauthorizedRoleException;
+import com.threatgate.model.Models.AttackLog;
+import com.threatgate.model.Models.BlockedIp;
+import com.threatgate.model.Models.CategoryCount;
+import com.threatgate.model.Models.DashboardStats;
+import com.threatgate.model.Models.DetectionRule;
+import com.threatgate.model.Models.InspectionRequest;
+import com.threatgate.model.Models.User;
 import com.threatgate.service.AuthService;
 import com.threatgate.service.ThreatGateFacade;
 import com.threatgate.service.TrafficPipelineService;
@@ -13,6 +18,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
+/**
+ * ThreatGate Interactive Java CLI Console with 6 live showcase features + Try Mode.
+ */
 public final class Main {
     private static final String LINE_WIDE =
             "==========================================================================================================";
@@ -178,28 +186,37 @@ public final class Main {
     private boolean runConsoleLoop() {
         while (currentUser != null) {
             System.out.println(LINE_WIDE);
-            System.out.printf("  THREATGATE CONSOLE | User: %s [%s] | Mode: MYSQL-JDBC%n",
+            System.out.printf("  THREATGATE CONSOLE | User: %s [%s] | DB: %s%n",
                     currentUser.getEmail(),
-                    currentUser.getRole().toUpperCase());
+                    currentUser.getRole().toUpperCase(),
+                    facade.getDatabaseConfig().getDatabaseName());
             System.out.println(LINE_WIDE);
             System.out.println("  [1] Single Request Check (Inspect HTTP Request)");
-            System.out.println("  [2] Try Mode Start (500-Request Demo Dataset)");
-            System.out.println("  [3] Sign Out");
-            System.out.println("  [4] Exit");
+            System.out.println("  [2] View OWASP CRS Detection Rules");
+            System.out.println("  [3] View Database Tables & Row Counts");
+            System.out.println("  [4] View Security Summary & Blocked IPs");
+            System.out.println("  [5] View Recent Attack Logs (Latest 15)");
+            System.out.println("  [6] Try Mode Start (500-Request Demo Dataset)");
+            System.out.println("  [7] Sign Out");
+            System.out.println("  [8] Exit");
             System.out.println(LINE_WIDE);
-            System.out.print("  Select an option [1-4]: ");
+            System.out.print("  Select an option [1-8]: ");
 
-            int choice = readMenuChoice(1, 4, 4);
+            int choice = readMenuChoice(1, 8, 8);
             System.out.println();
             switch (choice) {
                 case 1 -> handleInspectRequest();
-                case 2 -> executeTryMode(TrafficPipelineService.DEFAULT_TRY_MODE_REQUESTS);
-                case 3 -> {
+                case 2 -> handleViewRules();
+                case 3 -> handleViewDatabaseTables();
+                case 4 -> handleViewSecuritySummary();
+                case 5 -> handleViewRecentLogs();
+                case 6 -> executeTryMode(TrafficPipelineService.DEFAULT_TRY_MODE_REQUESTS);
+                case 7 -> {
                     System.out.println("  [AUTH] Signed out: " + currentUser.getEmail());
                     currentUser = null;
                     return true;
                 }
-                case 4 -> {
+                case 8 -> {
                     return false;
                 }
                 default -> System.out.println("  [!] Invalid option.");
@@ -236,15 +253,7 @@ public final class Main {
         }
 
         InspectionRequest request = new InspectionRequest(
-                currentUser.getOrgId(),
-                ip,
-                method,
-                url,
-                body,
-                ua,
-                referer,
-                cookie,
-                loginStatus
+                currentUser.getOrgId(), ip, method, url, body, ua, referer, cookie, loginStatus
         );
         TrafficPipelineService.WafDecision decision =
                 facade.getTrafficPipelineService().processSingleRequest(request);
@@ -258,6 +267,132 @@ public final class Main {
         System.out.printf("  | Risk Score      : %-50d |%n", decision.getRiskScore());
         System.out.printf("  | Reason          : %-50s |%n", truncate(decision.getReason(), 50));
         System.out.println("  +----------------------------------------------------------------------+");
+    }
+
+    private void handleViewRules() {
+        System.out.println(LINE_THIN);
+        System.out.println("                               OWASP CRS DETECTION RULES");
+        System.out.println(LINE_THIN);
+        try {
+            facade.getRuleService().loadFromDatabase(currentUser.getOrgId());
+        } catch (DatabaseException ignored) {
+        }
+        List<DetectionRule> rules = facade.getRuleService().listRules(currentUser.getOrgId());
+        long activeCount = rules.stream().filter(DetectionRule::isActive).count();
+        System.out.printf("  Total Rules Loaded: %d | Active Rules: %d | Block Threshold: %d%n%n",
+                rules.size(), activeCount, facade.getDetectionEngine().getBlockThreshold());
+        System.out.println("  +----+-----------------+----+--------+-------------------------------------------------------+");
+        System.out.println("  | ID | CATEGORY        | WT | ACTIVE | DESCRIPTION                                           |");
+        System.out.println("  +----+-----------------+----+--------+-------------------------------------------------------+");
+        for (DetectionRule rule : rules) {
+            System.out.printf("  | %-2d | %-15s | %-2d | %-6s | %-53s |%n",
+                    rule.getId(),
+                    truncate(formatCategoryLabel(rule.getCategory()), 15),
+                    rule.getWeight(),
+                    rule.isActive() ? "YES" : "NO",
+                    truncate(rule.getDescription(), 53));
+        }
+        System.out.println("  +----+-----------------+----+--------+-------------------------------------------------------+");
+    }
+
+    private void handleViewDatabaseTables() {
+        System.out.println(LINE_THIN);
+        System.out.println("                            MYSQL DATABASE TABLES & ROW COUNTS");
+        System.out.println(LINE_THIN);
+        try {
+            Map<String, Long> tableCounts = facade.getDatabaseTableCounts();
+            System.out.printf("  Active MySQL Database : %s%n", facade.getDatabaseConfig().getDatabaseName());
+            System.out.printf("  Total Tables Used     : %d%n%n", tableCounts.size());
+            System.out.println("  +----+------------------------+--------------+");
+            System.out.println("  | #  | TABLE NAME             | ROW COUNT    |");
+            System.out.println("  +----+------------------------+--------------+");
+            int idx = 1;
+            for (Map.Entry<String, Long> entry : tableCounts.entrySet()) {
+                System.out.printf("  | %-2d | %-22s | %-12d |%n",
+                        idx++, truncate(entry.getKey(), 22), entry.getValue());
+            }
+            System.out.println("  +----+------------------------+--------------+");
+        } catch (DatabaseException e) {
+            System.err.println("  [DB ERROR] Could not inspect MySQL tables: " + e.getMessage());
+        }
+    }
+
+    private void handleViewSecuritySummary() {
+        System.out.println(LINE_THIN);
+        System.out.println("                           SECURITY TELEMETRY SUMMARY & BLOCKED IPS");
+        System.out.println(LINE_THIN);
+        try {
+            DashboardStats stats = facade.getDashboardService().getStats(currentUser.getOrgId());
+            double blockRate = stats.getTotalRequests() > 0
+                    ? (stats.getTotalBlocked() * 100.0) / stats.getTotalRequests()
+                    : 0.0;
+            System.out.println("  +----------------------------------------------------------------------+");
+            System.out.printf("  | Total Requests    : %-48d |%n", stats.getTotalRequests());
+            System.out.printf("  | Allowed Requests  : %-48d |%n", stats.getTotalAllowed());
+            System.out.printf("  | Blocked Requests  : %-48s |%n",
+                    stats.getTotalBlocked() + String.format(" (%.1f%%)", blockRate));
+            System.out.printf("  | Active IP Bans    : %-48d |%n", stats.getActiveBlockedIps());
+            System.out.println("  +----------------------------------------------------------------------+");
+
+            if (!stats.getByCategory().isEmpty()) {
+                System.out.println("\n  24h Traffic Breakdown by Category:");
+                for (CategoryCount entry : stats.getByCategory()) {
+                    System.out.printf("    %-16s : %d%n",
+                            formatCategoryLabel(entry.getCategory()), entry.getCount());
+                }
+            }
+
+            if (currentUser.isAdmin()) {
+                List<BlockedIp> blockedIps = facade.getBruteForceService().listBlockedIps(currentUser);
+                System.out.println("\n  Active Blocked IPs (" + blockedIps.size() + "):");
+                if (blockedIps.isEmpty()) {
+                    System.out.println("    (none)");
+                } else {
+                    System.out.println("  +-----------------+------------------------------------------+-----------------------+");
+                    System.out.println("  | IP ADDRESS      | REASON                                   | EXPIRES AT            |");
+                    System.out.println("  +-----------------+------------------------------------------+-----------------------+");
+                    for (BlockedIp block : blockedIps) {
+                        System.out.printf("  | %-15s | %-40s | %-21s |%n",
+                                truncate(block.getIpAddress(), 15),
+                                truncate(block.getReason(), 40),
+                                truncate(block.getExpiresAt() != null ? block.getExpiresAt().toString() : "Permanent", 21));
+                    }
+                    System.out.println("  +-----------------+------------------------------------------+-----------------------+");
+                }
+            }
+        } catch (UnauthorizedRoleException | DatabaseException e) {
+            System.err.println("  [ERROR] " + e.getMessage());
+        }
+    }
+
+    private void handleViewRecentLogs() {
+        System.out.println(LINE_THIN);
+        System.out.println("                              RECENT ATTACK LOGS (LATEST 15)");
+        System.out.println(LINE_THIN);
+        try {
+            List<AttackLog> logs = facade.getAttackLogService().listRecentLogs(currentUser.getOrgId(), 15);
+            if (logs.isEmpty()) {
+                System.out.println("  No logs recorded yet. Run option [1] or [6] to generate inspection traffic.");
+                return;
+            }
+            System.out.println("  +----+-----------------+--------+------------------------------------------+-----------------+------+---------+");
+            System.out.println("  | #  | IP ADDRESS      | METHOD | PATH                                     | CATEGORY        | RISK | ACTION  |");
+            System.out.println("  +----+-----------------+--------+------------------------------------------+-----------------+------+---------+");
+            int idx = 1;
+            for (AttackLog log : logs) {
+                System.out.printf("  | %-2d | %-15s | %-6s | %-40s | %-15s | %-4d | %-7s |%n",
+                        idx++,
+                        truncate(log.getIpAddress(), 15),
+                        truncate(log.getMethod(), 6),
+                        truncate(log.getPath(), 40),
+                        truncate(formatCategoryLabel(log.getCategory()), 15),
+                        log.getRiskScore(),
+                        log.getAction().toUpperCase());
+            }
+            System.out.println("  +----+-----------------+--------+------------------------------------------+-----------------+------+---------+");
+        } catch (DatabaseException e) {
+            System.err.println("  [DB ERROR] Failed to load recent attack logs: " + e.getMessage());
+        }
     }
 
     private void executeTryMode(int totalRequests) {

@@ -1,16 +1,23 @@
 package com.threatgate.service;
 
-import com.threatgate.db.AttackLogJdbcDao;
-import com.threatgate.db.BlockedIpJdbcDao;
-import com.threatgate.db.DatabaseConfig;
-import com.threatgate.db.DatabaseConnection;
-import com.threatgate.db.OrgJdbcDao;
-import com.threatgate.db.RuleJdbcDao;
+import com.threatgate.db.DatabaseManager.DatabaseConfig;
+import com.threatgate.db.DatabaseManager.DatabaseConnection;
 import com.threatgate.db.SchemaInitializer;
-import com.threatgate.db.UserJdbcDao;
-import com.threatgate.exception.DatabaseException;
+import com.threatgate.db.ThreatGateDao.AttackLogDao;
+import com.threatgate.db.ThreatGateDao.BlockedIpDao;
+import com.threatgate.db.ThreatGateDao.OrgDao;
+import com.threatgate.db.ThreatGateDao.RuleDao;
+import com.threatgate.db.ThreatGateDao.UserDao;
+import com.threatgate.exception.ThreatGateException.DatabaseException;
+import com.threatgate.service.AuthService.PasswordUtil;
+import com.threatgate.service.TrafficPipelineService.AttackLogService;
+import com.threatgate.service.TrafficPipelineService.DashboardService;
 import java.io.IOException;
+import java.util.Map;
 
+/**
+ * Unified backend facade wiring JDBC DAOs, OWASP CRS engine, concurrency pipeline, and File I/O.
+ */
 public final class ThreatGateFacade {
     private static final long DEFAULT_SWEEPER_INTERVAL_MS = 30_000L;
 
@@ -19,8 +26,8 @@ public final class ThreatGateFacade {
     private final DatabaseConfig databaseConfig;
     private final DatabaseConnection databaseConnection;
     private final SchemaInitializer schemaInitializer;
-    private final OrgJdbcDao orgJdbcDao;
-    private final RuleJdbcDao ruleJdbcDao;
+    private final OrgDao orgDao;
+    private final RuleDao ruleDao;
     private final FilePersistenceService filePersistenceService;
 
     private final AuthService authService;
@@ -48,20 +55,20 @@ public final class ThreatGateFacade {
         this.databaseConfig = DatabaseConfig.load(configFilePath, exampleConfigPath);
         this.databaseConnection = new DatabaseConnection(databaseConfig);
         this.schemaInitializer = new SchemaInitializer(databaseConnection);
-        this.orgJdbcDao = new OrgJdbcDao(databaseConnection);
-        this.ruleJdbcDao = new RuleJdbcDao(databaseConnection);
+        this.orgDao = new OrgDao(databaseConnection);
+        this.ruleDao = new RuleDao(databaseConnection);
         this.filePersistenceService = new FilePersistenceService();
         this.activeOrgId = databaseConfig.getWafOrgId();
 
-        UserJdbcDao userJdbcDao = new UserJdbcDao(databaseConnection);
-        AttackLogJdbcDao attackLogJdbcDao = new AttackLogJdbcDao(databaseConnection);
-        BlockedIpJdbcDao blockedIpJdbcDao = new BlockedIpJdbcDao(databaseConnection);
+        UserDao userDao = new UserDao(databaseConnection);
+        AttackLogDao attackLogDao = new AttackLogDao(databaseConnection);
+        BlockedIpDao blockedIpDao = new BlockedIpDao(databaseConnection);
 
-        this.authService = new AuthService(userJdbcDao);
-        this.ruleService = new RuleService(ruleJdbcDao, authService);
+        this.authService = new AuthService(userDao);
+        this.ruleService = new RuleService(ruleDao, authService);
         this.detectionEngine = new DetectionEngine(databaseConfig.getBlockThreshold());
         this.bruteForceService = new BruteForceService(
-                blockedIpJdbcDao,
+                blockedIpDao,
                 authService,
                 databaseConfig.getLoginFailMax(),
                 databaseConfig.getLoginFailWindowMs(),
@@ -71,7 +78,7 @@ public final class ThreatGateFacade {
                 databaseConfig.getAttackStrikeWindowMs(),
                 databaseConfig.getBlockDurationMs()
         );
-        this.attackLogService = new AttackLogService(attackLogJdbcDao);
+        this.attackLogService = new AttackLogService(attackLogDao);
         this.dashboardService = new DashboardService(attackLogService, bruteForceService);
         this.trafficPipelineService = new TrafficPipelineService(
                 detectionEngine,
@@ -147,6 +154,10 @@ public final class ThreatGateFacade {
         return trafficPipelineService.runTryModeDemo(orgId, totalRequests);
     }
 
+    public Map<String, Long> getDatabaseTableCounts() throws DatabaseException {
+        return schemaInitializer.countAllTables();
+    }
+
     public void shutdown() {
         trafficPipelineService.stopExpirySweeper();
     }
@@ -167,12 +178,12 @@ public final class ThreatGateFacade {
         return schemaInitializer;
     }
 
-    public OrgJdbcDao getOrgJdbcDao() {
-        return orgJdbcDao;
+    public OrgDao getOrgDao() {
+        return orgDao;
     }
 
-    public RuleJdbcDao getRuleJdbcDao() {
-        return ruleJdbcDao;
+    public RuleDao getRuleDao() {
+        return ruleDao;
     }
 
     public FilePersistenceService getFilePersistenceService() {
