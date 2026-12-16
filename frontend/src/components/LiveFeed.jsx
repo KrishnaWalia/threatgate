@@ -71,6 +71,11 @@ const FeedRow = memo(function FeedRow({ log, isOpen, onToggle, onInspect, onLook
             <div>
               <span className="text-ink">Full Path:</span> {log.path}
             </div>
+            {(log.request_body || log.method !== 'GET') && (
+              <div>
+                <span className="text-ink">Body:</span> {log.request_body || '(empty)'}
+              </div>
+            )}
             <div className="flex flex-wrap gap-4">
               <span><span className="text-ink">User-Agent:</span> {log.user_agent || '—'}</span>
               <span><span className="text-ink">Matched Rule:</span> {log.matched_rule_id ?? 'None (Brute-Force/Policy)'}</span>
@@ -285,6 +290,7 @@ export default function LiveFeed({ logs, paused, onTogglePause, onRefresh }) {
                   ip_address: item.ip_address,
                   method: item.method,
                   path: item.path,
+                  body: item.request_body || '',
                   user_agent: item.user_agent || 'threatgate-web/1.0',
                 },
               })

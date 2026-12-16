@@ -151,7 +151,7 @@ export default function Inspect() {
         ip_address: location.state.ip_address || '127.0.0.1',
         method: location.state.method || 'GET',
         path: location.state.path,
-        body: '',
+        body: location.state.body || '',
         user_agent: location.state.user_agent || 'threatgate-web/1.0',
         referer: '',
         cookie: '',

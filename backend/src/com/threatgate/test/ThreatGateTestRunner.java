@@ -656,7 +656,7 @@ public final class ThreatGateTestRunner {
         firstSession.getAuthService().register("persisted@threatgate.dev", "Persist123!", 1);
         firstSession.getRuleService().addRule(reloadAdmin, "other", "\\breload_marker\\b", 77, "Reload marker rule");
         firstSession.getTrafficPipelineService().processSingleRequest(
-                new InspectionRequest(1, "203.0.113.55", "GET", "/search?q=<script>alert(9)</script>", "", "reload-test"));
+                new InspectionRequest(1, "203.0.113.55", "POST", "/comments", "comment=<script>alert(9)</script>", "reload-test"));
         firstSession.getBruteForceService().manualBlockIp(reloadAdmin, "198.51.100.250", "Persisted block", null);
         firstSession.shutdown();
 
@@ -673,8 +673,9 @@ public final class ThreatGateTestRunner {
                         && reloadedRules.size() == RuleService.DEFAULT_RULE_COUNT + 1
                         && reloadedLogs.size() == 1
                         && "203.0.113.55".equals(reloadedLogs.get(0).getIpAddress())
+                        && "comment=<script>alert(9)</script>".equals(reloadedLogs.get(0).getRequestBody())
                         && reloadedBlocks.stream().anyMatch(b -> "198.51.100.250".equals(b.getIpAddress())),
-                "Test 9.5: MySQL persisted users, rules, attack_logs, and blocked_ips across restart");
+                "Test 9.5: MySQL persisted users, rules, attack_logs (with request_body), and blocked_ips across restart");
         assertCondition(ruleCachedAfterRestart,
                 "Test 9.6: Custom rule reloaded from MySQL into the in-memory rule cache after restart");
 
@@ -765,6 +766,21 @@ public final class ThreatGateTestRunner {
             Map<String, Object> inspectJson = JsonCodec.parseObject(inspectRes.body);
             assertCondition(inspectRes.status == 200 && Boolean.TRUE.equals(inspectJson.get("blocked")),
                     "Test 11.3: WebApiServer POST /api/waf/inspect blocked SQLi payload");
+
+            String postBodyInspect = JsonCodec.stringify(Map.of(
+                    "ip_address", "192.0.2.55",
+                    "method", "POST",
+                    "path", "/comments",
+                    "body", "<script>document.cookie</script>"
+            ));
+            HttpResponse postBodyRes = sendHttp(baseUrl + "/api/waf/inspect", "POST", postBodyInspect, adminToken);
+            Map<String, Object> postBodyJson = JsonCodec.parseObject(postBodyRes.body);
+            boolean bodyPersisted = postBodyRes.status == 200
+                    && Boolean.TRUE.equals(postBodyJson.get("blocked"))
+                    && postBodyJson.get("log") instanceof Map<?, ?> logMap
+                    && "<script>document.cookie</script>".equals(logMap.get("request_body"));
+            assertCondition(bodyPersisted,
+                    "Test 11.3b: WebApiServer persisted and returned request_body in attack log");
 
             String viewerLoginBody = JsonCodec.stringify(Map.of(
                     "email", AuthService.DEFAULT_VIEWER_EMAIL,
