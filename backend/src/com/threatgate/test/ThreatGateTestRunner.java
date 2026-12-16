@@ -1,32 +1,32 @@
 package com.threatgate.test;
 
-import com.threatgate.db.DatabaseConfig;
-import com.threatgate.db.DatabaseConnection;
-import com.threatgate.exception.AuthenticationException;
-import com.threatgate.exception.EntityNotFoundException;
-import com.threatgate.exception.InvalidDataException;
-import com.threatgate.exception.UnauthorizedRoleException;
-import com.threatgate.model.AttackLog;
-import com.threatgate.model.BlockedIp;
-import com.threatgate.model.DashboardStats;
-import com.threatgate.model.DetectionRule;
+import com.threatgate.db.DatabaseManager.DatabaseConfig;
+import com.threatgate.db.DatabaseManager.DatabaseConnection;
+import com.threatgate.exception.ThreatGateException.AuthenticationException;
+import com.threatgate.exception.ThreatGateException.EntityNotFoundException;
+import com.threatgate.exception.ThreatGateException.InvalidDataException;
+import com.threatgate.exception.ThreatGateException.UnauthorizedRoleException;
+import com.threatgate.model.Models.AttackLog;
+import com.threatgate.model.Models.BlockedIp;
+import com.threatgate.model.Models.DashboardStats;
+import com.threatgate.model.Models.DetectionRule;
 import com.threatgate.model.GenericStore;
-import com.threatgate.model.InspectionRequest;
-import com.threatgate.model.InspectionResult;
-import com.threatgate.model.Organization;
-import com.threatgate.model.User;
-import com.threatgate.server.JsonCodec;
+import com.threatgate.model.Models.InspectionRequest;
+import com.threatgate.model.Models.InspectionResult;
+import com.threatgate.model.Models.Organization;
+import com.threatgate.model.Models.User;
 import com.threatgate.server.WebApiServer;
+import com.threatgate.server.WebApiServer.JsonCodec;
 import com.threatgate.service.AuthService;
 import com.threatgate.service.BruteForceService;
+import com.threatgate.service.BruteForceService.SlidingWindow;
 import com.threatgate.service.DetectionEngine;
-import com.threatgate.service.ExpirySweeperWorker;
 import com.threatgate.service.FilePersistenceService;
-import com.threatgate.service.RequestBuffer;
 import com.threatgate.service.RuleService;
-import com.threatgate.service.SlidingWindow;
 import com.threatgate.service.ThreatGateFacade;
 import com.threatgate.service.TrafficPipelineService;
+import com.threatgate.service.TrafficPipelineService.ExpirySweeperWorker;
+import com.threatgate.service.TrafficPipelineService.RequestBuffer;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileWriter;
@@ -630,16 +630,18 @@ public final class ThreatGateTestRunner {
                         && dbConfig.getUrl().startsWith("jdbc:mysql://"),
                 "Test 9.1: MySQL JDBC Driver loaded via Class.forName(com.mysql.cj.jdbc.Driver)");
 
-        List<Organization> orgs = facade.getOrgJdbcDao().findAll();
+        List<Organization> orgs = facade.getOrgDao().findAll();
         assertCondition(orgs.size() == 1 && "Demo Org".equals(orgs.get(0).getName()),
-                "Test 9.2: OrgJdbcDao extracted Demo Org from saved DB");
+                "Test 9.2: OrgDao extracted Demo Org from saved DB");
 
-        Map<String, Long> tableCounts = facade.getSchemaInitializer().countAllTables();
-        assertCondition(tableCounts.get("orgs") == 1L
+        Map<String, Long> tableCounts = facade.getDatabaseTableCounts();
+        assertCondition(tableCounts.size() >= 5
+                        && tableCounts.get("orgs") == 1L
                         && tableCounts.get("users") >= 3L
                         && tableCounts.get("rules") == (long) RuleService.DEFAULT_RULE_COUNT
-                        && tableCounts.get("attack_logs") > 200L,
-                "Test 9.3: Live JDBC table row counts verified across all saved tables");
+                        && tableCounts.get("attack_logs") > 200L
+                        && tableCounts.containsKey("blocked_ips"),
+                "Test 9.3: Live JDBC table list (5 tables) and row counts verified across all saved tables");
 
         List<User> extractedUsers = facade.getAuthService().listUsers(admin);
         assertCondition(extractedUsers.size() >= 3,
@@ -660,7 +662,7 @@ public final class ThreatGateTestRunner {
 
         ThreatGateFacade secondSession = openFacade(reloadDir, baseConfigPath, examplePath, RELOAD_TEST_DB, false);
         User persistedUser = secondSession.getAuthService().login("persisted@threatgate.dev", "Persist123!");
-        List<DetectionRule> reloadedRules = secondSession.getRuleJdbcDao().findAllByOrg(1);
+        List<DetectionRule> reloadedRules = secondSession.getRuleDao().findAllByOrg(1);
         List<AttackLog> reloadedLogs = secondSession.getAttackLogService().listAllLogs(1);
         List<BlockedIp> reloadedBlocks = secondSession.getBruteForceService().listBlockedIps(reloadAdmin);
         boolean ruleCachedAfterRestart = secondSession.getRuleService().listRules(1).stream()
@@ -745,6 +747,14 @@ public final class ThreatGateTestRunner {
             Map<String, Object> statsJson = JsonCodec.parseObject(statsRes.body);
             assertCondition(statsRes.status == 200 && statsJson.containsKey("totalRequests"),
                     "Test 11.2: WebApiServer GET /api/dashboard/stats returned live stats JSON");
+
+            HttpResponse tablesRes = sendHttp(baseUrl + "/api/dashboard/tables", "GET", null, adminToken);
+            Map<String, Object> tablesJson = JsonCodec.parseObject(tablesRes.body);
+            boolean hasAllTables = tablesRes.status == 200
+                    && tablesJson.get("tableCount") instanceof Number tc && tc.intValue() >= 5
+                    && tablesJson.get("tables") instanceof List<?> tblList && tblList.size() >= 5;
+            assertCondition(hasAllTables,
+                    "Test 11.2b: WebApiServer GET /api/dashboard/tables returned live MySQL table names & row counts");
 
             String inspectBody = JsonCodec.stringify(Map.of(
                     "ip_address", "198.51.100.77",

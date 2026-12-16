@@ -57,9 +57,22 @@ describe('Integration: Dashboard KPIs/Export/Error & IpIntelModal GeoIP', () => 
       timeline: [{ bucket: '10:00', allowed: 10, blocked: 5 }],
     };
 
+    const sampleTables = {
+      database: 'threatgate',
+      tableCount: 5,
+      tables: [
+        { name: 'orgs', rows: 1 },
+        { name: 'users', rows: 2 },
+        { name: 'rules', rows: 32 },
+        { name: 'attack_logs', rows: 120 },
+        { name: 'blocked_ips', rows: 2 },
+      ],
+    };
+
     http.get.mockImplementation((url) => {
       if (url.includes('/api/dashboard/logs')) return Promise.resolve({ data: { logs: sampleLogs } });
       if (url.includes('/api/dashboard/stats')) return Promise.resolve({ data: sampleStats });
+      if (url.includes('/api/dashboard/tables')) return Promise.resolve({ data: sampleTables });
       return Promise.resolve({ data: {} });
     });
 
@@ -73,9 +86,13 @@ describe('Integration: Dashboard KPIs/Export/Error & IpIntelModal GeoIP', () => 
       </MemoryRouter>
     );
 
-    expect(await screen.findByText('120')).toBeInTheDocument();
+    expect(await screen.findByText('32')).toBeInTheDocument();
+    expect(screen.getAllByText('120').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('45').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('75')).toBeInTheDocument();
+    expect(screen.getByText(/5 tables/i)).toBeInTheDocument();
+    expect(screen.getByText('attack_logs')).toBeInTheDocument();
+    expect(screen.getByText('blocked_ips')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Export CSV/i }));
     expect(exportRowsToCsv).toHaveBeenCalledWith(
