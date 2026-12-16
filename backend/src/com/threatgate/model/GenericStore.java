@@ -11,7 +11,11 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-public class GenericStore<T extends Identifiable<ID>, ID> implements DataRepository<T, ID> {
+/**
+ * Thread-safe generic repository with bounded wildcards and stream helpers.
+ */
+public class GenericStore<T extends Models.Identifiable<ID>, ID> implements Models.DataRepository<T, ID> {
+
     private final Map<ID, T> storage = new LinkedHashMap<>();
 
     @Override
@@ -82,7 +86,7 @@ public class GenericStore<T extends Identifiable<ID>, ID> implements DataReposit
         }
     }
 
-    public static int countAll(List<? extends Identifiable<?>> items) {
+    public static int countAll(List<? extends Models.Identifiable<?>> items) {
         return items != null ? items.size() : 0;
     }
 }

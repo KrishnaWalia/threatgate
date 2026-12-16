@@ -1,18 +1,24 @@
 package com.threatgate.db;
 
-import com.threatgate.exception.DatabaseException;
-import com.threatgate.model.DetectionRule;
+import com.threatgate.db.DatabaseManager.DatabaseConnection;
+import com.threatgate.exception.ThreatGateException.DatabaseException;
+import com.threatgate.model.Models.DetectionRule;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+/**
+ * Schema DDL creation, default OWASP CRS seeding, and live MySQL SHOW TABLES inspection.
+ */
 public class SchemaInitializer {
-    private static final List<String> TABLE_NAMES = List.of(
+    private static final List<String> CANONICAL_TABLES = List.of(
             "orgs", "users", "rules", "attack_logs", "blocked_ips"
     );
 
@@ -113,18 +119,41 @@ public class SchemaInitializer {
         }
     }
 
+    /**
+     * Queries live MySQL SHOW TABLES and returns each validated table mapped to its exact row count.
+     */
     public Map<String, Long> countAllTables() throws DatabaseException {
         Map<String, Long> counts = new LinkedHashMap<>();
         try (Connection connection = databaseConnection.getConnection();
              Statement statement = connection.createStatement()) {
-            for (String table : TABLE_NAMES) {
-                try (ResultSet resultSet = statement.executeQuery("SELECT COUNT(*) FROM " + table)) {
-                    counts.put(table, resultSet.next() ? resultSet.getLong(1) : 0L);
+            Set<String> discovered = new LinkedHashSet<>();
+            try (ResultSet showRs = statement.executeQuery("SHOW TABLES")) {
+                while (showRs.next()) {
+                    String tableName = showRs.getString(1);
+                    if (tableName != null && tableName.matches("^[a-zA-Z0-9_]+$")) {
+                        discovered.add(tableName.toLowerCase());
+                    }
+                }
+            }
+            Set<String> orderedTables = new LinkedHashSet<>();
+            for (String canonical : CANONICAL_TABLES) {
+                if (discovered.isEmpty() || discovered.contains(canonical)) {
+                    orderedTables.add(canonical);
+                }
+            }
+            orderedTables.addAll(discovered);
+
+            for (String table : orderedTables) {
+                if (!table.matches("^[a-zA-Z0-9_]+$")) {
+                    continue;
+                }
+                try (ResultSet countRs = statement.executeQuery("SELECT COUNT(*) FROM `" + table + "`")) {
+                    counts.put(table, countRs.next() ? countRs.getLong(1) : 0L);
                 }
             }
             return counts;
         } catch (SQLException e) {
-            throw new DatabaseException("Failed to count database tables: " + e.getMessage(), e);
+            throw new DatabaseException("Failed to inspect database tables: " + e.getMessage(), e);
         }
     }
 
