@@ -495,6 +495,7 @@ public final class WebApiServer {
         map.put("action", log.getAction());
         map.put("matched_rule_id", log.getMatchedRuleId());
         map.put("user_agent", log.getUserAgent());
+        map.put("request_body", log.getRequestBody());
         map.put("created_at", formatTimestamp(log.getCreatedAt()));
         return map;
     }

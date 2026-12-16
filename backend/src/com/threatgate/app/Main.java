@@ -375,21 +375,11 @@ public final class Main {
                 System.out.println("  No logs recorded yet. Run option [1] or [6] to generate inspection traffic.");
                 return;
             }
-            System.out.println("  +----+-----------------+--------+------------------------------------------+-----------------+------+---------+");
-            System.out.println("  | #  | IP ADDRESS      | METHOD | PATH                                     | CATEGORY        | RISK | ACTION  |");
-            System.out.println("  +----+-----------------+--------+------------------------------------------+-----------------+------+---------+");
             int idx = 1;
             for (AttackLog log : logs) {
-                System.out.printf("  | %-2d | %-15s | %-6s | %-40s | %-15s | %-4d | %-7s |%n",
-                        idx++,
-                        truncate(log.getIpAddress(), 15),
-                        truncate(log.getMethod(), 6),
-                        truncate(log.getPath(), 40),
-                        truncate(formatCategoryLabel(log.getCategory()), 15),
-                        log.getRiskScore(),
-                        log.getAction().toUpperCase());
+                printDetailedLogEntry(idx++, log, null);
             }
-            System.out.println("  +----+-----------------+--------+------------------------------------------+-----------------+------+---------+");
+            System.out.println(LINE_THIN);
         } catch (DatabaseException e) {
             System.err.println("  [DB ERROR] Failed to load recent attack logs: " + e.getMessage());
         }
@@ -424,22 +414,40 @@ public final class Main {
     }
 
     private void printDecisionSampleTable(List<TrafficPipelineService.WafDecision> results) {
-        System.out.println("  +----+-----------------+--------+------------------------------------------+-----------------+------+---------+");
-        System.out.println("  | #  | IP ADDRESS      | METHOD | PATH                                     | CATEGORY        | RISK | ACTION  |");
-        System.out.println("  +----+-----------------+--------+------------------------------------------+-----------------+------+---------+");
         int idx = 1;
         for (TrafficPipelineService.WafDecision d : results) {
-            AttackLog log = d.getLog();
-            System.out.printf("  | %-2d | %-15s | %-6s | %-40s | %-15s | %-4d | %-7s |%n",
-                    idx++,
-                    truncate(log.getIpAddress(), 15),
-                    truncate(log.getMethod(), 6),
-                    truncate(log.getPath(), 40),
-                    truncate(formatCategoryLabel(log.getCategory()), 15),
-                    log.getRiskScore(),
-                    log.getAction().toUpperCase());
+            printDetailedLogEntry(idx++, d.getLog(), d.getReason());
         }
-        System.out.println("  +----+-----------------+--------+------------------------------------------+-----------------+------+---------+");
+        System.out.println(LINE_THIN);
+    }
+
+    private void printDetailedLogEntry(int index, AttackLog log, String explicitReason) {
+        String actionLabel = log.getAction().toUpperCase();
+        String categoryLabel = formatCategoryLabel(log.getCategory());
+        String ua = log.getUserAgent() != null && !log.getUserAgent().isEmpty()
+                ? log.getUserAgent()
+                : "(none)";
+        String body = log.getRequestBody() != null ? log.getRequestBody().trim() : "";
+
+        System.out.printf("  #%-2d [%-7s | Risk:%3d | %-14s] %s %s%n",
+                index,
+                actionLabel,
+                log.getRiskScore(),
+                categoryLabel,
+                log.getMethod(),
+                truncate(log.getPath(), 58));
+        System.out.printf("      IP: %-15s | UA: %s%n",
+                log.getIpAddress(),
+                truncate(ua, 55));
+        if (!body.isEmpty() || !"GET".equalsIgnoreCase(log.getMethod())) {
+            System.out.printf("      Body: %s%n", body.isEmpty() ? "(empty)" : truncate(body, 82));
+        }
+        if (explicitReason != null && !explicitReason.isEmpty() && log.isBlocked()) {
+            System.out.printf("      Reason: %s%n", truncate(explicitReason, 80));
+        } else if (log.isBlocked() && "brute_force".equalsIgnoreCase(log.getCategory())) {
+            System.out.printf("      Reason: IP %s exceeded brute-force/rate/strike limit (active IP ban)%n",
+                    log.getIpAddress());
+        }
     }
 
     private String formatCategoryLabel(String category) {
