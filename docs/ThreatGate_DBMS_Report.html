@@ -20,8 +20,8 @@
       background: #e5e7eb;
       color: #111111;
       font-family: "Times New Roman", Georgia, serif;
-      font-size: 10.8pt;
-      line-height: 1.38;
+      font-size: 10.2pt;
+      line-height: 1.34;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -30,7 +30,7 @@
       width: 210mm;
       height: 297mm;
       margin: 12px auto;
-      padding: 23mm 19mm 20mm 19mm;
+      padding: 20.5mm 18mm 18mm 18mm;
       background: #ffffff;
       position: relative;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
@@ -56,22 +56,22 @@
     /* Header Chitkara logo (Pages 2+) */
     .header-logo {
       position: absolute;
-      top: 7mm;
-      left: 8mm;
-      width: 33mm;
+      top: 6.5mm;
+      left: 7.5mm;
+      width: 31mm;
       height: auto;
     }
 
     /* Footer */
     .page-footer {
       position: absolute;
-      left: 19mm;
-      right: 19mm;
-      bottom: 10.5mm;
+      left: 18mm;
+      right: 18mm;
+      bottom: 9.5mm;
       border-top: 1px solid #d4d4d4;
-      padding-top: 3.5px;
+      padding-top: 3px;
       font-family: "Segoe UI", Arial, sans-serif;
-      font-size: 9pt;
+      font-size: 8.8pt;
       color: #6b7280;
     }
 
@@ -147,67 +147,68 @@
 
     /* Headings */
     h1.section-title {
-      font-size: 15.5pt;
+      font-size: 14.5pt;
       font-weight: 700;
-      margin: 0 0 7px 0;
+      margin: 0 0 5px 0;
       color: #000000;
     }
 
     h2.sub-title {
-      font-size: 11.8pt;
+      font-size: 11.2pt;
       font-weight: 700;
-      margin: 9px 0 4px 0;
+      margin: 7px 0 3px 0;
       color: #000000;
     }
 
     h3.mini-title {
-      font-size: 10.6pt;
+      font-size: 10pt;
       font-weight: 700;
-      margin: 7px 0 3px 0;
+      margin: 5px 0 2px 0;
       color: #111111;
     }
 
     p {
-      margin: 0 0 6px 0;
+      margin: 0 0 4.5px 0;
       text-align: justify;
     }
 
     ul.bullet-list, ol.num-list {
-      margin: 3px 0 7px 18px;
+      margin: 2px 0 5px 17px;
       padding: 0;
     }
 
     ul.bullet-list li, ol.num-list li {
-      margin-bottom: 3.5px;
+      margin-bottom: 2.5px;
       text-align: left;
     }
 
     .caption {
       text-align: center;
-      font-size: 9.2pt;
+      font-size: 8.8pt;
       color: #222222;
-      margin: 4px 0 6px 0;
+      margin: 3px 0 4px 0;
     }
 
     .table-caption {
       text-align: center;
-      font-size: 9.8pt;
+      font-size: 9.2pt;
       color: #222222;
-      margin: 4px 0 4px 0;
+      margin: 3px 0 3px 0;
     }
 
-    /* TOC Table */
+    /* Single-page TOC */
     table.toc-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 9.6pt;
-      margin-top: 4px;
+      font-size: 8.3pt;
+      line-height: 1.16;
+      margin-top: 2px;
     }
 
     table.toc-table th,
     table.toc-table td {
       border: 1px solid #222222;
-      padding: 3px 6.5px;
+      padding: 1.9px 5.5px;
       vertical-align: middle;
     }
 
@@ -223,17 +224,18 @@
     }
 
     table.toc-table td.col-sno {
-      width: 9%;
+      width: 10.5%;
       text-align: left;
+      white-space: nowrap;
     }
 
     table.toc-table td.col-content {
-      width: 63%;
+      width: 62.5%;
       text-align: left;
     }
 
     table.toc-table td.col-date {
-      width: 13%;
+      width: 12%;
       text-align: center;
     }
 
@@ -246,14 +248,14 @@
     table.acad-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 9.5pt;
-      margin: 3px 0 6px 0;
+      font-size: 9pt;
+      margin: 2px 0 5px 0;
     }
 
     table.acad-table th,
     table.acad-table td {
       border: 1px solid #222222;
-      padding: 4px 6.5px;
+      padding: 3.3px 5.5px;
       vertical-align: middle;
       text-align: left;
     }
@@ -267,33 +269,40 @@
 
     table.acad-table.compact td,
     table.acad-table.compact th {
-      padding: 3.3px 5.5px;
-      font-size: 8.9pt;
-      line-height: 1.3;
+      padding: 2.5px 5px;
+      font-size: 8.4pt;
+      line-height: 1.24;
+    }
+
+    table.acad-table.micro td,
+    table.acad-table.micro th {
+      padding: 2px 4.5px;
+      font-size: 8pt;
+      line-height: 1.18;
     }
 
     .center {
       text-align: center !important;
     }
 
-    /* Code blocks (DDL + SQL Use Cases) */
+    /* Code blocks */
     pre.sql-block {
       background: #f0f0f0;
       color: #111111;
       font-family: Consolas, "Courier New", monospace;
-      font-size: 8.3pt;
-      line-height: 1.3;
-      padding: 6px 9px;
-      margin: 2px 0 6px 0;
+      font-size: 7.7pt;
+      line-height: 1.24;
+      padding: 5px 8px;
+      margin: 2px 0 4.5px 0;
       white-space: pre-wrap;
       word-break: break-word;
       border-radius: 1px;
     }
 
     pre.sql-block.ddl {
-      font-size: 8pt;
-      line-height: 1.26;
-      padding: 6px 9px;
+      font-size: 6.9pt;
+      line-height: 1.18;
+      padding: 4.5px 7.5px;
     }
 
     /* MySQL Workbench Result Grid */
@@ -301,37 +310,37 @@
       border: 1px solid #c5cbd3;
       background: #ffffff;
       font-family: "Segoe UI", Arial, sans-serif;
-      font-size: 7.9pt;
-      margin: 3px auto 2px auto;
+      font-size: 7.4pt;
+      margin: 2px auto 1.5px auto;
       width: 100%;
     }
 
     .wb-grid.narrow {
-      width: 60%;
+      width: 55%;
     }
 
     .wb-toolbar {
       background: #f5f6f8;
       border-bottom: 1px solid #d5dbe2;
-      padding: 2.5px 8px;
-      font-size: 7.3pt;
+      padding: 2px 7px;
+      font-size: 6.9pt;
       color: #444444;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .wb-toolbar .wb-tab {
       font-weight: 600;
       color: #222222;
-      padding-right: 8px;
+      padding-right: 7px;
       border-right: 1px solid #cbd2d9;
     }
 
     .wb-toolbar .wb-filter-box {
       display: inline-block;
-      width: 80px;
-      height: 12px;
+      width: 72px;
+      height: 11px;
       background: #ffffff;
       border: 1px solid #cbd2d9;
       vertical-align: middle;
@@ -339,8 +348,8 @@
 
     .wb-cmd {
       font-family: Consolas, "Courier New", monospace;
-      font-size: 8.8pt;
-      margin: 5px 0 2px 0;
+      font-size: 8.1pt;
+      margin: 4px 0 1.5px 0;
       color: #111111;
     }
 
@@ -348,14 +357,14 @@
       width: 100%;
       border-collapse: collapse;
       font-family: "Segoe UI", Arial, sans-serif;
-      font-size: 7.8pt;
+      font-size: 7.3pt;
       color: #111111;
     }
 
     table.wb-table th,
     table.wb-table td {
       border: 1px solid #dde2e8;
-      padding: 2.2px 5px;
+      padding: 1.7px 4.5px;
       text-align: left;
       white-space: nowrap;
     }
@@ -367,12 +376,12 @@
     }
 
     table.wb-table td.gutter {
-      width: 14px;
+      width: 13px;
       text-align: center;
       background: #f5f6f8;
       color: #333333;
-      font-size: 7pt;
-      padding: 2px;
+      font-size: 6.8pt;
+      padding: 1.5px;
     }
 
     table.wb-table tbody tr:nth-child(even) {
@@ -383,29 +392,29 @@
       display: inline-block;
       background: #777b82;
       color: #ffffff;
-      font-size: 6.2pt;
+      font-size: 6pt;
       font-weight: 700;
-      padding: 0 3px;
+      padding: 0 2.5px;
       border-radius: 1px;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.25px;
     }
 
     /* Section 4 Use Cases */
     .use-case {
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .uc-label {
       font-weight: 700;
-      margin: 2px 0 2px 0;
-      font-size: 10.3pt;
+      margin: 1.5px 0 1.5px 0;
+      font-size: 9.6pt;
     }
 
     table.out-table {
-      margin: 3px auto 2px auto;
+      margin: 2.5px auto 2px auto;
       border-collapse: collapse;
       font-family: "Segoe UI", Arial, sans-serif;
-      font-size: 7.9pt;
+      font-size: 7.6pt;
       border: 1px solid #b8c2cf;
       min-width: 48%;
       max-width: 100%;
@@ -418,7 +427,7 @@
     table.out-table th,
     table.out-table td {
       border: 1px solid #d0d7e2;
-      padding: 2.5px 6px;
+      padding: 2px 5.5px;
       text-align: left;
       vertical-align: middle;
     }
@@ -435,33 +444,33 @@
 
     .null-text {
       color: #7b8491;
-      font-size: 7.4pt;
+      font-size: 7.2pt;
     }
 
     .er-frame {
       border: 1px solid #8c8c8c;
-      padding: 4px;
-      margin: 5px 0 4px 0;
+      padding: 3px;
+      margin: 4px 0 3px 0;
       background: #ffffff;
     }
 
     .summary-box {
-      margin-top: 8px;
-      font-size: 10.5pt;
-      line-height: 1.42;
+      margin-top: 5px;
+      font-size: 9.4pt;
+      line-height: 1.32;
     }
 
     .norm-box {
       border: 1px solid #cbd5e1;
       background: #f8fafc;
-      padding: 5px 8px;
-      margin: 4px 0 6px 0;
-      font-size: 9.2pt;
+      padding: 4px 7px;
+      margin: 3px 0 4px 0;
+      font-size: 8.6pt;
     }
 
     .ra-sym {
       font-family: "Cambria Math", "Segoe UI Symbol", "Times New Roman", serif;
-      font-size: 9.8pt;
+      font-size: 9.2pt;
     }
   </style>
 </head>
@@ -514,99 +523,57 @@
     <div class="page-footer"><strong>1</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 2: TABLE OF CONTENTS (PART 1) ==================== -->
+  <!-- ==================== PAGE 2: SINGLE-PAGE TABLE OF CONTENTS ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-    <h1 class="section-title" style="margin-top: 1mm;">Table Of Contents</h1>
+    <h1 class="section-title">Table Of Contents</h1>
 
     <table class="toc-table">
       <thead>
         <tr><th>S.No</th><th>Contents</th><th>Date</th><th>Page No.</th></tr>
       </thead>
       <tbody>
-        <tr class="toc-main"><td class="col-sno">1.</td><td class="col-content">Introduction &amp; DBMS Foundations</td><td class="col-date"></td><td class="col-page">4-6</td></tr>
-        <tr><td class="col-sno">1.1</td><td class="col-content">About the Project</td><td class="col-date"></td><td class="col-page">4</td></tr>
-        <tr><td class="col-sno">1.2</td><td class="col-content">Objective</td><td class="col-date"></td><td class="col-page">4</td></tr>
-        <tr><td class="col-sno">1.3</td><td class="col-content">Modules of the Portal</td><td class="col-date"></td><td class="col-page">4</td></tr>
-        <tr><td class="col-sno">1.4</td><td class="col-content">Technology Stack</td><td class="col-date"></td><td class="col-page">5</td></tr>
-        <tr><td class="col-sno">1.5</td><td class="col-content">DBMS vs. File Systems in ThreatGate</td><td class="col-date"></td><td class="col-page">5</td></tr>
-        <tr><td class="col-sno">1.6</td><td class="col-content">DBMS Architecture, Users, Schema, Instance &amp; Metadata</td><td class="col-date"></td><td class="col-page">6</td></tr>
+        <tr class="toc-main"><td class="col-sno">1.</td><td class="col-content">Introduction &amp; DBMS Foundations</td><td class="col-date"></td><td class="col-page">3-5</td></tr>
+        <tr><td class="col-sno">1.1 &ndash; 1.3</td><td class="col-content">About ThreatGate, Objective &amp; Portal Modules</td><td class="col-date"></td><td class="col-page">3</td></tr>
+        <tr><td class="col-sno">1.4 &ndash; 1.5</td><td class="col-content">Technology Stack &amp; DBMS vs. File Systems</td><td class="col-date"></td><td class="col-page">4</td></tr>
+        <tr><td class="col-sno">1.6</td><td class="col-content">DBMS Architecture, Users, Schema, Instance &amp; Metadata</td><td class="col-date"></td><td class="col-page">5</td></tr>
 
-        <tr class="toc-main"><td class="col-sno">2.</td><td class="col-content">E-R Modelling</td><td class="col-date"></td><td class="col-page">7-10</td></tr>
-        <tr><td class="col-sno">2.1</td><td class="col-content">Basic Terms, Entities &amp; Types of Keys</td><td class="col-date"></td><td class="col-page">7</td></tr>
-        <tr><td class="col-sno">2.2</td><td class="col-content">Symbols Used in the ER Diagram</td><td class="col-date"></td><td class="col-page">8</td></tr>
-        <tr><td class="col-sno">2.3</td><td class="col-content">ER Diagram of ThreatGate</td><td class="col-date"></td><td class="col-page">9</td></tr>
-        <tr><td class="col-sno">2.4</td><td class="col-content">Relationships &amp; Cardinalities</td><td class="col-date"></td><td class="col-page">10</td></tr>
+        <tr class="toc-main"><td class="col-sno">2.</td><td class="col-content">E-R Modelling</td><td class="col-date"></td><td class="col-page">6-7</td></tr>
+        <tr><td class="col-sno">2.1 &ndash; 2.2</td><td class="col-content">Basic Terms, Entities, Key Types &amp; ER Diagram Symbols</td><td class="col-date"></td><td class="col-page">6</td></tr>
+        <tr><td class="col-sno">2.3 &ndash; 2.4</td><td class="col-content">Chen-Notation ER Diagram of ThreatGate &amp; Relationships (1:N)</td><td class="col-date"></td><td class="col-page">7</td></tr>
 
-        <tr class="toc-main"><td class="col-sno">3.</td><td class="col-content">Relational Model, Algebra &amp; Database Schema</td><td class="col-date"></td><td class="col-page">11-18</td></tr>
-        <tr><td class="col-sno">3.1</td><td class="col-content">Relational Model Basics, Domains, Tuples &amp; Constraints</td><td class="col-date"></td><td class="col-page">11</td></tr>
-        <tr><td class="col-sno">3.2</td><td class="col-content">Conversion of ER Model to Relational Model</td><td class="col-date"></td><td class="col-page">12</td></tr>
-        <tr><td class="col-sno">3.3</td><td class="col-content">Relational Algebra (Selection, Projection &amp; Set Operations)</td><td class="col-date"></td><td class="col-page">13</td></tr>
-        <tr><td class="col-sno">3.4</td><td class="col-content">SQL DDL Statements (CREATE, ALTER, DROP)</td><td class="col-date"></td><td class="col-page">14-15</td></tr>
-        <tr><td class="col-sno">3.5</td><td class="col-content">Table Structures in MySQL (SHOW TABLES &amp; DESCRIBE)</td><td class="col-date"></td><td class="col-page">16-18</td></tr>
+        <tr class="toc-main"><td class="col-sno">3.</td><td class="col-content">Relational Model, Algebra &amp; Database Schema</td><td class="col-date"></td><td class="col-page">8-12</td></tr>
+        <tr><td class="col-sno">3.1</td><td class="col-content">Relational Model Basics, Domains, Tuples, Constraints &amp; Schema</td><td class="col-date"></td><td class="col-page">8</td></tr>
+        <tr><td class="col-sno">3.2 &ndash; 3.3</td><td class="col-content">ER-to-Relational Conversion &amp; Relational Algebra (&sigma;, &pi;, &rho;, &bowtie;, &cup;, &cap;, &minus;)</td><td class="col-date"></td><td class="col-page">9</td></tr>
+        <tr><td class="col-sno">3.4</td><td class="col-content">SQL DDL Statements (CREATE, ALTER, DROP)</td><td class="col-date"></td><td class="col-page">10</td></tr>
+        <tr><td class="col-sno">3.5</td><td class="col-content">Table Structures in MySQL (SHOW TABLES &amp; DESCRIBE Result Grids)</td><td class="col-date"></td><td class="col-page">11-12</td></tr>
 
-        <tr class="toc-main"><td class="col-sno">4.</td><td class="col-content">Use Cases (DML, DQL, Joins, Subqueries, Set Ops, DCL &amp; Views)</td><td class="col-date"></td><td class="col-page">19-29</td></tr>
-        <tr><td class="col-sno">4.1</td><td class="col-content">Create Organization Tenant (DML: INSERT)</td><td class="col-date"></td><td class="col-page">19</td></tr>
-        <tr><td class="col-sno">4.2</td><td class="col-content">User Registration &ndash; Viewer Account (DML: INSERT)</td><td class="col-date"></td><td class="col-page">19</td></tr>
-        <tr><td class="col-sno">4.3</td><td class="col-content">User Login Authentication (DQL: SELECT, WHERE)</td><td class="col-date"></td><td class="col-page">20</td></tr>
-        <tr><td class="col-sno">4.4</td><td class="col-content">View Users by Organization and Role (DQL: ORDER BY)</td><td class="col-date"></td><td class="col-page">20</td></tr>
-        <tr><td class="col-sno">4.5</td><td class="col-content">Add Custom OWASP Detection Rule (DML: INSERT)</td><td class="col-date"></td><td class="col-page">21</td></tr>
-        <tr><td class="col-sno">4.6</td><td class="col-content">List Active Detection Rules by Weight (DQL: ORDER BY)</td><td class="col-date"></td><td class="col-page">21</td></tr>
-        <tr><td class="col-sno">4.7</td><td class="col-content">Update Rule Weight and Active Status (DML: UPDATE)</td><td class="col-date"></td><td class="col-page">22</td></tr>
-        <tr><td class="col-sno">4.8</td><td class="col-content">Delete a Custom Detection Rule (DML: DELETE)</td><td class="col-date"></td><td class="col-page">22</td></tr>
+        <tr class="toc-main"><td class="col-sno">4.</td><td class="col-content">Use Cases (DML, DQL, Joins, Subqueries, Set Ops, DCL &amp; Views)</td><td class="col-date"></td><td class="col-page">13-20</td></tr>
+        <tr><td class="col-sno">4.1 &ndash; 4.2</td><td class="col-content">Tenant &amp; User Registration (INSERT) + Auth &amp; Role Listing (WHERE, ORDER BY)</td><td class="col-date"></td><td class="col-page">13</td></tr>
+        <tr><td class="col-sno">4.3 &ndash; 4.4</td><td class="col-content">Add &amp; Prioritize OWASP Rules (INSERT, ORDER BY) + Rule UPDATE &amp; DELETE</td><td class="col-date"></td><td class="col-page">14</td></tr>
+        <tr><td class="col-sno">4.5 &ndash; 4.6</td><td class="col-content">Log Decisions &amp; Paginate Feed (LIMIT) + Category &amp; Block Rate Aggregates</td><td class="col-date"></td><td class="col-page">15</td></tr>
+        <tr><td class="col-sno">4.7 &ndash; 4.8</td><td class="col-content">Top Source IPs (GROUP BY, HAVING) + Upsert IP Bans &amp; Purge Expired</td><td class="col-date"></td><td class="col-page">16</td></tr>
+        <tr><td class="col-sno">4.9 &ndash; 4.10</td><td class="col-content">Logs-Rule Correlation (INNER JOIN) + Org Summary (Multi-Table LEFT JOIN)</td><td class="col-date"></td><td class="col-page">17</td></tr>
+        <tr><td class="col-sno">4.11 &ndash; 4.12</td><td class="col-content">Rule Hit Coverage (RIGHT &amp; FULL JOIN) + Anomaly Subqueries (Scalar &amp; EXISTS)</td><td class="col-date"></td><td class="col-page">18</td></tr>
+        <tr><td class="col-sno">4.13 &ndash; 4.14</td><td class="col-content">Set Ops (UNION, INTERSECT, EXCEPT) + Least-Privilege DCL (GRANT, REVOKE)</td><td class="col-date"></td><td class="col-page">19</td></tr>
+        <tr><td class="col-sno">4.15</td><td class="col-content">Security Views &amp; Operations on Views (CREATE, UPDATE, SELECT, DROP)</td><td class="col-date"></td><td class="col-page">20</td></tr>
+
+        <tr class="toc-main"><td class="col-sno">5.</td><td class="col-content">Functional Dependencies &amp; Normalization (1NF to BCNF)</td><td class="col-date"></td><td class="col-page">21</td></tr>
+        <tr><td class="col-sno">5.1 &ndash; 5.3</td><td class="col-content">FDs, UNF&rarr;1NF&rarr;2NF&rarr;3NF&rarr;BCNF Mini Exercise, Lossless Join &amp; Preservation</td><td class="col-date"></td><td class="col-page">21</td></tr>
+
+        <tr class="toc-main"><td class="col-sno">6.</td><td class="col-content">File Structures, Record Formats, Indexing &amp; Hashing</td><td class="col-date"></td><td class="col-page">22</td></tr>
+        <tr><td class="col-sno">6.1 &ndash; 6.3</td><td class="col-content">InnoDB Record Formats, Clustered/Secondary Indexes, B+Tree, Hashing &amp; EXPLAIN</td><td class="col-date"></td><td class="col-page">22</td></tr>
+
+        <tr class="toc-main"><td class="col-sno">7.</td><td class="col-content">Advanced MySQL Programming &amp; Transactions (ACID)</td><td class="col-date"></td><td class="col-page">23-25</td></tr>
+        <tr><td class="col-sno">7.1 &ndash; 7.3</td><td class="col-content">Stored Program Structure, Control Flow, Function &amp; IN/OUT Procedure</td><td class="col-date"></td><td class="col-page">23</td></tr>
+        <tr><td class="col-sno">7.4 &ndash; 7.5</td><td class="col-content">Cursors, Error Handling (NOT FOUND, SQLEXCEPTION) &amp; BEFORE/AFTER Triggers</td><td class="col-date"></td><td class="col-page">24</td></tr>
+        <tr><td class="col-sno">7.6</td><td class="col-content">Transactions, Savepoints &amp; ACID Properties in ThreatGate</td><td class="col-date"></td><td class="col-page">25</td></tr>
       </tbody>
     </table>
     <div class="page-footer"><strong>2</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 3: TABLE OF CONTENTS (PART 2) ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-    <h1 class="section-title" style="margin-top: 1mm;">Table Of Contents (Continued)</h1>
-
-    <table class="toc-table">
-      <thead>
-        <tr><th>S.No</th><th>Contents</th><th>Date</th><th>Page No.</th></tr>
-      </thead>
-      <tbody>
-        <tr><td class="col-sno">4.9</td><td class="col-content">Log Inspected HTTP Request Decision (DML: INSERT)</td><td class="col-date"></td><td class="col-page">23</td></tr>
-        <tr><td class="col-sno">4.10</td><td class="col-content">Live Feed: Filter &amp; Paginate Blocked Requests (DQL: LIMIT)</td><td class="col-date"></td><td class="col-page">23</td></tr>
-        <tr><td class="col-sno">4.11</td><td class="col-content">Attack Analytics: Breakdown by Category &amp; Risk (GROUP BY)</td><td class="col-date"></td><td class="col-page">24</td></tr>
-        <tr><td class="col-sno">4.12</td><td class="col-content">Dashboard Metrics: Total Traffic &amp; Block Rate Percentage</td><td class="col-date"></td><td class="col-page">24</td></tr>
-        <tr><td class="col-sno">4.13</td><td class="col-content">Top Malicious Source IPs (GROUP BY &amp; HAVING)</td><td class="col-date"></td><td class="col-page">25</td></tr>
-        <tr><td class="col-sno">4.14</td><td class="col-content">Block Malicious IP Address (Upsert: Manual &amp; Timed Ban)</td><td class="col-date"></td><td class="col-page">25</td></tr>
-        <tr><td class="col-sno">4.15</td><td class="col-content">View Active Blocked IPs &amp; Purge Expired Bans</td><td class="col-date"></td><td class="col-page">26</td></tr>
-        <tr><td class="col-sno">4.16</td><td class="col-content">Correlate Attack Logs with Matched Rules (INNER JOIN)</td><td class="col-date"></td><td class="col-page">26</td></tr>
-        <tr><td class="col-sno">4.17</td><td class="col-content">Organization Security Summary (Multi-Table LEFT JOIN)</td><td class="col-date"></td><td class="col-page">27</td></tr>
-        <tr><td class="col-sno">4.18</td><td class="col-content">Rule Coverage Analysis (RIGHT JOIN &amp; FULL OUTER JOIN)</td><td class="col-date"></td><td class="col-page">27</td></tr>
-        <tr><td class="col-sno">4.19</td><td class="col-content">High-Risk Anomaly Detection (Nested Queries &amp; Subqueries)</td><td class="col-date"></td><td class="col-page">28</td></tr>
-        <tr><td class="col-sno">4.20</td><td class="col-content">Attacker IP Reconciliation (UNION, INTERSECT, EXCEPT)</td><td class="col-date"></td><td class="col-page">28</td></tr>
-        <tr><td class="col-sno">4.21</td><td class="col-content">Least-Privilege Access Control (DCL: GRANT &amp; REVOKE)</td><td class="col-date"></td><td class="col-page">29</td></tr>
-        <tr><td class="col-sno">4.22</td><td class="col-content">Security Views &amp; Operations on Views</td><td class="col-date"></td><td class="col-page">29</td></tr>
-
-        <tr class="toc-main"><td class="col-sno">5.</td><td class="col-content">Functional Dependencies &amp; Normalization (1NF to BCNF)</td><td class="col-date"></td><td class="col-page">30-31</td></tr>
-        <tr><td class="col-sno">5.1</td><td class="col-content">Functional Dependencies in ThreatGate</td><td class="col-date"></td><td class="col-page">30</td></tr>
-        <tr><td class="col-sno">5.2</td><td class="col-content">Normalization Mini Exercise (UNF &rarr; 1NF &rarr; 2NF &rarr; 3NF &rarr; BCNF)</td><td class="col-date"></td><td class="col-page">30</td></tr>
-        <tr><td class="col-sno">5.3</td><td class="col-content">Decomposition Properties (Lossless Join &amp; Dependency Preservation)</td><td class="col-date"></td><td class="col-page">31</td></tr>
-
-        <tr class="toc-main"><td class="col-sno">6.</td><td class="col-content">File Structures, Indexing &amp; Hashing</td><td class="col-date"></td><td class="col-page">32-33</td></tr>
-        <tr><td class="col-sno">6.1</td><td class="col-content">File Structures and InnoDB Record Formats</td><td class="col-date"></td><td class="col-page">32</td></tr>
-        <tr><td class="col-sno">6.2</td><td class="col-content">Indexing Concepts: Primary, Clustered &amp; Secondary Indexes</td><td class="col-date"></td><td class="col-page">32</td></tr>
-        <tr><td class="col-sno">6.3</td><td class="col-content">B-Tree / B+Tree Basics, Hashing &amp; EXPLAIN Analysis</td><td class="col-date"></td><td class="col-page">33</td></tr>
-
-        <tr class="toc-main"><td class="col-sno">7.</td><td class="col-content">Advanced MySQL Programming &amp; Transactions (ACID)</td><td class="col-date"></td><td class="col-page">34-38</td></tr>
-        <tr><td class="col-sno">7.1</td><td class="col-content">Stored Program Structure, Variables, Scope &amp; Control Flow</td><td class="col-date"></td><td class="col-page">34</td></tr>
-        <tr><td class="col-sno">7.2</td><td class="col-content">Stored Functions in MySQL (fn_risk_severity)</td><td class="col-date"></td><td class="col-page">34</td></tr>
-        <tr><td class="col-sno">7.3</td><td class="col-content">Stored Procedure with Parameters (sp_block_high_risk_ip)</td><td class="col-date"></td><td class="col-page">35</td></tr>
-        <tr><td class="col-sno">7.4</td><td class="col-content">Cursors &amp; Error Handling in MySQL (sp_audit_repeat_attackers)</td><td class="col-date"></td><td class="col-page">36</td></tr>
-        <tr><td class="col-sno">7.5</td><td class="col-content">Triggers in MySQL (BEFORE &amp; AFTER INSERT on attack_logs)</td><td class="col-date"></td><td class="col-page">37</td></tr>
-        <tr><td class="col-sno">7.6</td><td class="col-content">Transactions, Savepoints &amp; ACID Properties</td><td class="col-date"></td><td class="col-page">38</td></tr>
-      </tbody>
-    </table>
-    <div class="page-footer"><strong>3</strong> | P a g e</div>
-  </section>
-
-  <!-- ==================== PAGE 4: 1. INTRODUCTION (1.1 - 1.3) ==================== -->
+  <!-- ==================== PAGE 3: 1. INTRODUCTION (1.1 - 1.3) ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
     <h1 class="section-title">1. Introduction &amp; DBMS Foundations</h1>
@@ -639,7 +606,7 @@
     <div class="table-caption">Table 1: Modules of ThreatGate</div>
     <table class="acad-table compact">
       <thead>
-        <tr><th style="width: 34%;">Module</th><th style="width: 66%;">Functionality</th></tr>
+        <tr><th style="width: 33%;">Module</th><th style="width: 67%;">Functionality</th></tr>
       </thead>
       <tbody>
         <tr><td>Multi-Tenant Organizations</td><td>Isolates rules, traffic logs, and IP bans per tenant using <code>org_id</code>.</td></tr>
@@ -654,10 +621,10 @@
         <tr><td>Audit Export Module</td><td>Exports filtered attack telemetry and CRS rule sets to CSV and JSON files.</td></tr>
       </tbody>
     </table>
-    <div class="page-footer"><strong>4</strong> | P a g e</div>
+    <div class="page-footer"><strong>3</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 5: 1.4 - 1.5 (TECH STACK & DBMS VS FILE SYSTEMS) ==================== -->
+  <!-- ==================== PAGE 4: 1.4 - 1.5 ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
 
@@ -665,7 +632,7 @@
     <div class="table-caption">Table 2: Technologies used in ThreatGate</div>
     <table class="acad-table compact">
       <thead>
-        <tr><th style="width: 34%;">Technology</th><th style="width: 66%;">Purpose</th></tr>
+        <tr><th style="width: 33%;">Technology</th><th style="width: 67%;">Purpose</th></tr>
       </thead>
       <tbody>
         <tr><td>HTML5 &amp; CSS3</td><td>Semantic UI layout, dark-mode terminal theme, and responsive grid styling</td></tr>
@@ -678,7 +645,7 @@
       </tbody>
     </table>
 
-    <h2 class="sub-title" style="margin-top: 10px;">1.5 DBMS vs. File Systems in ThreatGate</h2>
+    <h2 class="sub-title" style="margin-top: 8px;">1.5 DBMS vs. File Systems in ThreatGate</h2>
     <p>
       Early firewalls stored logs and rules in flat text or CSV files, causing race conditions under concurrent
       HTTP traffic and slow linear file scans during reporting. ThreatGate replaces flat files with MySQL 8.0
@@ -698,31 +665,24 @@
         <tr><td>Crash Recovery</td><td>Abrupt power failure leaves partial records mid-line.</td><td>InnoDB redo/undo logs guarantee atomicity and durability on restart.</td></tr>
       </tbody>
     </table>
-    <div class="page-footer"><strong>5</strong> | P a g e</div>
+    <div class="page-footer"><strong>4</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 6: 1.6 ARCHITECTURE, USERS, SCHEMA, INSTANCE & METADATA ==================== -->
+  <!-- ==================== PAGE 5: 1.6 ARCHITECTURE, USERS, SCHEMA, INSTANCE & METADATA ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
 
     <h2 class="sub-title" style="margin-top: 0;">1.6 DBMS Architecture, Users, Schema, Instance &amp; Metadata</h2>
-    <p><strong>Three-Schema Architecture (ANSI/SPARC):</strong> ThreatGate separates how data is viewed, modeled, and physically stored to guarantee data independence:</p>
+    <p><strong>Three-Schema Architecture (ANSI/SPARC):</strong> ThreatGate separates how data is viewed, modeled, and physically stored to guarantee logical and physical data independence:</p>
     <ul class="bullet-list">
-      <li><strong>External Level (View Level):</strong> Tailored task views for end users&mdash;such as read-only dashboard views (<code>v_active_rules</code>, <code>v_org_threat_summary</code>), React SOC screens, and CLI reports&mdash;hiding sensitive columns like <code>password_hash</code>.</li>
-      <li><strong>Conceptual Level (Logical Level):</strong> Defines the five normalized tables (<code>orgs</code>, <code>users</code>, <code>rules</code>, <code>attack_logs</code>, <code>blocked_ips</code>), their data types, and referential integrity constraints.</li>
-      <li><strong>Internal Level (Physical Level):</strong> Managed by the MySQL InnoDB storage engine as <code>.ibd</code> tablespace files, 16 KB compact data pages, clustered B+Tree indexes on primary keys, and adaptive hash buffers.</li>
+      <li><strong>External Level (View Level):</strong> Tailored task views for end users&mdash;such as read-only dashboard views (<code>v_active_rules</code>, <code>v_category_summary</code>), React SOC screens, and CLI reports&mdash;hiding sensitive columns like <code>password_hash</code>.</li>
+      <li><strong>Conceptual Level (Logical Level):</strong> Defines the five normalized relations (<code>orgs</code>, <code>users</code>, <code>rules</code>, <code>attack_logs</code>, <code>blocked_ips</code>), domains, and referential integrity constraints.</li>
+      <li><strong>Internal Level (Physical Level):</strong> Managed by MySQL&rsquo;s InnoDB storage engine as <code>.ibd</code> tablespace files, 16 KB compact data pages, clustered B+Tree indexes on primary keys, and adaptive hash buffers.</li>
     </ul>
 
-    <p><strong>Database Users:</strong> ThreatGate interacts with three categories of DBMS users:</p>
-    <ul class="bullet-list">
-      <li><strong>Database Administrator (DBA):</strong> Configures <code>db.properties</code>, manages MySQL accounts with <code>GRANT</code>/<code>REVOKE</code>, monitors storage, and maintains backups.</li>
-      <li><strong>Application Programmers:</strong> Java backend developers writing parameterized JDBC DAOs, triggers, and stored procedures.</li>
-      <li><strong>End Users (Security Operators):</strong> <em>Admins</em> (full CRUD on rules and IP bans) and <em>Viewers</em> (read-only access to logs and metrics).</li>
-    </ul>
-
-    <p><strong>Database Schema vs. Instance:</strong> The <em>Schema</em> is the static design defined once in <code>schema.sql</code> (the 5 table structures), whereas the <em>Instance</em> is the dynamic collection of actual rows at a given moment (e.g., 1 organization, 2 users, 33 CRS rules, and 32,095 inspected logs in our live snapshot).</p>
-
-    <p><strong>Database Metadata (Data Dictionary):</strong> MySQL stores self-describing metadata about tables, engines, row estimates, and index sizes inside the system <code>information_schema</code> catalog:</p>
+    <p><strong>Database Users:</strong> ThreatGate serves three categories of DBMS users: (1) <em>Database Administrator (DBA)</em> configuring credentials and DCL permissions, (2) <em>Application Programmers</em> writing parameterized JDBC DAOs and stored routines, and (3) <em>End Users</em>&mdash;Admins (full rule/ban management) and Viewers (read-only monitoring).</p>
+    <p><strong>Database Schema vs. Instance:</strong> The <em>Schema</em> is the fixed structural definition created once in <code>schema.sql</code> (the 5 table definitions), whereas the <em>Instance</em> is the live snapshot of data at a specific instant (e.g., 1 organization, 2 users, 33 OWASP CRS rules, and 32,095 inspected HTTP logs).</p>
+    <p><strong>Database Metadata (Data Dictionary):</strong> MySQL stores self-describing metadata about tables, engines, estimated row counts, data lengths, and index sizes inside the <code>information_schema</code> catalog:</p>
 <pre class="sql-block">SELECT TABLE_NAME, ENGINE, TABLE_ROWS, DATA_LENGTH, INDEX_LENGTH
 FROM information_schema.TABLES
 WHERE TABLE_SCHEMA = 'threatgate'
@@ -738,132 +698,112 @@ ORDER BY TABLE_NAME;</pre>
       </tbody>
     </table>
     <div class="caption">Live metadata retrieved from MySQL <code>information_schema.TABLES</code></div>
-    <div class="page-footer"><strong>6</strong> | P a g e</div>
+    <div class="page-footer"><strong>5</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 7: 2. E-R MODELLING (2.1 TERMS & KEYS) ==================== -->
+  <!-- ==================== PAGE 6: 2. E-R MODELLING (2.1 & 2.2 COMBINED) ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
     <h1 class="section-title">2. E-R Modelling</h1>
 
     <h2 class="sub-title">2.1 Basic Terms, Entities &amp; Types of Keys</h2>
-    <p>The following ER modeling concepts and key types define the conceptual design of the ThreatGate database.</p>
-
-    <div class="table-caption">Table 4: Basic ER concepts and database key classifications</div>
-    <table class="acad-table compact">
+    <div class="table-caption">Table 4: Basic ER concepts and key classifications in ThreatGate</div>
+    <table class="acad-table micro">
       <thead>
-        <tr><th style="width: 7%;">S.No</th><th style="width: 24%;">Term / Key Type</th><th style="width: 69%;">Explanation &amp; ThreatGate Example</th></tr>
+        <tr><th style="width: 6%;">S.No</th><th style="width: 24%;">Term / Key Type</th><th style="width: 70%;">Explanation &amp; ThreatGate Example</th></tr>
       </thead>
       <tbody>
-        <tr><td class="center">1</td><td>Entity &amp; Strong Entity</td><td>A distinct object/table with its own primary key (all 5 tables: <code>ORGS</code>, <code>USERS</code>, <code>RULES</code>, <code>ATTACK_LOGS</code>, <code>BLOCKED_IPS</code>).</td></tr>
-        <tr><td class="center">2</td><td>Weak Entity</td><td>An entity lacking a key of its own that depends on an owner entity (none used in ThreatGate).</td></tr>
-        <tr><td class="center">3</td><td>Attribute &amp; Domain</td><td>A property of an entity and its permitted value set (e.g., <code>action &isin; {'allowed','blocked'}</code>).</td></tr>
-        <tr><td class="center">4</td><td>Super Key</td><td>Any attribute set that uniquely identifies a tuple (e.g., <code>{id}</code>, <code>{id, email}</code>, <code>{org_id, ip_address, reason}</code>).</td></tr>
-        <tr><td class="center">5</td><td>Candidate Key</td><td>Minimal super key with no redundant attributes (e.g., <code>{id}</code> and <code>{email}</code> in <code>USERS</code>).</td></tr>
-        <tr><td class="center">6</td><td>Primary Key (PK)</td><td>Selected candidate key chosen as the main row identifier (<code>id</code> in every table).</td></tr>
-        <tr><td class="center">7</td><td>Alternate Key</td><td>Candidate key not chosen as PK (<code>email</code> in <code>USERS</code>; <code>(org_id, ip_address)</code> in <code>BLOCKED_IPS</code>).</td></tr>
-        <tr><td class="center">8</td><td>Composite Key</td><td>A key formed from two or more columns together (<code>uniq_org_ip(org_id, ip_address)</code> in <code>BLOCKED_IPS</code>).</td></tr>
-        <tr><td class="center">9</td><td>Foreign Key (FK)</td><td>Attribute referencing a parent PK to maintain referential links (<code>org_id</code> &rarr; <code>ORGS(id)</code>).</td></tr>
-        <tr><td class="center">10</td><td>Relationship</td><td>Named association between entities (e.g., <code>ORGS</code> <em>OWNS_RULES</em> <code>RULES</code>).</td></tr>
-        <tr><td class="center">11</td><td>Cardinality</td><td>Mapping ratio between instances across a relationship (<code>1:1</code>, <code>1:N</code>, <code>N:M</code>).</td></tr>
-        <tr><td class="center">12</td><td>ER Diagram &amp; Schema</td><td>Graphical Chen-notation model and formal relational blueprint derived from it.</td></tr>
+        <tr><td class="center">1</td><td>Entity &amp; Strong Entity</td><td>Independent object/table with its own PK (all 5 tables: <code>ORGS</code>, <code>USERS</code>, <code>RULES</code>, <code>ATTACK_LOGS</code>, <code>BLOCKED_IPS</code>).</td></tr>
+        <tr><td class="center">2</td><td>Weak Entity</td><td>Entity lacking its own key that depends on an owner entity (not required in ThreatGate).</td></tr>
+        <tr><td class="center">3</td><td>Attribute &amp; Domain</td><td>Named property and allowed value set (e.g., <code>action &isin; {'allowed','blocked'}</code>).</td></tr>
+        <tr><td class="center">4</td><td>Super Key</td><td>Any attribute superset uniquely identifying a tuple (e.g., <code>{id}</code>, <code>{id, email}</code>, <code>{org_id, ip_address, reason}</code>).</td></tr>
+        <tr><td class="center">5</td><td>Candidate &amp; Primary Key</td><td>Minimal super key (<code>{id}</code>, <code>{email}</code>); PK is chosen main identifier (<code>id</code> in every table).</td></tr>
+        <tr><td class="center">6</td><td>Alternate &amp; Composite Key</td><td>Unused candidate key (<code>email</code> in <code>USERS</code>) and multi-column key (<code>uniq_org_ip(org_id, ip_address)</code>).</td></tr>
+        <tr><td class="center">7</td><td>Foreign Key (FK)</td><td>Attribute referencing a parent PK to enforce referential links (<code>org_id &rarr; ORGS(id)</code>).</td></tr>
+        <tr><td class="center">8</td><td>Relationship &amp; Cardinality</td><td>Association between entities and instance ratio (e.g., <code>ORGS</code> 1:N <code>RULES</code> via <code>OWNS_RULES</code>).</td></tr>
       </tbody>
     </table>
-    <div class="page-footer"><strong>7</strong> | P a g e</div>
-  </section>
 
-  <!-- ==================== PAGE 8: 2.2 SYMBOLS USED IN ER DIAGRAM ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-    <h2 class="sub-title" style="margin-top: 0;">2.2 Symbols Used in the ER Diagram</h2>
-
-    <table class="acad-table" style="margin-top: 8px;">
+    <h2 class="sub-title">2.2 Symbols Used in the ER Diagram</h2>
+    <table class="acad-table micro">
       <thead>
-        <tr>
-          <th style="width: 8%;">S. No.</th>
-          <th style="width: 22%;">Symbol / Shape</th>
-          <th style="width: 17%;">Name</th>
-          <th style="width: 31%;">Meaning / Use</th>
-          <th style="width: 22%;">Example (in ThreatGate)</th>
-        </tr>
+        <tr><th style="width: 7%;">S.No</th><th style="width: 20%;">Symbol / Shape</th><th style="width: 17%;">Name</th><th style="width: 34%;">Meaning / Use</th><th style="width: 22%;">ThreatGate Example</th></tr>
       </thead>
       <tbody>
         <tr>
           <td class="center"><strong>1.</strong></td>
-          <td class="center"><svg width="96" height="32" viewBox="0 0 96 32"><rect x="8" y="4" width="80" height="24" fill="#c9daf8" stroke="#222" stroke-width="1.2"/></svg></td>
+          <td class="center"><svg width="80" height="22" viewBox="0 0 96 32"><rect x="8" y="4" width="80" height="24" fill="#c9daf8" stroke="#222" stroke-width="1.2"/></svg></td>
           <td class="center"><strong>Rectangle</strong></td>
-          <td>Represents a <strong>Strong Entity</strong> (independent table with its own PK).</td>
-          <td class="center"><svg width="96" height="32" viewBox="0 0 96 32"><rect x="8" y="4" width="80" height="24" fill="#c9daf8" stroke="#222" stroke-width="1.2"/><text x="48" y="20" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" font-weight="700" fill="#111">ORGS</text></svg></td>
+          <td>Strong Entity (independent table with own PK).</td>
+          <td class="center"><svg width="80" height="22" viewBox="0 0 96 32"><rect x="8" y="4" width="80" height="24" fill="#c9daf8" stroke="#222" stroke-width="1.2"/><text x="48" y="20" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" font-weight="700" fill="#111">ORGS</text></svg></td>
         </tr>
         <tr>
           <td class="center"><strong>2.</strong></td>
-          <td class="center"><svg width="96" height="36" viewBox="0 0 96 36"><rect x="6" y="4" width="84" height="28" fill="#c9daf8" stroke="#222" stroke-width="1.2"/><rect x="11" y="8" width="74" height="20" fill="#d9e5fa" stroke="#222" stroke-width="1"/></svg></td>
-          <td class="center"><strong>Double Rectangle</strong></td>
-          <td>Represents a <strong>Weak Entity</strong> (dependent on owner entity).</td>
-          <td class="center"><svg width="122" height="36" viewBox="0 0 122 36"><rect x="4" y="4" width="114" height="28" fill="#c9daf8" stroke="#222" stroke-width="1.1"/><rect x="8" y="8" width="106" height="20" fill="#e6eefc" stroke="#222" stroke-width="0.9"/><text x="61" y="21" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.2" fill="#111">(Not used in project)</text></svg></td>
+          <td class="center"><svg width="80" height="24" viewBox="0 0 96 36"><rect x="6" y="4" width="84" height="28" fill="#c9daf8" stroke="#222" stroke-width="1.2"/><rect x="11" y="8" width="74" height="20" fill="#d9e5fa" stroke="#222" stroke-width="1"/></svg></td>
+          <td class="center"><strong>Double Rect.</strong></td>
+          <td>Weak Entity (dependent on owner entity).</td>
+          <td class="center">(Not used in project)</td>
         </tr>
         <tr>
           <td class="center"><strong>3.</strong></td>
-          <td class="center"><svg width="96" height="44" viewBox="0 0 96 44"><polygon points="48,3 88,22 48,41 8,22" fill="#e6d6f5" stroke="#222" stroke-width="1.2"/></svg></td>
+          <td class="center"><svg width="80" height="26" viewBox="0 0 96 44"><polygon points="48,3 88,22 48,41 8,22" fill="#e6d6f5" stroke="#222" stroke-width="1.2"/></svg></td>
           <td class="center"><strong>Diamond</strong></td>
-          <td>Represents a <strong>Relationship</strong> associating entities.</td>
-          <td class="center"><svg width="112" height="44" viewBox="0 0 112 44"><polygon points="56,3 106,22 56,41 6,22" fill="#e6d6f5" stroke="#222" stroke-width="1.2"/><text x="56" y="25" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8" font-weight="700" fill="#111">OWNS_RULES</text></svg></td>
+          <td>Relationship linking two or more entities.</td>
+          <td class="center"><svg width="92" height="26" viewBox="0 0 112 44"><polygon points="56,3 106,22 56,41 6,22" fill="#e6d6f5" stroke="#222" stroke-width="1.2"/><text x="56" y="25" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8" font-weight="700" fill="#111">OWNS_RULES</text></svg></td>
         </tr>
         <tr>
           <td class="center"><strong>4.</strong></td>
-          <td class="center"><svg width="100" height="44" viewBox="0 0 100 44"><polygon points="50,3 93,22 50,41 7,22" fill="#e6d6f5" stroke="#222" stroke-width="1.1"/><polygon points="50,8 84,22 50,36 16,22" fill="#efe5fa" stroke="#222" stroke-width="0.9"/></svg></td>
+          <td class="center"><svg width="80" height="26" viewBox="0 0 100 44"><polygon points="50,3 93,22 50,41 7,22" fill="#e6d6f5" stroke="#222" stroke-width="1.1"/><polygon points="50,8 84,22 50,36 16,22" fill="#efe5fa" stroke="#222" stroke-width="0.9"/></svg></td>
           <td class="center"><strong>Double Diamond</strong></td>
-          <td>Represents an <strong>Identifying Relationship</strong> (used with weak entity).</td>
-          <td class="center"><svg width="130" height="44" viewBox="0 0 130 44"><polygon points="65,3 125,22 65,41 5,22" fill="#e6d6f5" stroke="#222" stroke-width="1.1"/><polygon points="65,7 115,22 65,37 15,22" fill="#efe5fa" stroke="#222" stroke-width="0.9"/><text x="65" y="24.5" text-anchor="middle" font-family="Segoe UI, Arial" font-size="6.4" fill="#111">(Not used in project)</text></svg></td>
+          <td>Identifying Relationship (weak entity link).</td>
+          <td class="center">(Not used in project)</td>
         </tr>
         <tr>
           <td class="center"><strong>5.</strong></td>
-          <td class="center"><svg width="96" height="32" viewBox="0 0 96 32"><ellipse cx="48" cy="16" rx="40" ry="12" fill="#ffffff" stroke="#222" stroke-width="1.2"/></svg></td>
+          <td class="center"><svg width="80" height="22" viewBox="0 0 96 32"><ellipse cx="48" cy="16" rx="40" ry="12" fill="#fff" stroke="#222" stroke-width="1.2"/></svg></td>
           <td class="center"><strong>Oval</strong></td>
-          <td>Represents a stored <strong>Attribute</strong> of an entity.</td>
-          <td class="center"><svg width="96" height="32" viewBox="0 0 96 32"><ellipse cx="48" cy="16" rx="40" ry="12" fill="#ffffff" stroke="#222" stroke-width="1.2"/><text x="48" y="19" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" fill="#111">email</text></svg></td>
+          <td>Stored attribute describing an entity.</td>
+          <td class="center"><svg width="80" height="22" viewBox="0 0 96 32"><ellipse cx="48" cy="16" rx="40" ry="12" fill="#fff" stroke="#222" stroke-width="1.2"/><text x="48" y="19" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" fill="#111">email</text></svg></td>
         </tr>
         <tr>
           <td class="center"><strong>6.</strong></td>
-          <td class="center"><svg width="96" height="32" viewBox="0 0 96 32"><ellipse cx="48" cy="16" rx="40" ry="12" fill="#ffffff" stroke="#222" stroke-width="1.2"/><text x="48" y="19" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" font-weight="700" text-decoration="underline" fill="#111">id</text></svg></td>
+          <td class="center"><svg width="80" height="22" viewBox="0 0 96 32"><ellipse cx="48" cy="16" rx="40" ry="12" fill="#fff" stroke="#222" stroke-width="1.2"/><text x="48" y="19" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" font-weight="700" text-decoration="underline" fill="#111">id</text></svg></td>
           <td class="center"><strong>Underlined Oval</strong></td>
-          <td>Represents a <strong>Primary Key Attribute</strong> identifying each tuple.</td>
-          <td class="center"><svg width="96" height="32" viewBox="0 0 96 32"><ellipse cx="48" cy="16" rx="40" ry="12" fill="#ffffff" stroke="#222" stroke-width="1.2"/><text x="48" y="19" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" font-weight="700" text-decoration="underline" fill="#111">id</text></svg></td>
+          <td>Primary Key attribute identifying tuples.</td>
+          <td class="center"><strong><u>id</u></strong> (all 5 tables)</td>
         </tr>
         <tr>
           <td class="center"><strong>7.</strong></td>
-          <td class="center"><svg width="96" height="32" viewBox="0 0 96 32"><ellipse cx="48" cy="16" rx="40" ry="12" fill="#ffffff" stroke="#222" stroke-width="1.2" stroke-dasharray="4,3"/></svg></td>
+          <td class="center"><svg width="80" height="22" viewBox="0 0 96 32"><ellipse cx="48" cy="16" rx="40" ry="12" fill="#fff" stroke="#222" stroke-width="1.2" stroke-dasharray="4,3"/></svg></td>
           <td class="center"><strong>Dashed Oval</strong></td>
-          <td>Represents a <strong>Derived Attribute</strong> computed from stored values.</td>
-          <td class="center"><svg width="118" height="32" viewBox="0 0 118 32"><ellipse cx="59" cy="16" rx="52" ry="12" fill="#ffffff" stroke="#222" stroke-width="1.2" stroke-dasharray="4,3"/><text x="59" y="19" text-anchor="middle" font-family="Segoe UI, Arial" font-size="8.4" fill="#111">(e.g., block rate %)</text></svg></td>
+          <td>Derived attribute computed dynamically.</td>
+          <td class="center"><em>block rate %</em></td>
         </tr>
         <tr>
           <td class="center"><strong>8.</strong></td>
-          <td class="center"><svg width="106" height="28" viewBox="0 0 106 28"><line x1="12" y1="20" x2="94" y2="20" stroke="#222" stroke-width="1.2"/><text x="16" y="14" font-family="Segoe UI, Arial" font-size="10" font-weight="700" fill="#111">1</text><text x="86" y="14" font-family="Segoe UI, Arial" font-size="10" font-weight="700" fill="#111">N</text></svg></td>
-          <td class="center"><strong>Cardinality Notation</strong></td>
-          <td>Specifies the <strong>mapping ratio</strong> between entities.</td>
-          <td class="center"><strong>1 : N</strong><br/><span style="font-size:8.6pt;">(One-to-Many)</span></td>
+          <td class="center"><svg width="84" height="20" viewBox="0 0 106 28"><line x1="12" y1="20" x2="94" y2="20" stroke="#222" stroke-width="1.2"/><text x="16" y="14" font-family="Segoe UI, Arial" font-size="10" font-weight="700" fill="#111">1</text><text x="86" y="14" font-family="Segoe UI, Arial" font-size="10" font-weight="700" fill="#111">N</text></svg></td>
+          <td class="center"><strong>Cardinality</strong></td>
+          <td>Mapping ratio between related entities.</td>
+          <td class="center"><strong>1 : N</strong> (One-to-Many)</td>
         </tr>
       </tbody>
     </table>
     <div class="caption">Figure 1: Symbols and notations used in the ThreatGate ER diagram</div>
-    <div class="page-footer"><strong>8</strong> | P a g e</div>
+    <div class="page-footer"><strong>6</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 9: 2.3 ER DIAGRAM OF THREATGATE ==================== -->
+  <!-- ==================== PAGE 7: 2.3 & 2.4 ER DIAGRAM & RELATIONSHIPS ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
     <h2 class="sub-title" style="margin-top: 0;">2.3 ER Diagram of ThreatGate</h2>
     <p>
-      The ER diagram models five strong entities: <strong>ORGS</strong>, <strong>USERS</strong>,
-      <strong>RULES</strong>, <strong>ATTACK_LOGS</strong>, and <strong>BLOCKED_IPS</strong>.
-      <strong>ORGS</strong> is the central tenant entity linked <code>1:N</code> to the other four entities
-      via <code>org_id</code>, while <strong>RULES</strong> optionally links <code>1:N</code> to
-      <strong>ATTACK_LOGS</strong> via nullable <code>matched_rule_id</code> to record which signature triggered a block.
+      The ER diagram connects <strong>ORGS</strong> as the parent tenant entity (<code>1:N</code>) to <strong>USERS</strong>,
+      <strong>RULES</strong>, <strong>ATTACK_LOGS</strong>, and <strong>BLOCKED_IPS</strong> via <code>org_id</code>, while
+      <strong>RULES</strong> links optionally (<code>1:N</code>) to <strong>ATTACK_LOGS</strong> via nullable <code>matched_rule_id</code>.
     </p>
 
     <div class="er-frame">
-      <svg viewBox="0 0 960 560" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="display:block">
+      <svg viewBox="0 0 960 555" style="display:block; width:100%; height:98mm; margin:0 auto;" xmlns="http://www.w3.org/2000/svg">
         <line x1="415" y1="257" x2="380" y2="189" stroke="#333" stroke-width="1.15"/>
         <line x1="430" y1="257" x2="430" y2="152" stroke="#333" stroke-width="1.15"/>
         <line x1="445" y1="257" x2="482" y2="189" stroke="#333" stroke-width="1.15"/>
@@ -987,68 +927,47 @@ ORDER BY TABLE_NAME;</pre>
       </svg>
     </div>
     <div class="caption">Figure 2: ER diagram of ThreatGate</div>
-    <div class="page-footer"><strong>9</strong> | P a g e</div>
-  </section>
 
-  <!-- ==================== PAGE 10: 2.4 RELATIONSHIPS ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-    <h2 class="sub-title" style="margin-top: 0;">2.4 Relationships &amp; Cardinalities</h2>
-
-    <div class="table-caption">Table 5: Relationships in the ThreatGate ER diagram</div>
-    <table class="acad-table">
+    <h2 class="sub-title">2.4 Relationships &amp; Cardinalities</h2>
+    <table class="acad-table micro">
       <thead>
-        <tr>
-          <th style="width: 8%;">S. No.</th>
-          <th style="width: 19%;">Relationship</th>
-          <th style="width: 23%;">Entities Involved</th>
-          <th style="width: 12%;">Cardinality</th>
-          <th style="width: 38%;">Description</th>
-        </tr>
+        <tr><th style="width: 7%;">S.No</th><th style="width: 18%;">Relationship</th><th style="width: 22%;">Entities</th><th style="width: 10%;">Ratio</th><th style="width: 43%;">Description</th></tr>
       </thead>
       <tbody>
-        <tr><td class="center">1</td><td>HAS_USERS</td><td>ORGS &ndash; USERS</td><td class="center">1 : N</td><td>One organization has many user accounts; each user belongs to one organization (<code>ON DELETE CASCADE</code>).</td></tr>
-        <tr><td class="center">2</td><td>OWNS_RULES</td><td>ORGS &ndash; RULES</td><td class="center">1 : N</td><td>One organization owns many OWASP rules; each rule belongs to one organization (<code>ON DELETE CASCADE</code>).</td></tr>
-        <tr><td class="center">3</td><td>HAS_LOGS</td><td>ORGS &ndash; ATTACK_LOGS</td><td class="center">1 : N</td><td>One organization records many traffic decisions; each log entry belongs to one organization (<code>ON DELETE CASCADE</code>).</td></tr>
-        <tr><td class="center">4</td><td>HAS_BLOCKS</td><td>ORGS &ndash; BLOCKED_IPS</td><td class="center">1 : N</td><td>One organization enforces zero or more active IP bans scoped by composite unique key <code>(org_id, ip_address)</code>.</td></tr>
-        <tr><td class="center">5</td><td>MATCHES</td><td>RULES &ndash; ATTACK_LOGS</td><td class="center">1 : N</td><td>One rule triggers many blocked logs; normal traffic or brute-force blocks store <code>matched_rule_id = NULL</code> (<code>ON DELETE SET NULL</code>).</td></tr>
+        <tr><td class="center">1</td><td>HAS_USERS</td><td>ORGS &ndash; USERS</td><td class="center">1 : N</td><td>One org has many admin/viewer accounts (<code>ON DELETE CASCADE</code>).</td></tr>
+        <tr><td class="center">2</td><td>OWNS_RULES</td><td>ORGS &ndash; RULES</td><td class="center">1 : N</td><td>One org configures multiple OWASP CRS regex rules (<code>ON DELETE CASCADE</code>).</td></tr>
+        <tr><td class="center">3</td><td>HAS_LOGS</td><td>ORGS &ndash; ATTACK_LOGS</td><td class="center">1 : N</td><td>One org records every inspected HTTP request log (<code>ON DELETE CASCADE</code>).</td></tr>
+        <tr><td class="center">4</td><td>HAS_BLOCKS</td><td>ORGS &ndash; BLOCKED_IPS</td><td class="center">1 : N</td><td>One org enforces active IP bans uniquely keyed by <code>(org_id, ip_address)</code>.</td></tr>
+        <tr><td class="center">5</td><td>MATCHES</td><td>RULES &ndash; ATTACK_LOGS</td><td class="center">1 : N</td><td>One rule matches many blocked logs; normal requests store <code>NULL</code> (<code>ON DELETE SET NULL</code>).</td></tr>
       </tbody>
     </table>
-
     <div class="summary-box">
-      <strong>Summary:</strong> Total entities: 5; total relationships: 5; dominant cardinality: One-to-Many (<code>1:N</code>);
-      root parent entity: <strong>ORGS</strong>. Participation of child rows in <code>USERS</code>, <code>RULES</code>,
-      <code>ATTACK_LOGS</code>, and <code>BLOCKED_IPS</code> with <code>ORGS</code> is <em>total</em> (<code>org_id NOT NULL</code>),
-      whereas participation of <code>ATTACK_LOGS</code> in <code>MATCHES</code> is <em>partial</em> (nullable FK).
+      <strong>Summary:</strong> Total entities: 5 strong entities; relationships: 5 (all <code>1:N</code>); root entity: <strong>ORGS</strong>. Child FKs on <code>ORGS</code> use total participation (<code>NOT NULL</code>), while <code>MATCHES</code> uses partial participation.
     </div>
-    <div class="page-footer"><strong>10</strong> | P a g e</div>
+    <div class="page-footer"><strong>7</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 11: 3.1 RELATIONAL MODEL BASICS & SCHEMA ==================== -->
+  <!-- ==================== PAGE 8: 3.1 RELATIONAL MODEL & SCHEMA ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
     <h1 class="section-title">3. Relational Model, Algebra &amp; Database Schema</h1>
 
     <h2 class="sub-title">3.1 Relational Model Basics, Domains, Tuples &amp; Constraints</h2>
     <p>
-      Codd&rsquo;s Relational Model organizes ThreatGate data as two-dimensional mathematical <strong>Relations</strong>
-      (tables). Each row is a <strong>Tuple</strong> representing one entity record, and each column is an
+      Codd&rsquo;s Relational Model structures ThreatGate into five two-dimensional <strong>Relations</strong>
+      (tables). Each row is a <strong>Tuple</strong> representing one instance, and each column is an
       <strong>Attribute</strong> drawing atomic values from a strict <strong>Domain</strong> (e.g., <code>INT</code>,
-      <code>VARCHAR(45)</code> for IPv4/IPv6 strings, or <code>ENUM('allowed','blocked')</code>). The number of
-      columns defines the relation&rsquo;s <em>Degree</em> (e.g., <code>ATTACK_LOGS</code> has degree 11), and the
-      row count defines its <em>Cardinality</em>. Data validity is enforced via four constraint classes:
-      <strong>Domain Constraints</strong> (<code>ENUM</code>, data types, <code>DEFAULT</code>),
-      <strong>Key / Uniqueness Constraints</strong> (<code>users.email</code>, <code>uniq_org_ip</code>),
-      <strong>Entity Integrity</strong> (<code>id INT AUTO_INCREMENT PRIMARY KEY NOT NULL</code>), and
-      <strong>Referential Integrity</strong> (foreign keys <code>org_id</code> and <code>matched_rule_id</code>).
+      <code>VARCHAR(45)</code> for IPv4/IPv6, or <code>ENUM('allowed','blocked')</code>). The attribute count is the
+      <em>Degree</em> (<code>ATTACK_LOGS</code> has degree 11), and row count is the <em>Cardinality</em>. Data integrity
+      is enforced by four constraint classes: <strong>Domain Constraints</strong> (types, <code>ENUM</code>, <code>DEFAULT</code>),
+      <strong>Key Constraints</strong> (<code>users.email</code>, <code>uniq_org_ip</code>), <strong>Entity Integrity</strong>
+      (<code>id AUTO_INCREMENT PRIMARY KEY NOT NULL</code>), and <strong>Referential Integrity</strong> (<code>org_id</code>, <code>matched_rule_id</code>).
     </p>
 
     <div class="table-caption">Table 6: Relational database schema of ThreatGate</div>
     <table class="acad-table compact">
       <thead>
-        <tr>
-          <th style="width: 6%;">S.No</th><th style="width: 15%;">Table Name</th><th style="width: 41%;">Attributes (with Data Type)</th><th style="width: 19%;">Key(s)</th><th style="width: 19%;">Purpose</th>
-        </tr>
+        <tr><th style="width: 6%;">S.No</th><th style="width: 15%;">Table Name</th><th style="width: 41%;">Attributes (with Data Type)</th><th style="width: 19%;">Key(s)</th><th style="width: 19%;">Purpose</th></tr>
       </thead>
       <tbody>
         <tr><td class="center">1</td><td><strong>ORGS</strong></td><td>id (INT), name (VARCHAR(120)), created_at (DATETIME, default CURRENT_TIMESTAMP)</td><td>PK: id</td><td>Defines tenant isolation boundary per organization.</td></tr>
@@ -1058,131 +977,53 @@ ORDER BY TABLE_NAME;</pre>
         <tr><td class="center">5</td><td><strong>BLOCKED_IPS</strong></td><td>id (INT), org_id (INT), ip_address (VARCHAR(45)), reason (VARCHAR(255)), blocked_at (DATETIME), expires_at (DATETIME NULL)</td><td>PK: id; UQ: (org_id, ip_address); FK: org_id &rarr; ORGS(id)</td><td>Maintains temporary auto-expiring and permanent IP bans.</td></tr>
       </tbody>
     </table>
-    <div class="page-footer"><strong>11</strong> | P a g e</div>
+    <div class="page-footer"><strong>8</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 12: 3.2 ER TO RELATIONAL CONVERSION ==================== -->
+  <!-- ==================== PAGE 9: 3.2 & 3.3 ER CONVERSION + RELATIONAL ALGEBRA ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
+
     <h2 class="sub-title" style="margin-top: 0;">3.2 Conversion of ER Model to Relational Model</h2>
-    <p>
-      The conceptual Chen ER diagram (Figure 2) is systematically mapped into five MySQL relations using standard
-      ER-to-Relational reduction rules:
-    </p>
-
-    <div class="table-caption">Table 7: Mapping rules applied from ThreatGate ER diagram to SQL tables</div>
-    <table class="acad-table">
+    <table class="acad-table micro">
       <thead>
-        <tr><th style="width: 24%;">ER Mapping Rule</th><th style="width: 30%;">Source ER Construct</th><th style="width: 46%;">Resulting Relational Table &amp; Keys</th></tr>
+        <tr><th style="width: 24%;">ER Mapping Rule</th><th style="width: 30%;">Conceptual ER Construct</th><th style="width: 46%;">Resulting MySQL Relation &amp; Keys</th></tr>
       </thead>
       <tbody>
-        <tr>
-          <td><strong>Rule 1: Strong Entities</strong></td>
-          <td>Each strong entity becomes a separate relation with simple attributes and its own PK.</td>
-          <td><code>ORGS(<u>id</u>, name, created_at)</code><br/><code>USERS</code>, <code>RULES</code>, <code>ATTACK_LOGS</code>, <code>BLOCKED_IPS</code> each keep <code><u>id</u></code> as PK.</td>
-        </tr>
-        <tr>
-          <td><strong>Rule 2: 1:N Relationships (Mandatory)</strong></td>
-          <td>Propagate parent PK (1-side) as FK into child relation (N-side).</td>
-          <td><code>HAS_USERS</code>, <code>OWNS_RULES</code>, <code>HAS_LOGS</code>, <code>HAS_BLOCKS</code> add <code>org_id INT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE</code>.</td>
-        </tr>
-        <tr>
-          <td><strong>Rule 3: 1:N Optional Relationship</strong></td>
-          <td>Propagate parent PK (1-side) as a <em>nullable</em> FK into the child relation.</td>
-          <td><code>MATCHES</code> adds <code>matched_rule_id INT NULL REFERENCES rules(id) ON DELETE SET NULL</code> to <code>ATTACK_LOGS</code>.</td>
-        </tr>
-        <tr>
-          <td><strong>Rule 4: Composite Alternate Keys</strong></td>
-          <td>Enforce uniqueness across multi-attribute business constraints.</td>
-          <td><code>BLOCKED_IPS</code> adds <code>UNIQUE KEY uniq_org_ip(org_id, ip_address)</code>; <code>USERS</code> marks <code>email UNIQUE</code>.</td>
-        </tr>
-        <tr>
-          <td><strong>Rule 5: Derived Attributes</strong></td>
-          <td>Omitted as stored columns to eliminate update anomalies; evaluated dynamically.</td>
-          <td>Metrics such as <em>block rate %</em> and <em>avg risk score</em> are computed via SQL queries rather than stored.</td>
-        </tr>
+        <tr><td><strong>Rule 1: Strong Entities</strong></td><td>Each strong entity maps to one table with its own PK.</td><td><code>ORGS</code>, <code>USERS</code>, <code>RULES</code>, <code>ATTACK_LOGS</code>, <code>BLOCKED_IPS</code> each use <code><u>id</u></code> PK.</td></tr>
+        <tr><td><strong>Rule 2: 1:N Mandatory Link</strong></td><td>Propagate parent PK into child relation as <code>NOT NULL</code> FK.</td><td><code>org_id INT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE</code> in 4 tables.</td></tr>
+        <tr><td><strong>Rule 3: 1:N Optional Link</strong></td><td>Propagate parent PK as <em>nullable</em> FK into child relation.</td><td><code>matched_rule_id INT NULL REFERENCES rules(id) ON DELETE SET NULL</code>.</td></tr>
+        <tr><td><strong>Rule 4: Composite Keys</strong></td><td>Map business uniqueness rules to <code>UNIQUE</code> constraints.</td><td><code>UNIQUE KEY uniq_org_ip(org_id, ip_address)</code> &amp; <code>USERS(email UNIQUE)</code>.</td></tr>
+        <tr><td><strong>Rule 5: Derived Attributes</strong></td><td>Omit computed metrics to prevent update anomalies.</td><td>Block rate % and average risk score are computed dynamically via DQL.</td></tr>
       </tbody>
     </table>
 
-    <p style="margin-top: 10px;">
-      Because ThreatGate contains no <code>M:N</code> relationships or multi-valued attributes in the target
-      conceptual model, no extra associative junction tables are needed beyond the five core entities.
-    </p>
-    <div class="page-footer"><strong>12</strong> | P a g e</div>
-  </section>
-
-  <!-- ==================== PAGE 13: 3.3 RELATIONAL ALGEBRA ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-    <h2 class="sub-title" style="margin-top: 0;">3.3 Relational Algebra (Selection, Projection &amp; Set Operations)</h2>
-    <p>
-      Relational algebra provides the formal procedural foundation behind SQL DQL queries. ThreatGate uses unary
-      operators&mdash;<strong>Selection</strong> (<code>&sigma;</code> to filter tuples), <strong>Projection</strong>
-      (<code>&pi;</code> to pick attributes), and <strong>Rename</strong> (<code>&rho;</code>)&mdash;alongside binary
-      set and join operators: <strong>Union</strong> (<code>&cup;</code>), <strong>Intersection</strong> (<code>&cap;</code>),
-      <strong>Set Difference</strong> (<code>&minus;</code>), and <strong>Join</strong> (<code>&bowtie;</code>).
-    </p>
-
-    <div class="table-caption">Table 8: ThreatGate operations expressed in Relational Algebra</div>
-    <table class="acad-table">
+    <h2 class="sub-title" style="margin-top: 7px;">3.3 Relational Algebra (Selection, Projection &amp; Set Operations)</h2>
+    <p>Relational algebra defines formal procedural operations behind SQL queries: Selection (<code>&sigma;</code>), Projection (<code>&pi;</code>), Rename (<code>&rho;</code>), Join (<code>&bowtie;</code>), Union (<code>&cup;</code>), Intersection (<code>&cap;</code>), and Set Difference (<code>&minus;</code>).</p>
+    <table class="acad-table micro">
       <thead>
-        <tr><th style="width: 21%;">Operation &amp; Type</th><th style="width: 44%;">Relational Algebra Expression</th><th style="width: 35%;">Security Meaning in ThreatGate</th></tr>
+        <tr><th style="width: 20%;">Operation</th><th style="width: 45%;">Relational Algebra Expression</th><th style="width: 35%;">Security Meaning in ThreatGate</th></tr>
       </thead>
       <tbody>
-        <tr>
-          <td><strong>Selection (&sigma;)</strong><br/><span style="font-size:8.4pt;">Unary row filter</span></td>
-          <td class="ra-sym">&sigma;<sub>org_id=1 &and; action='blocked' &and; risk_score&ge;50</sub>(ATTACK_LOGS)</td>
-          <td>Retrieves only blocked HTTP exploit logs belonging to Org 1 meeting the risk threshold.</td>
-        </tr>
-        <tr>
-          <td><strong>Projection (&pi;)</strong><br/><span style="font-size:8.4pt;">Unary column filter</span></td>
-          <td class="ra-sym">&pi;<sub>id, email, role</sub>(&sigma;<sub>org_id=1</sub>(USERS))</td>
-          <td>Projects non-sensitive user fields while excluding <code>password_hash</code>.</td>
-        </tr>
-        <tr>
-          <td><strong>Rename (&rho;)</strong><br/><span style="font-size:8.4pt;">Alias relation</span></td>
-          <td class="ra-sym">&rho;<sub>ThreatenedIPs(ip)</sub>(&pi;<sub>ip_address</sub>(BLOCKED_IPS))</td>
-          <td>Renames the intermediate set of currently banned IP addresses for set arithmetic.</td>
-        </tr>
-        <tr>
-          <td><strong>Theta Join (&bowtie;<sub>&theta;</sub>)</strong><br/><span style="font-size:8.4pt;">Binary tuple pairing</span></td>
-          <td class="ra-sym">&pi;<sub>l.id, l.ip_address, r.category, r.description</sub>(ATTACK_LOGS l &bowtie;<sub>l.matched_rule_id = r.id</sub> RULES r)</td>
-          <td>Pairs each blocked attack log with the exact OWASP CRS signature that flagged it.</td>
-        </tr>
-        <tr>
-          <td><strong>Union (&cup;)</strong><br/><span style="font-size:8.4pt;">Set combination</span></td>
-          <td class="ra-sym">&pi;<sub>ip_address</sub>(&sigma;<sub>action='blocked'</sub>(ATTACK_LOGS)) &cup; &pi;<sub>ip_address</sub>(BLOCKED_IPS)</td>
-          <td>Produces the deduplicated master watchlist of all historical and actively banned IPs.</td>
-        </tr>
-        <tr>
-          <td><strong>Intersection (&cap;)</strong><br/><span style="font-size:8.4pt;">Common tuples</span></td>
-          <td class="ra-sym">&pi;<sub>ip_address</sub>(&sigma;<sub>action='blocked'</sub>(ATTACK_LOGS)) &cap; &pi;<sub>ip_address</sub>(BLOCKED_IPS)</td>
-          <td>Finds repeat offenders that both have attack logs and are presently inside the IP jail.</td>
-        </tr>
-        <tr>
-          <td><strong>Set Difference (&minus;)</strong><br/><span style="font-size:8.4pt;">MINUS / EXCEPT</span></td>
-          <td class="ra-sym">&pi;<sub>ip_address</sub>(&sigma;<sub>action='blocked'</sub>(ATTACK_LOGS)) &minus; &pi;<sub>ip_address</sub>(BLOCKED_IPS)</td>
-          <td>Identifies attacker IPs whose temporary blocks expired and are candidates for permanent ban.</td>
-        </tr>
+        <tr><td><strong>Selection (&sigma;)</strong></td><td class="ra-sym">&sigma;<sub>org_id=1 &and; action='blocked' &and; risk_score&ge;50</sub>(ATTACK_LOGS)</td><td>Filters blocked HTTP attacks for Org 1 meeting threshold.</td></tr>
+        <tr><td><strong>Projection (&pi;)</strong></td><td class="ra-sym">&pi;<sub>id, email, role</sub>(&sigma;<sub>org_id=1</sub>(USERS))</td><td>Projects user columns while omitting <code>password_hash</code>.</td></tr>
+        <tr><td><strong>Rename (&rho;)</strong></td><td class="ra-sym">&rho;<sub>JailedIPs(ip)</sub>(&pi;<sub>ip_address</sub>(BLOCKED_IPS))</td><td>Aliases active jail IPs for set arithmetic.</td></tr>
+        <tr><td><strong>Theta Join (&bowtie;<sub>&theta;</sub>)</strong></td><td class="ra-sym">&pi;<sub>l.id, l.ip_address, r.category, r.description</sub>(ATTACK_LOGS l &bowtie;<sub>l.matched_rule_id=r.id</sub> RULES r)</td><td>Pairs each attack log with its matched OWASP CRS rule.</td></tr>
+        <tr><td><strong>Union (&cup;)</strong></td><td class="ra-sym">&pi;<sub>ip_address</sub>(&sigma;<sub>action='blocked'</sub>(ATTACK_LOGS)) &cup; &pi;<sub>ip_address</sub>(BLOCKED_IPS)</td><td>Produces combined deduplicated watchlist of hostile IPs.</td></tr>
+        <tr><td><strong>Intersection (&cap;)</strong></td><td class="ra-sym">&pi;<sub>ip_address</sub>(&sigma;<sub>action='blocked'</sub>(ATTACK_LOGS)) &cap; &pi;<sub>ip_address</sub>(BLOCKED_IPS)</td><td>Finds logged attackers that remain actively jailed.</td></tr>
+        <tr><td><strong>Difference (&minus;)</strong></td><td class="ra-sym">&pi;<sub>ip_address</sub>(&sigma;<sub>action='blocked'</sub>(ATTACK_LOGS)) &minus; &pi;<sub>ip_address</sub>(BLOCKED_IPS)</td><td>Finds logged attackers whose temporary ban has expired.</td></tr>
       </tbody>
     </table>
-    <div class="page-footer"><strong>13</strong> | P a g e</div>
+    <div class="page-footer"><strong>9</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 14: 3.4 SQL DDL PART 1 (CREATE) ==================== -->
+  <!-- ==================== PAGE 10: 3.4 SQL DDL (CREATE, ALTER, DROP) ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
     <h2 class="sub-title" style="margin-top: 0;">3.4 SQL DDL Statements (CREATE, ALTER, DROP)</h2>
-    <p>
-      Data Definition Language (DDL) statements construct, alter, and remove database objects. Below are
-      the exact <code>CREATE DATABASE</code> and <code>CREATE TABLE</code> statements defining the core
-      <code>threatgate</code> schema with InnoDB foreign keys (<code>ON DELETE CASCADE</code> and
-      <code>ON DELETE SET NULL</code>).
-    </p>
+    <p>DDL statements construct, evolve, and clean up the five InnoDB tables in <code>threatgate</code>:</p>
 
-<pre class="sql-block ddl">CREATE DATABASE IF NOT EXISTS threatgate
-  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
+<pre class="sql-block ddl">CREATE DATABASE IF NOT EXISTS threatgate CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE threatgate;
 
 CREATE TABLE IF NOT EXISTS orgs (
@@ -1198,8 +1039,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(100) NOT NULL,
   role          ENUM('admin', 'viewer') NOT NULL DEFAULT 'viewer',
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_users_org FOREIGN KEY (org_id) REFERENCES orgs(id)
-    ON DELETE CASCADE
+  CONSTRAINT fk_users_org FOREIGN KEY (org_id) REFERENCES orgs(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS rules (
@@ -1211,17 +1051,10 @@ CREATE TABLE IF NOT EXISTS rules (
   is_active   BOOLEAN NOT NULL DEFAULT TRUE,
   description VARCHAR(255),
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_rules_org FOREIGN KEY (org_id) REFERENCES orgs(id)
-    ON DELETE CASCADE
-) ENGINE=InnoDB;</pre>
-    <div class="page-footer"><strong>14</strong> | P a g e</div>
-  </section>
+  CONSTRAINT fk_rules_org FOREIGN KEY (org_id) REFERENCES orgs(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
 
-  <!-- ==================== PAGE 15: 3.4 SQL DDL PART 2 (CREATE, ALTER, DROP) ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-
-<pre class="sql-block ddl" style="margin-top: 0;">CREATE TABLE IF NOT EXISTS attack_logs (
+CREATE TABLE IF NOT EXISTS attack_logs (
   id              BIGINT AUTO_INCREMENT PRIMARY KEY,
   org_id          INT NOT NULL,
   ip_address      VARCHAR(45) NOT NULL,
@@ -1248,40 +1081,21 @@ CREATE TABLE IF NOT EXISTS blocked_ips (
   expires_at  DATETIME NULL,
   CONSTRAINT fk_blocked_org FOREIGN KEY (org_id) REFERENCES orgs(id) ON DELETE CASCADE,
   UNIQUE KEY uniq_org_ip (org_id, ip_address)
-) ENGINE=InnoDB;</pre>
-
-    <h3 class="mini-title">Schema Evolution with ALTER &amp; DROP DDL Commands</h3>
-    <p>During schema maintenance or temporary log staging, <code>ALTER TABLE</code> modifies column structures in place and <code>DROP TABLE</code> safely removes obsolete temporary relations:</p>
-<pre class="sql-block ddl">-- 1. Create a temporary staging table for bulk CSV imports
-CREATE TABLE IF NOT EXISTS staging_attack_import (
-  ip_address VARCHAR(45) NOT NULL,
-  method     VARCHAR(10) NOT NULL,
-  path       VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB;
 
--- 2. ALTER: Add, widen, and subsequently drop an optional GeoIP country column
-ALTER TABLE staging_attack_import
-  ADD COLUMN geo_country CHAR(2) DEFAULT 'XX';
-
-ALTER TABLE staging_attack_import
-  MODIFY COLUMN geo_country VARCHAR(64) NOT NULL DEFAULT 'Unknown';
-
-ALTER TABLE staging_attack_import
-  DROP COLUMN geo_country;
-
--- 3. DROP: Remove staging table once import completes
-DROP TABLE IF EXISTS staging_attack_import;</pre>
-    <div class="page-footer"><strong>15</strong> | P a g e</div>
+-- ALTER &amp; DROP DDL Maintenance Example (Staging Table Evolution)
+CREATE TABLE IF NOT EXISTS staging_import (ip_address VARCHAR(45) NOT NULL, path VARCHAR(255));
+ALTER TABLE staging_import ADD COLUMN geo_country CHAR(2) DEFAULT 'XX';
+ALTER TABLE staging_import MODIFY COLUMN geo_country VARCHAR(64) NOT NULL DEFAULT 'Unknown';
+ALTER TABLE staging_import DROP COLUMN geo_country;
+DROP TABLE IF EXISTS staging_import;</pre>
+    <div class="page-footer"><strong>10</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 16: 3.5 TABLE STRUCTURES (SHOW TABLES, ORGS, USERS) ==================== -->
+  <!-- ==================== PAGE 11: 3.5 MYSQL STRUCTURES PART 1 ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-    <h2 class="sub-title" style="margin-top: 0;">3.5 Table Structures in MySQL</h2>
-    <p>
-      The following MySQL Result Grids show the live table definitions verified on MySQL 8.0.46 using
-      <code>SHOW TABLES</code> and <code>DESCRIBE</code>.
-    </p>
+    <h2 class="sub-title" style="margin-top: 0;">3.5 Table Structures in MySQL (SHOW TABLES &amp; DESCRIBE)</h2>
 
     <div class="wb-cmd">SHOW TABLES;</div>
     <div class="wb-grid narrow">
@@ -1329,14 +1143,8 @@ DROP TABLE IF EXISTS staging_attack_import;</pre>
       </table>
     </div>
     <div class="caption">Figure 5: Structure of the USERS table</div>
-    <div class="page-footer"><strong>16</strong> | P a g e</div>
-  </section>
 
-  <!-- ==================== PAGE 17: 3.5 RULES & ATTACK_LOGS ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-
-    <div class="wb-cmd" style="margin-top: 2px;">DESCRIBE rules;</div>
+    <div class="wb-cmd">DESCRIBE rules;</div>
     <div class="wb-grid">
       <div class="wb-toolbar"><span class="wb-tab">Result Grid</span><span>Filter Rows: <span class="wb-filter-box"></span></span><span>Export: &#128190; | Wrap Cell Content: IA</span></div>
       <table class="wb-table">
@@ -1354,8 +1162,14 @@ DROP TABLE IF EXISTS staging_attack_import;</pre>
       </table>
     </div>
     <div class="caption">Figure 6: Structure of the RULES table</div>
+    <div class="page-footer"><strong>11</strong> | P a g e</div>
+  </section>
 
-    <div class="wb-cmd" style="margin-top: 12px;">DESCRIBE attack_logs;</div>
+  <!-- ==================== PAGE 12: 3.5 MYSQL STRUCTURES PART 2 ==================== -->
+  <section class="page">
+    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
+
+    <div class="wb-cmd" style="margin-top: 2px;">DESCRIBE attack_logs;</div>
     <div class="wb-grid">
       <div class="wb-toolbar"><span class="wb-tab">Result Grid</span><span>Filter Rows: <span class="wb-filter-box"></span></span><span>Export: &#128190; | Wrap Cell Content: IA</span></div>
       <table class="wb-table">
@@ -1376,14 +1190,8 @@ DROP TABLE IF EXISTS staging_attack_import;</pre>
       </table>
     </div>
     <div class="caption">Figure 7: Structure of the ATTACK_LOGS table</div>
-    <div class="page-footer"><strong>17</strong> | P a g e</div>
-  </section>
 
-  <!-- ==================== PAGE 18: 3.5 BLOCKED_IPS ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-
-    <div class="wb-cmd" style="margin-top: 4px;">DESCRIBE blocked_ips;</div>
+    <div class="wb-cmd" style="margin-top: 10px;">DESCRIBE blocked_ips;</div>
     <div class="wb-grid">
       <div class="wb-toolbar"><span class="wb-tab">Result Grid</span><span>Filter Rows: <span class="wb-filter-box"></span></span><span>Export: &#128190; | Wrap Cell Content: IA</span></div>
       <table class="wb-table">
@@ -1399,88 +1207,36 @@ DROP TABLE IF EXISTS staging_attack_import;</pre>
       </table>
     </div>
     <div class="caption">Figure 8: Structure of the BLOCKED_IPS table</div>
-    <div class="page-footer"><strong>18</strong> | P a g e</div>
+    <div class="page-footer"><strong>12</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 19: 4. USE CASES (4.1 - 4.2) ==================== -->
+  <!-- ==================== PAGE 13: 4.1 - 4.2 ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
     <h1 class="section-title">4. Use Cases (DML, DQL, Joins, Subqueries, Set Ops, DCL &amp; Views)</h1>
-    <p>
-      Each use case presents a realistic WAF operational problem statement alongside its executable SQL query
-      and observed MySQL output, covering DML, DQL, aggregates, all join types, nested subqueries, set
-      operations, DCL permissions, and SQL views.
-    </p>
 
     <div class="use-case">
-      <h2 class="sub-title">4.1 Create Organization Tenant (DML: INSERT)</h2>
-      <p><strong>Problem Statement:</strong> Register a new organization tenant workspace in the database.</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">INSERT INTO orgs (name)
-VALUES ('Acme FinTech');
-
-SELECT id, name, created_at
-FROM orgs
-ORDER BY id ASC;</pre>
-      <div class="uc-label">Output:</div>
-      <table class="out-table">
-        <thead><tr><th>id</th><th>name</th><th>created_at</th></tr></thead>
-        <tbody>
-          <tr><td>1</td><td>Demo Org</td><td>2026-11-25 15:43:07</td></tr>
-          <tr><td>2</td><td>Acme FinTech</td><td>2026-12-15 16:30:12</td></tr>
-        </tbody>
-      </table>
-      <div class="caption">Figure 9: Output of Create Organization Tenant</div>
-    </div>
-
-    <div class="use-case">
-      <h2 class="sub-title">4.2 User Registration &ndash; Viewer Account (DML: INSERT)</h2>
-      <p><strong>Problem Statement:</strong> Register a new read-only viewer account linked to an existing organization.</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">INSERT INTO users (org_id, email, password_hash, role)
+      <h2 class="sub-title">4.1 Create Organization Tenant &amp; Register Viewer User (DML: INSERT)</h2>
+      <p><strong>Problem Statement:</strong> Provision a new tenant workspace and register a viewer user linked via <code>org_id</code>.</p>
+<pre class="sql-block">INSERT INTO orgs (name) VALUES ('Acme FinTech');
+INSERT INTO users (org_id, email, password_hash, role)
 VALUES (1, 'analyst@threatgate.dev', '&lt;salted_sha256_hash&gt;', 'viewer');
 
-SELECT id, org_id, email, role, created_at
-FROM users
-WHERE email = 'analyst@threatgate.dev';</pre>
-      <div class="uc-label">Output:</div>
+SELECT id, org_id, email, role, created_at FROM users WHERE email = 'analyst@threatgate.dev';</pre>
       <table class="out-table wide">
         <thead><tr><th>id</th><th>org_id</th><th>email</th><th>role</th><th>created_at</th></tr></thead>
         <tbody><tr><td>3</td><td>1</td><td>analyst@threatgate.dev</td><td>viewer</td><td>2026-12-15 16:31:05</td></tr></tbody>
       </table>
-      <div class="caption">Figure 10: Output of User Registration (Viewer Account)</div>
+      <div class="caption">Figure 9: Output of Tenant &amp; User Registration</div>
     </div>
-    <div class="page-footer"><strong>19</strong> | P a g e</div>
-  </section>
 
-  <!-- ==================== PAGE 20: 4.3 - 4.4 ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-
-    <div class="use-case">
-      <h2 class="sub-title" style="margin-top: 0;">4.3 User Login Authentication (DQL: SELECT, WHERE)</h2>
-      <p><strong>Problem Statement:</strong> Fetch a user&rsquo;s stored password hash and role using the email entered at sign-in.</p>
-      <div class="uc-label">SQL Query:</div>
+    <div class="use-case" style="margin-top: 8px;">
+      <h2 class="sub-title">4.2 User Login Authentication &amp; Role Directory (DQL: SELECT, WHERE, ORDER BY)</h2>
+      <p><strong>Problem Statement:</strong> Verify credentials during sign-in and display an organization&rsquo;s users sorted by privilege role.</p>
 <pre class="sql-block">SELECT id, org_id, email, LEFT(password_hash, 24) AS hash_preview, role
-FROM users
-WHERE email = 'admin@threatgate.dev';</pre>
-      <div class="uc-label">Output:</div>
-      <table class="out-table wide">
-        <thead><tr><th>id</th><th>org_id</th><th>email</th><th>hash_preview</th><th>role</th></tr></thead>
-        <tbody><tr><td>1</td><td>1</td><td>admin@threatgate.dev</td><td>b0EPQN3jE4nk1/97eYGXPQ==</td><td>admin</td></tr></tbody>
-      </table>
-      <div class="caption">Figure 11: Output of User Login Authentication</div>
-    </div>
+FROM users WHERE email = 'admin@threatgate.dev';
 
-    <div class="use-case" style="margin-top: 14px;">
-      <h2 class="sub-title">4.4 View Users by Organization and Role (DQL: ORDER BY)</h2>
-      <p><strong>Problem Statement:</strong> List all registered accounts belonging to an organization sorted by privilege role and email.</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">SELECT id, email, role, created_at
-FROM users
-WHERE org_id = 1
-ORDER BY role ASC, email ASC;</pre>
-      <div class="uc-label">Output:</div>
+SELECT id, email, role, created_at FROM users WHERE org_id = 1 ORDER BY role ASC, email ASC;</pre>
       <table class="out-table wide">
         <thead><tr><th>id</th><th>email</th><th>role</th><th>created_at</th></tr></thead>
         <tbody>
@@ -1489,146 +1245,69 @@ ORDER BY role ASC, email ASC;</pre>
           <tr><td>2</td><td>viewer@threatgate.dev</td><td>viewer</td><td>2026-11-25 15:43:07</td></tr>
         </tbody>
       </table>
-      <div class="caption">Figure 12: Output of View Users by Organization and Role</div>
+      <div class="caption">Figure 10: Output of User Directory Sorted by Role</div>
     </div>
-    <div class="page-footer"><strong>20</strong> | P a g e</div>
+    <div class="page-footer"><strong>13</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 21: 4.5 - 4.6 ==================== -->
+  <!-- ==================== PAGE 14: 4.3 - 4.4 ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
 
     <div class="use-case">
-      <h2 class="sub-title" style="margin-top: 0;">4.5 Add Custom OWASP Detection Rule (DML: INSERT)</h2>
-      <p><strong>Problem Statement:</strong> Insert a custom regular-expression rule to detect SQL stacked queries with high severity weight.</p>
-      <div class="uc-label">SQL Query:</div>
+      <h2 class="sub-title" style="margin-top: 0;">4.3 Add &amp; Prioritize OWASP CRS Rules (DML: INSERT &amp; DQL: ORDER BY)</h2>
+      <p><strong>Problem Statement:</strong> Insert a custom SQLi rule and list highest-weight active rules evaluated by the WAF engine.</p>
 <pre class="sql-block">INSERT INTO rules (org_id, category, pattern, weight, is_active, description)
 VALUES (1, 'sqli', ';\\s*drop\\s+(?:table|database)', 85, TRUE,
-        'Custom rule: Block stacked DROP TABLE/DATABASE commands');
+        'Custom rule: Block stacked DROP TABLE commands');
 
-SELECT id, category, weight, is_active, description
-FROM rules
-WHERE org_id = 1 AND category = 'sqli'
-ORDER BY id DESC LIMIT 2;</pre>
-      <div class="uc-label">Output:</div>
+SELECT id, category, weight, is_active, LEFT(description, 50) AS description
+FROM rules WHERE org_id = 1 AND is_active = TRUE ORDER BY weight DESC, id ASC LIMIT 5;</pre>
       <table class="out-table wide">
         <thead><tr><th>id</th><th>category</th><th>weight</th><th>is_active</th><th>description</th></tr></thead>
         <tbody>
-          <tr><td>43</td><td>sqli</td><td>85</td><td>1</td><td>Custom rule: Block stacked DROP TABLE/DATABASE commands</td></tr>
-          <tr><td>29</td><td>sqli</td><td>75</td><td>1</td><td>[CRS 942290] SQL HAVING/ORDER BY enumeration or xp_cmdshell</td></tr>
+          <tr><td>5</td><td>sqli</td><td>85</td><td>1</td><td>[CRS 942260] Stacked SQL query - ; DROP TABLE</td></tr>
+          <tr><td>19</td><td>path_traversal</td><td>85</td><td>1</td><td>[CRS 930110] OS restricted files - /etc/passwd</td></tr>
+          <tr><td>23</td><td>other</td><td>85</td><td>1</td><td>[CRS 932100] Unix OS command injection (; cat)</td></tr>
+          <tr><td>24</td><td>other</td><td>85</td><td>1</td><td>[CRS 932110] Windows cmd / PowerShell injection</td></tr>
+          <tr><td>1</td><td>sqli</td><td>80</td><td>1</td><td>[CRS 942200] UNION SELECT - appends query</td></tr>
         </tbody>
       </table>
-      <div class="caption">Figure 13: Output of Add Custom OWASP Detection Rule</div>
+      <div class="caption">Figure 11: Output of Active Detection Rules Prioritized by Weight</div>
     </div>
 
-    <div class="use-case" style="margin-top: 10px;">
-      <h2 class="sub-title">4.6 List Active Detection Rules by Weight (DQL: ORDER BY)</h2>
-      <p><strong>Problem Statement:</strong> Retrieve the highest-priority active firewall rules evaluated first by the inspection engine.</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">SELECT id, category, weight, is_active, LEFT(description, 52) AS description
-FROM rules
-WHERE org_id = 1 AND is_active = TRUE
-ORDER BY weight DESC, id ASC LIMIT 6;</pre>
-      <div class="uc-label">Output:</div>
-      <table class="out-table wide">
-        <thead><tr><th>id</th><th>category</th><th>weight</th><th>is_active</th><th>description</th></tr></thead>
-        <tbody>
-          <tr><td>5</td><td>sqli</td><td>85</td><td>1</td><td>[CRS 942260] Stacked SQL query - ; DROP TABLE / DELETE</td></tr>
-          <tr><td>19</td><td>path_traversal</td><td>85</td><td>1</td><td>[CRS 930110] OS restricted files - /etc/passwd, win.ini</td></tr>
-          <tr><td>23</td><td>other</td><td>85</td><td>1</td><td>[CRS 932100] Unix OS command injection (; cat, | whoami)</td></tr>
-          <tr><td>24</td><td>other</td><td>85</td><td>1</td><td>[CRS 932110] Windows cmd / PowerShell command injection</td></tr>
-          <tr><td>1</td><td>sqli</td><td>80</td><td>1</td><td>[CRS 942200] UNION SELECT - appends attacker query</td></tr>
-          <tr><td>6</td><td>sqli</td><td>80</td><td>1</td><td>[CRS 942270] Time-based blind SQLi - SLEEP()/BENCHMARK()</td></tr>
-        </tbody>
-      </table>
-      <div class="caption">Figure 14: Output of List Active Detection Rules by Weight</div>
-    </div>
-    <div class="page-footer"><strong>21</strong> | P a g e</div>
-  </section>
-
-  <!-- ==================== PAGE 22: 4.7 - 4.8 ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-
-    <div class="use-case">
-      <h2 class="sub-title" style="margin-top: 0;">4.7 Update Rule Weight and Active Status (DML: UPDATE)</h2>
-      <p><strong>Problem Statement:</strong> Tune a detection rule&rsquo;s risk weight and temporarily toggle its active state without deleting it.</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">UPDATE rules
-SET weight = 90, is_active = FALSE
-WHERE id = 43 AND org_id = 1;
-
-SELECT id, category, weight, is_active, description
-FROM rules
-WHERE id = 43 AND org_id = 1;</pre>
-      <div class="uc-label">Output:</div>
-      <table class="out-table wide">
-        <thead><tr><th>id</th><th>category</th><th>weight</th><th>is_active</th><th>description</th></tr></thead>
-        <tbody><tr><td>43</td><td>sqli</td><td>90</td><td>0</td><td>Custom rule: Block stacked DROP TABLE/DATABASE commands</td></tr></tbody>
-      </table>
-      <div class="caption">Figure 15: Output of Update Rule Weight and Active Status</div>
-    </div>
-
-    <div class="use-case" style="margin-top: 14px;">
-      <h2 class="sub-title">4.8 Delete a Custom Detection Rule (DML: DELETE)</h2>
-      <p><strong>Problem Statement:</strong> Remove an obsolete custom rule from an organization while verifying remaining active rules.</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">DELETE FROM rules
-WHERE id = 43 AND org_id = 1;
+    <div class="use-case" style="margin-top: 8px;">
+      <h2 class="sub-title">4.4 Update Rule Weight &amp; Delete Custom Rule (DML: UPDATE &amp; DELETE)</h2>
+      <p><strong>Problem Statement:</strong> Tune a rule&rsquo;s weight/active toggle, then delete obsolete custom rules while verifying active counts.</p>
+<pre class="sql-block">UPDATE rules SET weight = 90, is_active = FALSE WHERE id = 43 AND org_id = 1;
+DELETE FROM rules WHERE id = 43 AND org_id = 1;
 
 SELECT COUNT(*) AS remaining_rules,
        SUM(CASE WHEN is_active = TRUE THEN 1 ELSE 0 END) AS active_rules
-FROM rules
-WHERE org_id = 1;</pre>
-      <div class="uc-label">Output:</div>
+FROM rules WHERE org_id = 1;</pre>
       <table class="out-table">
         <thead><tr><th>remaining_rules</th><th>active_rules</th></tr></thead>
         <tbody><tr><td>33</td><td>33</td></tr></tbody>
       </table>
-      <div class="caption">Figure 16: Output of Delete a Custom Detection Rule</div>
+      <div class="caption">Figure 12: Output After UPDATE and DELETE Operations on RULES</div>
     </div>
-    <div class="page-footer"><strong>22</strong> | P a g e</div>
+    <div class="page-footer"><strong>14</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 23: 4.9 - 4.10 ==================== -->
+  <!-- ==================== PAGE 15: 4.5 - 4.6 ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
 
     <div class="use-case">
-      <h2 class="sub-title" style="margin-top: 0;">4.9 Log Inspected HTTP Request Decision (DML: INSERT)</h2>
-      <p><strong>Problem Statement:</strong> Record both blocked exploit attempts and benign allowed traffic into the firewall audit log.</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">INSERT INTO attack_logs
-  (org_id, ip_address, method, path, category, risk_score, action, matched_rule_id, user_agent)
-VALUES
-  (1, '198.51.100.23', 'GET', '/api/users?id=1%20UNION%20SELECT%201,2',
-   'sqli', 100, 'blocked', 1, 'sqlmap/1.8'),
-  (1, '203.0.113.17', 'GET', '/api/orders?page=2',
-   'none', 0, 'allowed', NULL, 'Mozilla/5.0');
+      <h2 class="sub-title" style="margin-top: 0;">4.5 Log HTTP Decisions &amp; Paginate Live Blocked Feed (INSERT, LIMIT/OFFSET)</h2>
+      <p><strong>Problem Statement:</strong> Record both blocked exploit payloads and normal allowed requests, then paginate recent blocks.</p>
+<pre class="sql-block">INSERT INTO attack_logs (org_id, ip_address, method, path, category, risk_score, action, matched_rule_id)
+VALUES (1, '198.51.100.23', 'GET', '/api/users?id=1%20UNION%20SELECT', 'sqli', 100, 'blocked', 1),
+       (1, '203.0.113.17',  'GET', '/api/orders?page=2', 'none', 0, 'allowed', NULL);
 
-SELECT ip_address, method, LEFT(path, 36) AS path_short, category, risk_score, action
-FROM attack_logs ORDER BY id DESC LIMIT 2;</pre>
-      <div class="uc-label">Output:</div>
-      <table class="out-table wide">
-        <thead><tr><th>ip_address</th><th>method</th><th>path_short</th><th>category</th><th>risk_score</th><th>action</th></tr></thead>
-        <tbody>
-          <tr><td>198.51.100.23</td><td>GET</td><td>/api/users?id=1%20UNION%20SELECT%201</td><td>sqli</td><td>100</td><td>blocked</td></tr>
-          <tr><td>203.0.113.17</td><td>GET</td><td>/api/orders?page=2</td><td>none</td><td>0</td><td>allowed</td></tr>
-        </tbody>
-      </table>
-      <div class="caption">Figure 17: Output of Log Inspected HTTP Request Decision</div>
-    </div>
-
-    <div class="use-case" style="margin-top: 10px;">
-      <h2 class="sub-title">4.10 Live Feed: Filter &amp; Paginate Blocked Requests (DQL: LIMIT)</h2>
-      <p><strong>Problem Statement:</strong> Fetch the most recent blocked HTTP requests for an organization using filtering and pagination.</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">SELECT id, ip_address, method, path, category, risk_score, action, created_at
-FROM attack_logs
-WHERE org_id = 1 AND action = 'blocked'
-ORDER BY created_at DESC, id DESC
-LIMIT 5 OFFSET 0;</pre>
-      <div class="uc-label">Output:</div>
+SELECT id, ip_address, method, path, category, risk_score, action, created_at
+FROM attack_logs WHERE org_id = 1 AND action = 'blocked'
+ORDER BY created_at DESC, id DESC LIMIT 4 OFFSET 0;</pre>
       <table class="out-table wide">
         <thead><tr><th>id</th><th>ip_address</th><th>method</th><th>path</th><th>category</th><th>risk_score</th><th>action</th><th>created_at</th></tr></thead>
         <tbody>
@@ -1636,31 +1315,21 @@ LIMIT 5 OFFSET 0;</pre>
           <tr><td>32094</td><td>192.0.2.88</td><td>GET</td><td>/api/dashboard</td><td>brute_force</td><td>100</td><td>blocked</td><td>2026-12-15 16:20:43</td></tr>
           <tr><td>32093</td><td>198.51.100.88</td><td>GET</td><td>/api/dashboard</td><td>brute_force</td><td>100</td><td>blocked</td><td>2026-12-15 16:20:43</td></tr>
           <tr><td>32092</td><td>198.51.100.77</td><td>GET</td><td>/api/dashboard</td><td>brute_force</td><td>100</td><td>blocked</td><td>2026-12-15 16:20:43</td></tr>
-          <tr><td>32091</td><td>192.0.2.99</td><td>GET</td><td>/api/dashboard</td><td>brute_force</td><td>100</td><td>blocked</td><td>2026-12-15 16:20:43</td></tr>
         </tbody>
       </table>
-      <div class="caption">Figure 18: Output of Live Feed: Filter and Paginate Blocked Requests</div>
+      <div class="caption">Figure 13: Output of Paginated Live Blocked Request Feed</div>
     </div>
-    <div class="page-footer"><strong>23</strong> | P a g e</div>
-  </section>
 
-  <!-- ==================== PAGE 24: 4.11 - 4.12 ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
+    <div class="use-case" style="margin-top: 8px;">
+      <h2 class="sub-title">4.6 Category Breakdown &amp; Dashboard Block Rate (Aggregates &amp; GROUP BY)</h2>
+      <p><strong>Problem Statement:</strong> Compute category-wise attack counts, average risk scores, and overall organization block rate percentage.</p>
+<pre class="sql-block">SELECT category, COUNT(*) AS total_hits, ROUND(AVG(risk_score), 2) AS avg_risk, MAX(risk_score) AS max_risk
+FROM attack_logs WHERE org_id = 1 GROUP BY category ORDER BY total_hits DESC;
 
-    <div class="use-case">
-      <h2 class="sub-title" style="margin-top: 0;">4.11 Attack Analytics: Breakdown by Category &amp; Risk (GROUP BY)</h2>
-      <p><strong>Problem Statement:</strong> Group request logs by threat category and calculate count, average risk, and maximum risk.</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">SELECT category,
-       COUNT(*) AS total_hits,
-       ROUND(AVG(risk_score), 2) AS avg_risk,
-       MAX(risk_score) AS max_risk
-FROM attack_logs
-WHERE org_id = 1
-GROUP BY category
-ORDER BY total_hits DESC;</pre>
-      <div class="uc-label">Output:</div>
+SELECT COUNT(*) AS total_requests,
+       SUM(CASE WHEN action = 'blocked' THEN 1 ELSE 0 END) AS blocked_requests,
+       ROUND(SUM(CASE WHEN action = 'blocked' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS block_rate_pct
+FROM attack_logs WHERE org_id = 1;</pre>
       <table class="out-table">
         <thead><tr><th>category</th><th>total_hits</th><th>avg_risk</th><th>max_risk</th></tr></thead>
         <tbody>
@@ -1671,48 +1340,24 @@ ORDER BY total_hits DESC;</pre>
           <tr><td>brute_force</td><td>1973</td><td>95.39</td><td>100</td></tr>
         </tbody>
       </table>
-      <div class="caption">Figure 19: Output of Attack Analytics: Breakdown by Category and Risk</div>
+      <div class="caption">Figure 14: Live Category Breakdown (Total: 32,095 requests, 16,955 blocked = 52.83%)</div>
     </div>
-
-    <div class="use-case" style="margin-top: 12px;">
-      <h2 class="sub-title">4.12 Dashboard Metrics: Total Traffic &amp; Block Rate Percentage</h2>
-      <p><strong>Problem Statement:</strong> Compute overall inspected traffic volume, blocked count, allowed count, and block rate percentage.</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">SELECT COUNT(*) AS total_requests,
-       SUM(CASE WHEN action = 'blocked' THEN 1 ELSE 0 END) AS blocked_requests,
-       SUM(CASE WHEN action = 'allowed' THEN 1 ELSE 0 END) AS allowed_requests,
-       ROUND(
-         SUM(CASE WHEN action = 'blocked' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2
-       ) AS block_rate_pct
-FROM attack_logs
-WHERE org_id = 1;</pre>
-      <div class="uc-label">Output:</div>
-      <table class="out-table wide">
-        <thead><tr><th>total_requests</th><th>blocked_requests</th><th>allowed_requests</th><th>block_rate_pct</th></tr></thead>
-        <tbody><tr><td>32095</td><td>16955</td><td>15140</td><td>52.83</td></tr></tbody>
-      </table>
-      <div class="caption">Figure 20: Output of Dashboard Metrics: Total Traffic and Block Rate Percentage</div>
-    </div>
-    <div class="page-footer"><strong>24</strong> | P a g e</div>
+    <div class="page-footer"><strong>15</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 25: 4.13 - 4.14 ==================== -->
+  <!-- ==================== PAGE 16: 4.7 - 4.8 ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
 
     <div class="use-case">
-      <h2 class="sub-title" style="margin-top: 0;">4.13 Top Malicious Source IPs (GROUP BY &amp; HAVING)</h2>
-      <p><strong>Problem Statement:</strong> Identify source IP addresses exceeding 1,000 blocked requests and compute their average risk score.</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">SELECT ip_address,
-       COUNT(*) AS blocked_count,
-       ROUND(AVG(risk_score), 2) AS avg_risk
+      <h2 class="sub-title" style="margin-top: 0;">4.7 Top Malicious Source IPs (GROUP BY &amp; HAVING)</h2>
+      <p><strong>Problem Statement:</strong> Identify persistent attacker IP addresses exceeding 1,000 blocked requests along with mean risk score.</p>
+<pre class="sql-block">SELECT ip_address, COUNT(*) AS blocked_count, ROUND(AVG(risk_score), 2) AS avg_risk
 FROM attack_logs
 WHERE org_id = 1 AND action = 'blocked'
 GROUP BY ip_address
 HAVING blocked_count &gt;= 1000
 ORDER BY blocked_count DESC LIMIT 5;</pre>
-      <div class="uc-label">Output:</div>
       <table class="out-table">
         <thead><tr><th>ip_address</th><th>blocked_count</th><th>avg_risk</th></tr></thead>
         <tbody>
@@ -1723,71 +1368,46 @@ ORDER BY blocked_count DESC LIMIT 5;</pre>
           <tr><td>203.0.113.99</td><td>2778</td><td>93.75</td></tr>
         </tbody>
       </table>
-      <div class="caption">Figure 21: Output of Top Malicious Source IPs</div>
+      <div class="caption">Figure 15: Output of Top Offending Source IPs (HAVING Filter)</div>
     </div>
 
     <div class="use-case" style="margin-top: 8px;">
-      <h2 class="sub-title">4.14 Block Malicious IP Address (Upsert: Manual &amp; Timed Ban)</h2>
-      <p><strong>Problem Statement:</strong> Insert both an auto-expiring 5-minute ban and a permanent manual block (<code>expires_at = NULL</code>).</p>
-      <div class="uc-label">SQL Query:</div>
+      <h2 class="sub-title">4.8 Block Malicious IPs (UPSERT) &amp; Purge Expired Bans (DELETE)</h2>
+      <p><strong>Problem Statement:</strong> Upsert auto-expiring and permanent (<code>NULL</code>) bans, delete expired entries, and list active jailed IPs.</p>
 <pre class="sql-block">INSERT INTO blocked_ips (org_id, ip_address, reason, expires_at)
-VALUES
-  (1, '198.51.100.23', 'Rate-limit strike threshold exceeded',
-   DATE_ADD(NOW(), INTERVAL 5 MINUTE)),
-  (1, '203.0.113.7',   'Manual admin block: Repeated SQLi probes', NULL)
-ON DUPLICATE KEY UPDATE
-  reason = VALUES(reason), blocked_at = CURRENT_TIMESTAMP, expires_at = VALUES(expires_at);</pre>
-      <div class="uc-label">Output:</div>
+VALUES (1, '198.51.100.23', 'Rate-limit strike exceeded', DATE_ADD(NOW(), INTERVAL 5 MINUTE)),
+       (1, '203.0.113.7',   'Manual admin block: SQLi probes', NULL)
+ON DUPLICATE KEY UPDATE reason = VALUES(reason), expires_at = VALUES(expires_at);
+
+DELETE FROM blocked_ips WHERE org_id = 1 AND expires_at IS NOT NULL AND expires_at &lt;= NOW();
+
+SELECT id, ip_address, reason, COALESCE(CAST(expires_at AS CHAR), 'Permanent') AS ban_expiry
+FROM blocked_ips WHERE org_id = 1 AND (expires_at IS NULL OR expires_at &gt; NOW());</pre>
       <table class="out-table wide">
-        <thead><tr><th>id</th><th>org_id</th><th>ip_address</th><th>reason</th><th>expires_at</th></tr></thead>
+        <thead><tr><th>id</th><th>ip_address</th><th>reason</th><th>ban_expiry</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>1</td><td>198.51.100.23</td><td>Rate-limit strike threshold exceeded</td><td>2026-12-15 16:40:10</td></tr>
-          <tr><td>2</td><td>1</td><td>203.0.113.7</td><td>Manual admin block: Repeated SQLi probes</td><td><span class="null-text">NULL</span></td></tr>
+          <tr><td>2</td><td>203.0.113.7</td><td>Manual admin block: SQLi probes</td><td>Permanent</td></tr>
+          <tr><td>1</td><td>198.51.100.23</td><td>Rate-limit strike exceeded</td><td>2026-12-15 16:40:10</td></tr>
         </tbody>
       </table>
-      <div class="caption">Figure 22: Output of Block Malicious IP Address</div>
+      <div class="caption">Figure 16: Output of Active Blocked IPs After Expired Ban Cleanup</div>
     </div>
-    <div class="page-footer"><strong>25</strong> | P a g e</div>
+    <div class="page-footer"><strong>16</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 26: 4.15 - 4.16 ==================== -->
+  <!-- ==================== PAGE 17: 4.9 - 4.10 (INNER & LEFT JOIN) ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
 
     <div class="use-case">
-      <h2 class="sub-title" style="margin-top: 0;">4.15 View Active Blocked IPs &amp; Purge Expired Bans</h2>
-      <p><strong>Problem Statement:</strong> Delete expired temporary blocks and list active bans with human-readable expiry status.</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">DELETE FROM blocked_ips
-WHERE org_id = 1 AND expires_at IS NOT NULL AND expires_at &lt;= NOW();
-
-SELECT id, ip_address, reason, blocked_at,
-       COALESCE(CAST(expires_at AS CHAR), 'Permanent') AS ban_expiry
-FROM blocked_ips
-WHERE org_id = 1 AND (expires_at IS NULL OR expires_at &gt; NOW())
-ORDER BY blocked_at DESC;</pre>
-      <div class="uc-label">Output:</div>
-      <table class="out-table wide">
-        <thead><tr><th>id</th><th>ip_address</th><th>reason</th><th>blocked_at</th><th>ban_expiry</th></tr></thead>
-        <tbody>
-          <tr><td>2</td><td>203.0.113.7</td><td>Manual admin block: Repeated SQLi probes</td><td>2026-12-15 16:35:10</td><td>Permanent</td></tr>
-          <tr><td>1</td><td>198.51.100.23</td><td>Rate-limit strike threshold exceeded</td><td>2026-12-15 16:35:10</td><td>2026-12-15 16:40:10</td></tr>
-        </tbody>
-      </table>
-      <div class="caption">Figure 23: Output of View Active Blocked IPs and Purge Expired Bans</div>
-    </div>
-
-    <div class="use-case" style="margin-top: 8px;">
-      <h2 class="sub-title">4.16 Correlate Attack Logs with Matched Rules (INNER JOIN)</h2>
-      <p><strong>Problem Statement:</strong> Join attack logs with detection rules to explain the exact OWASP CRS signature behind each block.</p>
-      <div class="uc-label">SQL Query:</div>
+      <h2 class="sub-title" style="margin-top: 0;">4.9 Correlate Attack Logs with Matched Rules (INNER JOIN)</h2>
+      <p><strong>Problem Statement:</strong> Join attack logs with detection rules to retrieve the exact OWASP CRS description behind each blocked request.</p>
 <pre class="sql-block">SELECT l.id AS log_id, l.ip_address, l.category, l.risk_score,
        r.id AS rule_id, LEFT(r.description, 52) AS matched_rule
 FROM attack_logs l
 INNER JOIN rules r ON l.matched_rule_id = r.id
 WHERE l.org_id = 1 AND l.action = 'blocked'
 ORDER BY l.id DESC LIMIT 5;</pre>
-      <div class="uc-label">Output:</div>
       <table class="out-table wide">
         <thead><tr><th>log_id</th><th>ip_address</th><th>category</th><th>risk_score</th><th>rule_id</th><th>matched_rule</th></tr></thead>
         <tbody>
@@ -1798,19 +1418,12 @@ ORDER BY l.id DESC LIMIT 5;</pre>
           <tr><td>32069</td><td>192.0.2.21</td><td>sqli</td><td>60</td><td>9</td><td>[CRS 942130] Weak SQL signal - SELECT ... FROM</td></tr>
         </tbody>
       </table>
-      <div class="caption">Figure 24: Output of Correlate Attack Logs with Matched Rules (INNER JOIN)</div>
+      <div class="caption">Figure 17: Output of INNER JOIN Between ATTACK_LOGS and RULES</div>
     </div>
-    <div class="page-footer"><strong>26</strong> | P a g e</div>
-  </section>
 
-  <!-- ==================== PAGE 27: 4.17 - 4.18 (LEFT, RIGHT & FULL JOINS) ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-
-    <div class="use-case">
-      <h2 class="sub-title" style="margin-top: 0;">4.17 Organization Security Summary (Multi-Table LEFT JOIN)</h2>
-      <p><strong>Problem Statement:</strong> Combine tenant, user, rule, and active block tables using <code>LEFT JOIN</code> so empty tenants still appear.</p>
-      <div class="uc-label">SQL Query:</div>
+    <div class="use-case" style="margin-top: 8px;">
+      <h2 class="sub-title">4.10 Organization Security Dashboard Summary (Multi-Table LEFT JOIN)</h2>
+      <p><strong>Problem Statement:</strong> Summarize users, active rules, and active IP bans per organization using <code>LEFT JOIN</code> so empty tenants remain visible.</p>
 <pre class="sql-block">SELECT o.id, o.name, COUNT(DISTINCT u.id) AS total_users,
        COUNT(DISTINCT r.id) AS active_rules, COUNT(DISTINCT b.id) AS blocked_ips
 FROM orgs o
@@ -1818,7 +1431,6 @@ LEFT JOIN users u ON u.org_id = o.id
 LEFT JOIN rules r ON r.org_id = o.id AND r.is_active = TRUE
 LEFT JOIN blocked_ips b ON b.org_id = o.id AND (b.expires_at IS NULL OR b.expires_at &gt; NOW())
 GROUP BY o.id, o.name ORDER BY o.id ASC;</pre>
-      <div class="uc-label">Output:</div>
       <table class="out-table wide">
         <thead><tr><th>id</th><th>name</th><th>total_users</th><th>active_rules</th><th>blocked_ips</th></tr></thead>
         <tbody>
@@ -1826,27 +1438,27 @@ GROUP BY o.id, o.name ORDER BY o.id ASC;</pre>
           <tr><td>2</td><td>Acme FinTech</td><td>0</td><td>0</td><td>0</td></tr>
         </tbody>
       </table>
-      <div class="caption">Figure 25: Output of Organization Security Summary (LEFT JOIN)</div>
+      <div class="caption">Figure 18: Output of Multi-Table LEFT JOIN Dashboard Summary</div>
     </div>
+    <div class="page-footer"><strong>17</strong> | P a g e</div>
+  </section>
 
-    <div class="use-case" style="margin-top: 8px;">
-      <h2 class="sub-title">4.18 Rule Coverage Analysis (RIGHT JOIN &amp; FULL OUTER JOIN Emulation)</h2>
-      <p><strong>Problem Statement:</strong> Count attack hits per CRS rule using <code>RIGHT JOIN</code> (retaining zero-hit rules), and emulate <code>FULL OUTER JOIN</code> in MySQL via <code>LEFT JOIN UNION RIGHT JOIN</code>.</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">-- (a) RIGHT JOIN preserves every rule even with zero matches
+  <!-- ==================== PAGE 18: 4.11 - 4.12 (RIGHT/FULL JOIN & SUBQUERIES) ==================== -->
+  <section class="page">
+    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
+
+    <div class="use-case">
+      <h2 class="sub-title" style="margin-top: 0;">4.11 Rule Hit Coverage (RIGHT JOIN &amp; Emulated FULL OUTER JOIN)</h2>
+      <p><strong>Problem Statement:</strong> Count hits per rule retaining zero-hit rules via <code>RIGHT JOIN</code>, and emulate <code>FULL OUTER JOIN</code> via <code>LEFT JOIN UNION RIGHT JOIN</code>.</p>
+<pre class="sql-block">-- (a) RIGHT JOIN preserves every rule including zero-match signatures
 SELECT r.id AS rule_id, r.category, COUNT(l.id) AS hit_count
-FROM attack_logs l
-RIGHT JOIN rules r ON l.matched_rule_id = r.id
-WHERE r.org_id = 1
-GROUP BY r.id, r.category ORDER BY hit_count DESC LIMIT 5;
+FROM attack_logs l RIGHT JOIN rules r ON l.matched_rule_id = r.id
+WHERE r.org_id = 1 GROUP BY r.id, r.category ORDER BY hit_count DESC LIMIT 5;
 
 -- (b) FULL OUTER JOIN emulation in MySQL 8.0
-SELECT r.id AS rule_id, l.id AS log_id
-  FROM rules r LEFT JOIN attack_logs l ON l.matched_rule_id = r.id
+SELECT r.id AS rule_id, l.id AS log_id FROM rules r LEFT JOIN attack_logs l ON l.matched_rule_id = r.id
 UNION
-SELECT r.id AS rule_id, l.id AS log_id
-  FROM rules r RIGHT JOIN attack_logs l ON l.matched_rule_id = r.id;</pre>
-      <div class="uc-label">Output (RIGHT JOIN Query):</div>
+SELECT r.id AS rule_id, l.id AS log_id FROM rules r RIGHT JOIN attack_logs l ON l.matched_rule_id = r.id;</pre>
       <table class="out-table">
         <thead><tr><th>rule_id</th><th>category</th><th>hit_count</th></tr></thead>
         <tbody>
@@ -1857,29 +1469,19 @@ SELECT r.id AS rule_id, l.id AS log_id
           <tr><td>1</td><td>sqli</td><td>204</td></tr>
         </tbody>
       </table>
-      <div class="caption">Figure 26: Output of Rule Coverage Analysis (RIGHT JOIN)</div>
+      <div class="caption">Figure 19: Output of RIGHT JOIN Rule Coverage Analysis</div>
     </div>
-    <div class="page-footer"><strong>27</strong> | P a g e</div>
-  </section>
 
-  <!-- ==================== PAGE 28: 4.19 - 4.20 (SUBQUERIES & SET OPERATIONS) ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-
-    <div class="use-case">
-      <h2 class="sub-title" style="margin-top: 0;">4.19 High-Risk Anomaly Detection (Nested Queries &amp; Subqueries)</h2>
-      <p><strong>Problem Statement:</strong> Find blocked requests whose risk score exceeds the tenant&rsquo;s average blocked risk score and verify ban existence using a correlated <code>EXISTS</code> subquery.</p>
-      <div class="uc-label">SQL Query:</div>
+    <div class="use-case" style="margin-top: 6px;">
+      <h2 class="sub-title">4.12 High-Risk Anomaly Detection (Nested &amp; Correlated EXISTS Subqueries)</h2>
+      <p><strong>Problem Statement:</strong> Retrieve blocked logs exceeding the tenant&rsquo;s mean risk score and verify ban presence with a correlated <code>EXISTS</code> subquery.</p>
 <pre class="sql-block">SELECT l.id, l.ip_address, l.category, l.risk_score,
        EXISTS(SELECT 1 FROM blocked_ips b
               WHERE b.org_id = l.org_id AND b.ip_address = l.ip_address) AS is_banned
 FROM attack_logs l
 WHERE l.org_id = 1 AND l.action = 'blocked'
-  AND l.risk_score &gt; (
-    SELECT AVG(risk_score) FROM attack_logs WHERE org_id = 1 AND action = 'blocked'
-  )
+  AND l.risk_score &gt; (SELECT AVG(risk_score) FROM attack_logs WHERE org_id = 1 AND action = 'blocked')
 ORDER BY l.id DESC LIMIT 4;</pre>
-      <div class="uc-label">Output:</div>
       <table class="out-table wide">
         <thead><tr><th>id</th><th>ip_address</th><th>category</th><th>risk_score</th><th>is_banned</th></tr></thead>
         <tbody>
@@ -1889,19 +1491,23 @@ ORDER BY l.id DESC LIMIT 4;</pre>
           <tr><td>32092</td><td>198.51.100.77</td><td>brute_force</td><td>100</td><td>0</td></tr>
         </tbody>
       </table>
-      <div class="caption">Figure 27: Output of Nested Scalar &amp; Correlated EXISTS Subquery</div>
+      <div class="caption">Figure 20: Output of Scalar and Correlated EXISTS Subquery</div>
     </div>
+    <div class="page-footer"><strong>18</strong> | P a g e</div>
+  </section>
 
-    <div class="use-case" style="margin-top: 8px;">
-      <h2 class="sub-title">4.20 Attacker IP Reconciliation (Set Operations: UNION, INTERSECT, EXCEPT)</h2>
-      <p><strong>Problem Statement:</strong> Compare blocked IPs in <code>attack_logs</code> with active jail entries in <code>blocked_ips</code> using SQL set operations (MySQL 8.0 native <code>UNION</code>, <code>INTERSECT</code>, and <code>EXCEPT</code>/<code>MINUS</code>).</p>
-      <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">-- UNION: combined watchlist | INTERSECT: active jailed attackers | EXCEPT: unjailed attackers
+  <!-- ==================== PAGE 19: 4.13 - 4.14 (SET OPS & DCL) ==================== -->
+  <section class="page">
+    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
+
+    <div class="use-case">
+      <h2 class="sub-title" style="margin-top: 0;">4.13 Attacker IP Reconciliation (Set Ops: UNION, INTERSECT, EXCEPT / MINUS)</h2>
+      <p><strong>Problem Statement:</strong> Reconcile blocked IPs from audit logs against active entries in <code>blocked_ips</code> using native MySQL 8.0 set operations.</p>
+<pre class="sql-block">-- UNION merges sets | INTERSECT finds common jailed IPs | EXCEPT (MINUS) finds unjailed attackers
 SELECT ip_address FROM attack_logs WHERE org_id = 1 AND action = 'blocked'
 EXCEPT
 SELECT ip_address FROM blocked_ips WHERE org_id = 1
 LIMIT 5;</pre>
-      <div class="uc-label">Output (EXCEPT Set Operation):</div>
       <table class="out-table">
         <thead><tr><th>ip_address</th></tr></thead>
         <tbody>
@@ -1912,25 +1518,17 @@ LIMIT 5;</pre>
           <tr><td>203.0.113.7</td></tr>
         </tbody>
       </table>
-      <div class="caption">Figure 28: Output of Set Difference (EXCEPT / MINUS) in MySQL 8.0</div>
+      <div class="caption">Figure 21: Output of Set Difference (EXCEPT / MINUS) Query</div>
     </div>
-    <div class="page-footer"><strong>28</strong> | P a g e</div>
-  </section>
 
-  <!-- ==================== PAGE 29: 4.21 - 4.22 (DCL & VIEWS) ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-
-    <div class="use-case">
-      <h2 class="sub-title" style="margin-top: 0;">4.21 Least-Privilege Access Control (DCL: GRANT &amp; REVOKE)</h2>
-      <p><strong>Problem Statement:</strong> Provision a dedicated MySQL service account restricted to reading tables and appending logs, then revoke destructive delete rights.</p>
-      <div class="uc-label">SQL Query:</div>
+    <div class="use-case" style="margin-top: 10px;">
+      <h2 class="sub-title">4.14 Least-Privilege Database Access Control (DCL: GRANT &amp; REVOKE)</h2>
+      <p><strong>Problem Statement:</strong> Provision a dedicated viewer database account with read-only access plus log append privileges, then revoke modification/delete privileges.</p>
 <pre class="sql-block">CREATE USER IF NOT EXISTS 'tg_viewer'@'localhost' IDENTIFIED BY 'ViewerPass!2026';
 GRANT SELECT ON threatgate.* TO 'tg_viewer'@'localhost';
 GRANT INSERT, UPDATE ON threatgate.attack_logs TO 'tg_viewer'@'localhost';
 REVOKE UPDATE, DELETE ON threatgate.attack_logs FROM 'tg_viewer'@'localhost';
 SHOW GRANTS FOR 'tg_viewer'@'localhost';</pre>
-      <div class="uc-label">Output:</div>
       <table class="out-table wide">
         <thead><tr><th>Grants for tg_viewer@localhost</th></tr></thead>
         <tbody>
@@ -1939,23 +1537,44 @@ SHOW GRANTS FOR 'tg_viewer'@'localhost';</pre>
           <tr><td>GRANT INSERT ON `threatgate`.`attack_logs` TO `tg_viewer`@`localhost`</td></tr>
         </tbody>
       </table>
-      <div class="caption">Figure 29: Output of DCL GRANT and REVOKE Verification</div>
+      <div class="caption">Figure 22: Output of SHOW GRANTS Verification After GRANT and REVOKE</div>
     </div>
+    <div class="page-footer"><strong>19</strong> | P a g e</div>
+  </section>
 
-    <div class="use-case" style="margin-top: 8px;">
-      <h2 class="sub-title">4.22 Security Views &amp; Operations on Views</h2>
-      <p><strong>Problem Statement:</strong> Create an updatable view for active CRS rules and a read-only aggregate view for organization summaries, then query, update via view, and drop the temporary view.</p>
+  <!-- ==================== PAGE 20: 4.15 VIEWS & VIEW OPERATIONS ==================== -->
+  <section class="page">
+    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
+
+    <div class="use-case">
+      <h2 class="sub-title" style="margin-top: 0;">4.15 Security Views &amp; Operations on Views</h2>
+      <p>
+        <strong>Introduction to Views:</strong> A SQL <code>VIEW</code> is a stored virtual relation defined by a
+        <code>SELECT</code> query that exposes logical external-level schemas without duplicating physical data.
+        Single-table views without aggregates (like <code>v_active_rules</code>) support direct <code>SELECT</code>,
+        <code>INSERT</code>, and <code>UPDATE</code> operations, whereas grouped views (<code>v_category_summary</code>)
+        serve as read-only analytical dashboards.
+      </p>
+      <p><strong>Problem Statement:</strong> Create an updatable rule view and an aggregate analytics view, update rule weight through the view, query the dashboard view, and drop both views cleanly.</p>
       <div class="uc-label">SQL Query:</div>
-<pre class="sql-block">CREATE OR REPLACE VIEW v_active_rules AS
-  SELECT id, org_id, category, weight, description FROM rules WHERE is_active = TRUE;
+<pre class="sql-block">-- 1. Create single-table updatable view
+CREATE OR REPLACE VIEW v_active_rules AS
+  SELECT id, org_id, category, weight, description
+  FROM rules
+  WHERE is_active = TRUE;
 
-UPDATE v_active_rules SET weight = 90 WHERE id = 5;   -- Updatable single-table view
+-- 2. Update underlying table safely through the view
+UPDATE v_active_rules SET weight = 90 WHERE id = 5;
 
+-- 3. Create aggregate read-only dashboard view
 CREATE OR REPLACE VIEW v_category_summary AS
   SELECT category, COUNT(*) AS hits, ROUND(AVG(risk_score), 2) AS avg_risk
-  FROM attack_logs WHERE org_id = 1 GROUP BY category;
+  FROM attack_logs
+  WHERE org_id = 1
+  GROUP BY category;
 
-SELECT * FROM v_category_summary ORDER BY hits DESC LIMIT 3;
+-- 4. Query &amp; drop views
+SELECT * FROM v_category_summary ORDER BY hits DESC;
 DROP VIEW IF EXISTS v_active_rules, v_category_summary;</pre>
       <div class="uc-label">Output (v_category_summary):</div>
       <table class="out-table">
@@ -1964,74 +1583,44 @@ DROP VIEW IF EXISTS v_active_rules, v_category_summary;</pre>
           <tr><td>none</td><td>14867</td><td>0.01</td></tr>
           <tr><td>path_traversal</td><td>7026</td><td>98.58</td></tr>
           <tr><td>sqli</td><td>4525</td><td>73.61</td></tr>
+          <tr><td>xss</td><td>3704</td><td>99.01</td></tr>
+          <tr><td>brute_force</td><td>1973</td><td>95.39</td></tr>
         </tbody>
       </table>
-      <div class="caption">Figure 30: Output of View Query Before DROP VIEW</div>
+      <div class="caption">Figure 23: Output of Security Summary View Before DROP VIEW</div>
     </div>
-    <div class="page-footer"><strong>29</strong> | P a g e</div>
+    <div class="page-footer"><strong>20</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 30: 5. FUNCTIONAL DEPENDENCIES & NORMALIZATION ==================== -->
+  <!-- ==================== PAGE 21: 5. FUNCTIONAL DEPENDENCIES & NORMALIZATION (ALL IN 1 PAGE) ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
     <h1 class="section-title">5. Functional Dependencies &amp; Normalization (1NF to BCNF)</h1>
 
-    <h2 class="sub-title">5.1 Functional Dependencies in ThreatGate</h2>
+    <h2 class="sub-title">5.1 Functional Dependencies &amp; 5.2 Normalization Mini Exercise</h2>
     <p>
-      A functional dependency <code>X &rarr; Y</code> states that the value of attribute set <code>X</code> uniquely
-      determines <code>Y</code>. The canonical FDs governing ThreatGate&rsquo;s five relations are:
+      Canonical FDs across ThreatGate: <code>ORGS: {id}&rarr;{name, created_at}</code>;
+      <code>USERS: {id}&rarr;{org_id, email, password_hash, role}</code> and <code>{email}&rarr;{id, role}</code>;
+      <code>RULES: {id}&rarr;{org_id, category, pattern, weight}</code>;
+      <code>ATTACK_LOGS: {id}&rarr;{org_id, ip_address, action, risk_score, matched_rule_id}</code>;
+      <code>BLOCKED_IPS: {id}&rarr;{org_id, ip_address, expires_at}</code> and <code>{org_id, ip_address}&rarr;{id, reason}</code>.
     </p>
-    <ul class="bullet-list">
-      <li><strong>ORGS:</strong> <code>{id} &rarr; {name, created_at}</code></li>
-      <li><strong>USERS:</strong> <code>{id} &rarr; {org_id, email, password_hash, role, created_at}</code>; <code>{email} &rarr; {id, org_id, password_hash, role, created_at}</code></li>
-      <li><strong>RULES:</strong> <code>{id} &rarr; {org_id, category, pattern, weight, is_active, description, created_at}</code></li>
-      <li><strong>ATTACK_LOGS:</strong> <code>{id} &rarr; {org_id, ip_address, method, path, category, risk_score, action, matched_rule_id, user_agent, created_at}</code></li>
-      <li><strong>BLOCKED_IPS:</strong> <code>{id} &rarr; {org_id, ip_address, reason, blocked_at, expires_at}</code>; <code>{org_id, ip_address} &rarr; {id, reason, blocked_at, expires_at}</code></li>
-    </ul>
-
-    <h2 class="sub-title">5.2 Normalization Mini Exercise (UNF &rarr; 1NF &rarr; 2NF &rarr; 3NF &rarr; BCNF)</h2>
-    <p>Consider a monolithic raw firewall export relation containing repeating groups and redundant tenant/rule metadata:</p>
     <div class="norm-box">
-      <strong>UNF Relation:</strong> <code>RAW_WAF_AUDIT(<u>log_id</u>, org_id, org_name, ip_address, method, path, matched_rule_ids_csv, rule_id, rule_category, rule_weight, admin_email, admin_role)</code>
+      <strong>UNF Raw Relation:</strong> <code>RAW_WAF_AUDIT(<u>log_id</u>, org_id, org_name, ip_address, method, path, matched_rules_csv, rule_id, rule_category, rule_weight, admin_email, admin_role)</code>
     </div>
-    <ol class="num-list">
-      <li><strong>First Normal Form (1NF &ndash; Atomic Domains):</strong> Eliminate the comma-separated repeating list <code>matched_rule_ids_csv</code> by allowing only one atomic <code>matched_rule_id</code> per log row (or separate rule tuples), ensuring every cell holds a single scalar value and choosing candidate keys.</li>
-      <li><strong>Second Normal Form (2NF &ndash; No Partial Dependencies):</strong> Suppose the intermediate audit key is composite <code>(log_id, rule_id)</code>. Attributes like <code>ip_address, method, path, org_id</code> depend only on <code>log_id</code> (partial dependency), and <code>rule_category, rule_weight</code> depend only on <code>rule_id</code>. Splitting into <code>ATTACK_LOGS(<u>log_id</u>, org_id, ip_address, method, path, matched_rule_id)</code> and <code>RULES(<u>rule_id</u>, category, weight, pattern)</code> removes all partial dependencies.</li>
-      <li><strong>Third Normal Form (3NF &ndash; No Transitive Dependencies):</strong> In <code>log_id &rarr; org_id &rarr; org_name</code> and <code>(org_id, ip_address)</code> vs user details <code>user_id &rarr; org_id</code>, <code>org_name</code> is transitively dependent on the primary key. Extracting <code>ORGS(<u>id</u>, name, created_at)</code> and <code>USERS(<u>id</u>, org_id, email, role)</code> ensures every non-prime attribute depends solely on the key, the whole key, and nothing but the key.</li>
-      <li><strong>Boyce-Codd Normal Form (BCNF &ndash; Determinant Must Be a Superkey):</strong> Across all five resulting tables, every non-trivial FD <code>X &rarr; Y</code> has a superkey on the left-hand side: <code>id</code> in all tables, <code>email</code> in <code>USERS</code>, and <code>(org_id, ip_address)</code> in <code>BLOCKED_IPS</code>. Thus ThreatGate satisfies strict BCNF with zero insertion, update, or deletion anomalies.</li>
+    <ol class="num-list" style="font-size: 9.2pt;">
+      <li><strong>1NF (Atomic Values):</strong> Remove repeating comma-separated <code>matched_rules_csv</code> so each log tuple carries at most one atomic <code>matched_rule_id</code>.</li>
+      <li><strong>2NF (No Partial Dependencies):</strong> On composite intermediate key <code>(log_id, rule_id)</code>, separate <code>ATTACK_LOGS(<u>log_id</u>, org_id, ip_address, method, path, matched_rule_id)</code> from <code>RULES(<u>rule_id</u>, org_id, category, weight, pattern)</code> so every attribute depends on the whole PK.</li>
+      <li><strong>3NF (No Transitive Dependencies):</strong> Since <code>log_id &rarr; org_id &rarr; org_name</code> is transitive, extract <code>ORGS(<u>id</u>, name)</code> and <code>USERS(<u>id</u>, org_id, email, role)</code> so non-prime attributes depend strictly on the PK.</li>
+      <li><strong>BCNF (Every Determinant Is a Superkey):</strong> Across all 5 decomposed relations, every non-trivial FD <code>X &rarr; Y</code> has a superkey on the LHS (<code>id</code>, <code>email</code>, or <code>(org_id, ip_address)</code>), eliminating insertion, update, and deletion anomalies.</li>
     </ol>
-    <div class="page-footer"><strong>30</strong> | P a g e</div>
-  </section>
 
-  <!-- ==================== PAGE 31: 5.3 DECOMPOSITION PROPERTIES ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-
-    <h2 class="sub-title" style="margin-top: 0;">5.3 Decomposition Properties: Lossless Join &amp; Dependency Preservation</h2>
+    <h2 class="sub-title">5.3 Decomposition Properties: Lossless Join &amp; Dependency Preservation</h2>
     <p>
-      Splitting a monolithic relation into smaller normalized tables is only sound if we can reconstruct the
-      exact original facts without generating spurious tuples (<strong>Lossless Join</strong>) and enforce every
-      business constraint locally without expensive cross-table checks (<strong>Dependency Preservation</strong>).
+      <strong>Lossless Join Proof:</strong> Joining <code>ORGS</code> with child tables shares <code>org_id = ORGS.id</code>, and <code>org_id &rarr; ORGS(name, created_at)</code> holds via PK uniqueness (zero spurious rows). Joining <code>RULES &bowtie; ATTACK_LOGS</code> on <code>matched_rule_id = RULES.id</code> similarly satisfies <code>(R<sub>1</sub> &cap; R<sub>2</sub>) &rarr; R<sub>1</sub></code>.
     </p>
-
-    <h3 class="mini-title">1. Mathematical Proof of Lossless-Join Decomposition</h3>
-    <p>
-      A binary decomposition of <code>R</code> into <code>R<sub>1</sub></code> and <code>R<sub>2</sub></code> is
-      lossless if <code>(R<sub>1</sub> &cap; R<sub>2</sub>) &rarr; R<sub>1</sub></code> OR
-      <code>(R<sub>1</sub> &cap; R<sub>2</sub>) &rarr; R<sub>2</sub></code> holds in <code>F<sup>+</sup></code>:
-    </p>
-    <ul class="bullet-list">
-      <li><code>ORGS &bowtie; ATTACK_LOGS</code>: Common attribute is <code>org_id</code> (<code>ORGS.id</code>). Since <code>org_id &rarr; ORGS(name, created_at)</code> holds via primary key uniqueness, joining <code>ORGS</code> and <code>ATTACK_LOGS</code> produces zero spurious rows.</li>
-      <li><code>ORGS &bowtie; USERS</code>, <code>ORGS &bowtie; RULES</code>, and <code>ORGS &bowtie; BLOCKED_IPS</code>: Each pair shares parent PK <code>id = org_id</code>, which uniquely identifies <code>ORGS</code> tuples &rArr; <strong>guaranteed lossless</strong>.</li>
-      <li><code>RULES &bowtie; ATTACK_LOGS</code>: When matched (<code>matched_rule_id IS NOT NULL</code>), common attribute <code>rule_id = RULES.id</code> uniquely determines every attribute in <code>RULES</code> &rArr; <strong>lossless join</strong>.</li>
-    </ul>
-
-    <h3 class="mini-title">2. Proof of Dependency Preservation</h3>
-    <div class="table-caption">Table 9: Dependency preservation across ThreatGate decomposed relations</div>
-    <table class="acad-table">
-      <thead>
-        <tr><th style="width: 24%;">Relation</th><th style="width: 44%;">Functional Dependencies Verified Locally</th><th style="width: 32%;">Enforcing SQL Constraint</th></tr>
-      </thead>
+    <table class="acad-table micro">
+      <thead><tr><th style="width: 22%;">Relation</th><th style="width: 46%;">FDs Preserved Locally (F<sub>i</sub>)</th><th style="width: 32%;">Enforcing Constraint</th></tr></thead>
       <tbody>
         <tr><td><code>ORGS</code></td><td><code>id &rarr; name, created_at</code></td><td><code>PRIMARY KEY (id)</code></td></tr>
         <tr><td><code>USERS</code></td><td><code>id &rarr; all</code>; <code>email &rarr; org_id, role, password_hash</code></td><td><code>PRIMARY KEY (id)</code>, <code>UNIQUE (email)</code></td></tr>
@@ -2040,132 +1629,103 @@ DROP VIEW IF EXISTS v_active_rules, v_category_summary;</pre>
         <tr><td><code>BLOCKED_IPS</code></td><td><code>id &rarr; all</code>; <code>(org_id, ip_address) &rarr; reason, blocked_at, expires_at</code></td><td><code>PRIMARY KEY (id)</code>, <code>UNIQUE (org_id, ip_address)</code></td></tr>
       </tbody>
     </table>
-    <p style="margin-top: 6px;">
-      Because <code>(F<sub>1</sub> &cup; F<sub>2</sub> &cup; F<sub>3</sub> &cup; F<sub>4</sub> &cup; F<sub>5</sub>)<sup>+</sup> = F<sup>+</sup></code>,
-      100% of functional dependencies are preserved inside individual relations.
-    </p>
-    <div class="page-footer"><strong>31</strong> | P a g e</div>
+    <div class="caption">Table 9: Dependency preservation proof &mdash; <code>(F<sub>1</sub> &cup; &hellip; &cup; F<sub>5</sub>)<sup>+</sup> = F<sup>+</sup></code></div>
+    <div class="page-footer"><strong>21</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 32: 6. FILE STRUCTURES & INDEXING ==================== -->
+  <!-- ==================== PAGE 22: 6. FILE STRUCTURES, INDEXING & HASHING ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
     <h1 class="section-title">6. File Structures, Record Formats, Indexing &amp; Hashing</h1>
 
-    <h2 class="sub-title">6.1 File Structures and InnoDB Record Formats</h2>
+    <h2 class="sub-title">6.1 File Structures &amp; InnoDB Record Formats</h2>
     <p>
-      Under MySQL 8.0 InnoDB, each table is persisted in its own <code>.ibd</code> tablespace file divided into
-      fixed <strong>16 KB pages</strong> grouped into extents. Records use InnoDB&rsquo;s <strong>Dynamic / Compact</strong>
-      row format combining <em>fixed-length fields</em> (<code>BIGINT</code> 8B <code>id</code>, <code>INT</code> 4B
-      <code>org_id</code>/<code>risk_score</code>, <code>DATETIME</code> 5B) with <em>variable-length headers</em>
-      for <code>VARCHAR(45)</code>, <code>VARCHAR(2048)</code> (<code>path</code>), and <code>TEXT</code> (<code>pattern</code>).
-      Oversized strings store a 20-byte pointer inline and spill data cleanly to off-page overflow blocks, keeping
-      hot heap/index pages dense in RAM.
+      Each MySQL 8.0 InnoDB table resides in an <code>.ibd</code> tablespace divided into fixed <strong>16 KB pages</strong>.
+      Records use InnoDB&rsquo;s <strong>Dynamic/Compact</strong> row format combining fixed-length fields (<code>BIGINT</code> 8B
+      <code>id</code>, <code>INT</code> 4B <code>org_id</code>, <code>DATETIME</code> 5B) with variable-length headers for
+      <code>VARCHAR(45)</code>, <code>VARCHAR(2048)</code> (<code>path</code>), and <code>TEXT</code> (<code>pattern</code>); oversized
+      values store a 20-byte pointer inline and overflow cleanly to external pages.
     </p>
 
-    <h2 class="sub-title">6.2 Indexing Concepts: Primary, Clustered &amp; Secondary Indexes</h2>
-    <ul class="bullet-list">
-      <li><strong>Clustered Primary Index (<code>PRIMARY</code>):</strong> In InnoDB, table rows are physically ordered on disk inside the B+Tree leaf nodes sorted by the primary key (<code>id</code>). Sequential writes to <code>attack_logs</code> append cleanly at the rightmost leaf page without random page splits.</li>
-      <li><strong>Composite Secondary Index (<code>idx_logs_org_created</code>):</strong> Indexed on <code>(org_id, created_at)</code>; leaf nodes store the key pair plus the row&rsquo;s clustered <code>id</code> pointer to power tenant-isolated paginated feeds.</li>
-      <li><strong>Non-Unique &amp; Unique Secondary Indexes:</strong> <code>idx_logs_ip(ip_address)</code> accelerates per-IP threat hunting, while <code>uniq_org_ip(org_id, ip_address)</code> on <code>blocked_ips</code> guarantees O(log N) duplicate checks during IP banning.</li>
-    </ul>
-
-    <div class="wb-cmd">SHOW INDEX FROM attack_logs;</div>
+    <h2 class="sub-title">6.2 Primary, Clustered &amp; Secondary Indexes (SHOW INDEX)</h2>
+    <p>
+      <strong>Clustered Primary Index:</strong> Rows in <code>attack_logs</code> are stored inside B+Tree leaf nodes physically ordered by PK <code>id</code>.
+      <strong>Secondary Indexes:</strong> Composite index <code>idx_logs_org_created(org_id, created_at)</code> powers fast paginated dashboards, <code>idx_logs_ip</code> filters by source IP, and unique index <code>uniq_org_ip</code> blocks duplicate jail entries.
+    </p>
     <div class="wb-grid">
-      <div class="wb-toolbar"><span class="wb-tab">Result Grid</span><span>Filter Rows: <span class="wb-filter-box"></span></span><span>Export: &#128190; | Wrap Cell Content: IA</span></div>
+      <div class="wb-toolbar"><span class="wb-tab">SHOW INDEX FROM attack_logs;</span><span>Storage Engine: InnoDB B+Tree</span></div>
       <table class="wb-table">
-        <thead><tr><th class="gutter"></th><th>Table</th><th>Non_unique</th><th>Key_name</th><th>Seq_in_index</th><th>Column_name</th><th>Cardinality</th><th>Index_type</th></tr></thead>
+        <thead><tr><th class="gutter"></th><th>Key_name</th><th>Non_unique</th><th>Seq</th><th>Column_name</th><th>Cardinality</th><th>Index_type</th></tr></thead>
         <tbody>
-          <tr><td class="gutter">&#9654;</td><td>attack_logs</td><td>0</td><td>PRIMARY</td><td>1</td><td>id</td><td>28739</td><td>BTREE</td></tr>
-          <tr><td class="gutter"></td><td>attack_logs</td><td>1</td><td>fk_logs_rule</td><td>1</td><td>matched_rule_id</td><td>17</td><td>BTREE</td></tr>
-          <tr><td class="gutter"></td><td>attack_logs</td><td>1</td><td>idx_logs_org_created</td><td>1</td><td>org_id</td><td>1</td><td>BTREE</td></tr>
-          <tr><td class="gutter"></td><td>attack_logs</td><td>1</td><td>idx_logs_org_created</td><td>2</td><td>created_at</td><td>1320</td><td>BTREE</td></tr>
-          <tr><td class="gutter"></td><td>attack_logs</td><td>1</td><td>idx_logs_ip</td><td>1</td><td>ip_address</td><td>57</td><td>BTREE</td></tr>
+          <tr><td class="gutter">&#9654;</td><td>PRIMARY</td><td>0</td><td>1</td><td>id</td><td>28739</td><td>BTREE</td></tr>
+          <tr><td class="gutter"></td><td>fk_logs_rule</td><td>1</td><td>1</td><td>matched_rule_id</td><td>17</td><td>BTREE</td></tr>
+          <tr><td class="gutter"></td><td>idx_logs_org_created</td><td>1</td><td>1</td><td>org_id</td><td>1</td><td>BTREE</td></tr>
+          <tr><td class="gutter"></td><td>idx_logs_org_created</td><td>1</td><td>2</td><td>created_at</td><td>1320</td><td>BTREE</td></tr>
+          <tr><td class="gutter"></td><td>idx_logs_ip</td><td>1</td><td>1</td><td>ip_address</td><td>57</td><td>BTREE</td></tr>
         </tbody>
       </table>
     </div>
-    <div class="caption">Figure 31: Live indexes on ATTACK_LOGS retrieved via SHOW INDEX</div>
-    <div class="page-footer"><strong>32</strong> | P a g e</div>
-  </section>
+    <div class="caption">Figure 24: Live indexes on ATTACK_LOGS via SHOW INDEX</div>
 
-  <!-- ==================== PAGE 33: 6.3 BTREE, HASHING & EXPLAIN ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-
-    <h2 class="sub-title" style="margin-top: 0;">6.3 B-Tree / B+Tree Basics, Hashing &amp; Query Execution Plan</h2>
+    <h2 class="sub-title">6.3 B-Tree / B+Tree Basics, Hashing &amp; EXPLAIN Query Plan</h2>
     <p>
-      <strong>B-Tree &amp; B+Tree Indexes:</strong> MySQL InnoDB indexes are balanced multi-way <strong>B+Trees</strong>
-      where internal nodes hold only routing keys and all row pointers (or full rows in the clustered primary
-      index) reside in doubly-linked leaf nodes. Because tree height stays tiny (typically 3 levels even for
-      millions of rows), both equality lookups (<code>WHERE org_id = 1</code>) and sorted range scans
-      (<code>ORDER BY created_at DESC LIMIT 5</code>) complete in microseconds without sorting on disk.
+      <strong>B+Tree vs. Hashing:</strong> Balanced B+Trees keep internal routing height shallow (~3 levels for millions of rows) with doubly-linked leaves for <i>O(log N)</i> equality and range scans. Hashing achieves <i>O(1)</i> point lookups via <code>h(k)</code> but cannot execute range/sort predicates; InnoDB builds an in-memory <strong>Adaptive Hash Index</strong> automatically over hot B+Tree leaf pages.
     </p>
-    <p>
-      <strong>Hashing &amp; Adaptive Hash Index:</strong> Static/dynamic hashing maps keys directly to buckets via
-      <code>h(k)</code> for <i>O(1)</i> exact-match lookups (ideal for point lookups like IP bans in memory or email
-      hashes), though hash structures cannot evaluate range predicates (<code>&gt;</code>, <code>BETWEEN</code>,
-      <code>ORDER BY</code>). InnoDB automatically builds an in-memory <strong>Adaptive Hash Index</strong> over
-      frequently queried B+Tree leaf pages to capture both B+Tree range flexibility and <i>O(1)</i> equality speed.
-    </p>
-
-    <div class="wb-cmd" style="margin-top: 4px;">EXPLAIN SELECT id, ip_address, category, risk_score<br/>FROM attack_logs WHERE org_id = 1 AND created_at &gt;= '2026-12-15 00:00:00'<br/>ORDER BY created_at DESC LIMIT 5;</div>
-    <table class="out-table wide" style="margin-top: 6px;">
-      <thead>
-        <tr><th>id</th><th>select_type</th><th>table</th><th>type</th><th>possible_keys</th><th>key</th><th>key_len</th><th>rows</th><th>Extra</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>1</td><td>SIMPLE</td><td>attack_logs</td><td>range</td><td>idx_logs_org_created</td><td>idx_logs_org_created</td><td>9</td><td>507</td><td>Using index condition; Backward index scan</td></tr>
-      </tbody>
+<pre class="sql-block">EXPLAIN SELECT id, ip_address, category, risk_score
+FROM attack_logs WHERE org_id = 1 AND created_at &gt;= '2026-12-15 00:00:00'
+ORDER BY created_at DESC LIMIT 5;</pre>
+    <table class="out-table wide">
+      <thead><tr><th>id</th><th>select_type</th><th>table</th><th>type</th><th>possible_keys</th><th>key</th><th>key_len</th><th>rows</th><th>Extra</th></tr></thead>
+      <tbody><tr><td>1</td><td>SIMPLE</td><td>attack_logs</td><td>range</td><td>idx_logs_org_created</td><td>idx_logs_org_created</td><td>9</td><td>507</td><td>Using index condition; Backward index scan</td></tr></tbody>
     </table>
-    <div class="caption">Figure 32: MySQL 8.0 EXPLAIN verifying B+Tree Backward index scan via idx_logs_org_created</div>
-
-    <div class="summary-box">
-      <strong>Query Plan Analysis:</strong> Instead of scanning all ~32,095 rows (<code>type = ALL</code>), the MySQL
-      optimizer selects composite B+Tree index <code>idx_logs_org_created</code> (<code>type = range</code>, inspecting
-      at most <code>507</code> rows) and performs a reverse leaf-chain traversal (<code>Backward index scan</code>) to
-      satisfy <code>ORDER BY created_at DESC LIMIT 5</code> with zero filesort overhead.
-    </div>
-    <div class="page-footer"><strong>33</strong> | P a g e</div>
+    <div class="caption">Figure 25: Live MySQL EXPLAIN showing Backward B+Tree index scan (507 rows, zero filesort)</div>
+    <div class="page-footer"><strong>22</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 34: 7. MYSQL STORED PROGRAMS & FUNCTIONS ==================== -->
+  <!-- ==================== PAGE 23: 7.1 - 7.3 MYSQL BLOCKS, FUNCTION & PROCEDURE ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
     <h1 class="section-title">7. Advanced MySQL Programming &amp; Transactions (ACID)</h1>
 
-    <h2 class="sub-title">7.1 Stored Program Block Structure, Variables, Scope &amp; Control Flow</h2>
+    <h2 class="sub-title">7.1 Stored Program Structure, Variables, Scope &amp; Control Flow</h2>
     <p>
-      MySQL stored routines encapsulate reusable server-side logic inside compound <code>BEGIN ... END</code> blocks
-      using a custom statement delimiter (<code>DELIMITER $$</code>). Within a block, developers declare strictly
-      typed <strong>local variables</strong> (<code>DECLARE v_name TYPE DEFAULT val;</code>, scoped strictly to the
-      enclosing <code>BEGIN...END</code> block) vs. session-wide <strong>user variables</strong> (<code>@msg</code>).
-      Execution flow is governed by <code>IF ... ELSEIF ... ELSE ... END IF</code>, <code>CASE ... WHEN</code>,
-      <code>WHILE ... DO</code>, and labeled <code>LOOP ... LEAVE</code> constructs.
+      MySQL stored programs wrap server-side SQL inside compound <code>BEGIN ... END</code> blocks using custom delimiters (<code>DELIMITER $$</code>). Block-scoped <strong>local variables</strong> (<code>DECLARE v_x TYPE DEFAULT ...</code>) stay isolated inside their block, whereas session <strong>user variables</strong> (<code>@msg</code>) persist across calls; flow control uses <code>IF/ELSEIF/ELSE</code>, <code>CASE</code>, <code>WHILE</code>, and labeled <code>LOOP/LEAVE</code>.
     </p>
 
-    <h2 class="sub-title">7.2 Stored Functions in MySQL (fn_risk_severity)</h2>
-    <p><strong>Problem Statement:</strong> Create a deterministic MySQL function translating numeric WAF risk scores into human severity tiers using control-flow branching.</p>
+    <h2 class="sub-title">7.2 Stored Function (fn_risk_severity) &amp; 7.3 Stored Procedure (IN/OUT Parameters)</h2>
 <pre class="sql-block">DELIMITER $$
-CREATE FUNCTION fn_risk_severity(p_score INT)
-RETURNS VARCHAR(20)
-DETERMINISTIC
+CREATE FUNCTION fn_risk_severity(p_score INT) RETURNS VARCHAR(20) DETERMINISTIC
 BEGIN
   DECLARE v_label VARCHAR(20);
-  IF p_score &gt;= 90 THEN
-    SET v_label = 'CRITICAL';
-  ELSEIF p_score &gt;= 70 THEN
-    SET v_label = 'HIGH';
-  ELSEIF p_score &gt;= 40 THEN
-    SET v_label = 'MEDIUM';
-  ELSE
-    SET v_label = 'LOW';
+  IF p_score &gt;= 90 THEN SET v_label = 'CRITICAL';
+  ELSEIF p_score &gt;= 70 THEN SET v_label = 'HIGH';
+  ELSEIF p_score &gt;= 40 THEN SET v_label = 'MEDIUM';
+  ELSE SET v_label = 'LOW';
   END IF;
   RETURN v_label;
+END$$
+
+CREATE PROCEDURE sp_block_high_risk_ip(
+  IN p_org_id INT, IN p_ip VARCHAR(45), IN p_minutes INT, OUT p_status VARCHAR(100)
+)
+BEGIN
+  DECLARE v_expiry DATETIME;
+  IF p_minutes &gt; 0 THEN
+    SET v_expiry = DATE_ADD(NOW(), INTERVAL p_minutes MINUTE);
+    SET p_status = CONCAT('Temporary block applied until ', v_expiry);
+  ELSE
+    SET v_expiry = NULL;
+    SET p_status = 'Permanent manual block applied';
+  END IF;
+  INSERT INTO blocked_ips (org_id, ip_address, reason, expires_at)
+  VALUES (p_org_id, p_ip, 'Blocked via sp_block_high_risk_ip', v_expiry)
+  ON DUPLICATE KEY UPDATE reason = VALUES(reason), expires_at = VALUES(expires_at);
 END$$
 DELIMITER ;
 
 SELECT id, category, risk_score, fn_risk_severity(risk_score) AS severity
-FROM attack_logs WHERE org_id = 1 AND id IN (32073, 32071, 32069, 32084) ORDER BY id DESC;</pre>
+FROM attack_logs WHERE org_id = 1 AND id IN (32084, 32073, 32071, 32069) ORDER BY id DESC;
+CALL sp_block_high_risk_ip(1, '198.51.100.23', 15, @msg); SELECT @msg AS procedure_status;</pre>
     <table class="out-table">
       <thead><tr><th>id</th><th>category</th><th>risk_score</th><th>severity</th></tr></thead>
       <tbody>
@@ -2175,110 +1735,39 @@ FROM attack_logs WHERE org_id = 1 AND id IN (32073, 32071, 32069, 32084) ORDER B
         <tr><td>32069</td><td>sqli</td><td>60</td><td>MEDIUM</td></tr>
       </tbody>
     </table>
-    <div class="caption">Figure 33: Output of Stored Function fn_risk_severity</div>
-    <div class="page-footer"><strong>34</strong> | P a g e</div>
+    <div class="caption">Figure 26: Stored Function Output (Procedure sets <code>@msg</code> = &ldquo;Temporary block applied...&rdquo;)</div>
+    <div class="page-footer"><strong>23</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 35: 7.3 STORED PROCEDURE WITH PARAMETERS ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-
-    <h2 class="sub-title" style="margin-top: 0;">7.3 Stored Procedure with IN &amp; OUT Parameters (sp_block_high_risk_ip)</h2>
-    <p><strong>Problem Statement:</strong> Encapsulate temporary vs. permanent IP banning logic inside a parameterized stored procedure that returns an execution summary via an <code>OUT</code> parameter.</p>
-
-    <div class="uc-label">SQL Stored Program:</div>
-<pre class="sql-block">DELIMITER $$
-CREATE PROCEDURE sp_block_high_risk_ip(
-  IN  p_org_id   INT,
-  IN  p_ip       VARCHAR(45),
-  IN  p_minutes  INT,
-  OUT p_status   VARCHAR(100)
-)
-BEGIN
-  DECLARE v_expiry DATETIME;
-
-  IF p_minutes &gt; 0 THEN
-    SET v_expiry = DATE_ADD(NOW(), INTERVAL p_minutes MINUTE);
-    SET p_status = CONCAT('Temporary block applied until ', v_expiry);
-  ELSE
-    SET v_expiry = NULL;
-    SET p_status = 'Permanent manual block applied';
-  END IF;
-
-  INSERT INTO blocked_ips (org_id, ip_address, reason, expires_at)
-  VALUES (p_org_id, p_ip, 'Blocked via sp_block_high_risk_ip', v_expiry)
-  ON DUPLICATE KEY UPDATE
-    reason = VALUES(reason),
-    blocked_at = CURRENT_TIMESTAMP,
-    expires_at = VALUES(expires_at);
-END$$
-DELIMITER ;
-
-CALL sp_block_high_risk_ip(1, '198.51.100.23', 15, @msg);
-SELECT @msg AS procedure_status;</pre>
-
-    <div class="uc-label">Output:</div>
-    <table class="out-table wide">
-      <thead><tr><th>procedure_status</th></tr></thead>
-      <tbody><tr><td>Temporary block applied until 2026-12-15 16:55:10</td></tr></tbody>
-    </table>
-    <div class="caption">Figure 34: Output of Parameterized Stored Procedure Call</div>
-
-    <div class="summary-box">
-      <strong>Parameter Modes Supported:</strong> <code>IN</code> passes read-only caller arguments (<code>p_org_id</code>,
-      <code>p_ip</code>, <code>p_minutes</code>), <code>OUT</code> writes a status string back into session variable
-      <code>@msg</code>, and <code>INOUT</code> permits two-way value modification within the same call.
-    </div>
-    <div class="page-footer"><strong>35</strong> | P a g e</div>
-  </section>
-
-  <!-- ==================== PAGE 36: 7.4 CURSORS & ERROR HANDLING ==================== -->
+  <!-- ==================== PAGE 24: 7.4 - 7.5 CURSORS, ERROR HANDLING & TRIGGERS ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
 
     <h2 class="sub-title" style="margin-top: 0;">7.4 Cursors &amp; Error Handling in MySQL (sp_audit_repeat_attackers)</h2>
-    <p><strong>Problem Statement:</strong> Iterate row-by-row over frequent attackers using a forward-only MySQL <code>CURSOR</code>, handling end-of-data with <code>NOT FOUND</code> and runtime failures with <code>EXIT HANDLER FOR SQLEXCEPTION</code>.</p>
-
-    <div class="uc-label">SQL Stored Program:</div>
 <pre class="sql-block">DELIMITER $$
 CREATE PROCEDURE sp_audit_repeat_attackers(IN p_org_id INT, IN p_min_hits INT)
 BEGIN
-  DECLARE v_done INT DEFAULT 0;
-  DECLARE v_ip   VARCHAR(45);
-  DECLARE v_hits BIGINT;
-
+  DECLARE v_done INT DEFAULT 0; DECLARE v_ip VARCHAR(45); DECLARE v_hits BIGINT;
   DECLARE cur_attackers CURSOR FOR
-    SELECT ip_address, COUNT(*) AS hit_cnt
-    FROM attack_logs
-    WHERE org_id = p_org_id AND action = 'blocked'
-    GROUP BY ip_address HAVING hit_cnt &gt;= p_min_hits
-    ORDER BY hit_cnt DESC LIMIT 3;
-
+    SELECT ip_address, COUNT(*) AS cnt FROM attack_logs
+    WHERE org_id = p_org_id AND action = 'blocked' GROUP BY ip_address HAVING cnt &gt;= p_min_hits
+    ORDER BY cnt DESC LIMIT 3;
   DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = 1;
-  DECLARE EXIT HANDLER FOR SQLEXCEPTION
-  BEGIN
-    ROLLBACK;
-    SELECT 'SQL error encountered; audit aborted' AS error_status;
-  END;
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; SELECT 'Audit aborted' AS err; END;
 
-  CREATE TEMPORARY TABLE IF NOT EXISTS tmp_audit_queue (ip_address VARCHAR(45), blocked_hits BIGINT);
-  TRUNCATE TABLE tmp_audit_queue;
-
+  CREATE TEMPORARY TABLE IF NOT EXISTS tmp_audit (ip_address VARCHAR(45), blocked_hits BIGINT);
+  TRUNCATE TABLE tmp_audit;
   OPEN cur_attackers;
   read_loop: LOOP
     FETCH cur_attackers INTO v_ip, v_hits;
     IF v_done = 1 THEN LEAVE read_loop; END IF;
-    INSERT INTO tmp_audit_queue VALUES (v_ip, v_hits);
+    INSERT INTO tmp_audit VALUES (v_ip, v_hits);
   END LOOP;
   CLOSE cur_attackers;
-
-  SELECT * FROM tmp_audit_queue;
+  SELECT * FROM tmp_audit;
 END$$
 DELIMITER ;
-
 CALL sp_audit_repeat_attackers(1, 2800);</pre>
-
-    <div class="uc-label">Output:</div>
     <table class="out-table">
       <thead><tr><th>ip_address</th><th>blocked_hits</th></tr></thead>
       <tbody>
@@ -2287,67 +1776,37 @@ CALL sp_audit_repeat_attackers(1, 2800);</pre>
         <tr><td>10.0.0.14</td><td>2837</td></tr>
       </tbody>
     </table>
-    <div class="caption">Figure 35: Output of Cursor Loop Procedure sp_audit_repeat_attackers</div>
-    <div class="page-footer"><strong>36</strong> | P a g e</div>
-  </section>
+    <div class="caption">Figure 27: Output of Cursor Loop with NOT FOUND &amp; SQLEXCEPTION Handlers</div>
 
-  <!-- ==================== PAGE 37: 7.5 TRIGGERS IN MYSQL ==================== -->
-  <section class="page">
-    <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
-
-    <h2 class="sub-title" style="margin-top: 0;">7.5 Triggers in MySQL (BEFORE &amp; AFTER INSERT on attack_logs)</h2>
-    <p><strong>Problem Statement:</strong> Automatically clamp incoming <code>risk_score</code> values to <code>[0, 100]</code> before saving logs (<code>BEFORE INSERT</code>), and automatically upsert critical attackers (<code>risk_score = 100</code>) into <code>blocked_ips</code> immediately after insertion (<code>AFTER INSERT</code>).</p>
-
-    <div class="uc-label">SQL Trigger Definitions:</div>
+    <h2 class="sub-title" style="margin-top: 4px;">7.5 Triggers in MySQL (BEFORE INSERT &amp; AFTER INSERT on attack_logs)</h2>
 <pre class="sql-block">DELIMITER $$
-CREATE TRIGGER trg_attack_logs_clamp_risk
-BEFORE INSERT ON attack_logs
-FOR EACH ROW
+CREATE TRIGGER trg_clamp_risk BEFORE INSERT ON attack_logs FOR EACH ROW
 BEGIN
-  IF NEW.risk_score &lt; 0 THEN
-    SET NEW.risk_score = 0;
-  ELSEIF NEW.risk_score &gt; 100 THEN
-    SET NEW.risk_score = 100;
-  END IF;
+  IF NEW.risk_score &lt; 0 THEN SET NEW.risk_score = 0;
+  ELSEIF NEW.risk_score &gt; 100 THEN SET NEW.risk_score = 100; END IF;
 END$$
-
-CREATE TRIGGER trg_attack_logs_auto_block
-AFTER INSERT ON attack_logs
-FOR EACH ROW
+CREATE TRIGGER trg_auto_ban AFTER INSERT ON attack_logs FOR EACH ROW
 BEGIN
   IF NEW.action = 'blocked' AND NEW.risk_score = 100 THEN
     INSERT INTO blocked_ips (org_id, ip_address, reason, expires_at)
     VALUES (NEW.org_id, NEW.ip_address, 'Auto-banned by DB trigger (Risk 100)',
             DATE_ADD(NOW(), INTERVAL 5 MINUTE))
-    ON DUPLICATE KEY UPDATE
-      reason = VALUES(reason), blocked_at = CURRENT_TIMESTAMP, expires_at = VALUES(expires_at);
+    ON DUPLICATE KEY UPDATE reason = VALUES(reason), expires_at = VALUES(expires_at);
   END IF;
 END$$
-DELIMITER ;
-
-INSERT INTO attack_logs (org_id, ip_address, method, path, category, risk_score, action)
-VALUES (1, '192.0.2.55', 'GET', '/admin?id=1 OR 1=1', 'sqli', 150, 'blocked');
-
-SELECT ip_address, reason FROM blocked_ips WHERE ip_address = '192.0.2.55';</pre>
-
-    <div class="uc-label">Output (Auto-populated by AFTER INSERT Trigger):</div>
-    <table class="out-table wide">
-      <thead><tr><th>ip_address</th><th>reason</th></tr></thead>
-      <tbody><tr><td>192.0.2.55</td><td>Auto-banned by DB trigger (Risk 100)</td></tr></tbody>
-    </table>
-    <div class="caption">Figure 36: Trigger-Driven Clamping (150 &rarr; 100) and Auto-Ban Insertion</div>
-    <div class="page-footer"><strong>37</strong> | P a g e</div>
+DELIMITER ;</pre>
+    <div class="page-footer"><strong>24</strong> | P a g e</div>
   </section>
 
-  <!-- ==================== PAGE 38: 7.6 TRANSACTIONS & ACID PROPERTIES ==================== -->
+  <!-- ==================== PAGE 25: 7.6 TRANSACTIONS & ACID PROPERTIES ==================== -->
   <section class="page">
     <svg class="header-logo" viewBox="0 0 205 55"><use href="#chitkara-logo" /></svg>
 
     <h2 class="sub-title" style="margin-top: 0;">7.6 Transactions, Savepoints &amp; ACID Properties</h2>
     <p>
-      When ThreatGate records a critical block and adds the source IP to <code>blocked_ips</code>, both writes
-      are wrapped inside an atomic database transaction using <code>START TRANSACTION</code>,
-      <code>SAVEPOINT</code>, <code>ROLLBACK</code>, and <code>COMMIT</code> so partial states never persist.
+      When ThreatGate logs a critical block and adds the source IP to <code>blocked_ips</code>, both writes
+      execute inside an atomic database transaction using <code>START TRANSACTION</code>, <code>SAVEPOINT</code>,
+      <code>ROLLBACK</code>, and <code>COMMIT</code> so partial states never persist.
     </p>
 
 <pre class="sql-block">START TRANSACTION;
@@ -2372,14 +1831,14 @@ COMMIT;</pre>
         <tr><th style="width: 18%;">Property</th><th style="width: 34%;">Formal Definition</th><th style="width: 48%;">Implementation in ThreatGate</th></tr>
       </thead>
       <tbody>
-        <tr><td><strong>A &ndash; Atomicity</strong></td><td>All statements in a transaction succeed together or abort completely (all-or-nothing).</td><td>If inserting into <code>blocked_ips</code> fails, <code>ROLLBACK</code> reverts the paired <code>attack_logs</code> insert via InnoDB undo logs.</td></tr>
-        <tr><td><strong>C &ndash; Consistency</strong></td><td>Database moves strictly from one valid schema state to another obeying all constraints.</td><td><code>ENUM</code>, <code>NOT NULL</code>, <code>uniq_org_ip</code>, and FKs prevent orphan logs or invalid action values.</td></tr>
-        <tr><td><strong>I &ndash; Isolation</strong></td><td>Concurrent transactions execute without exposing uncommitted intermediate state.</td><td>InnoDB default <code>REPEATABLE READ</code> prevents dirty reads across 4 concurrent Try Mode threads.</td></tr>
-        <tr><td><strong>D &ndash; Durability</strong></td><td>Once committed, changes survive power loss or server crashes permanently.</td><td>InnoDB redo log (WAL) flushes committed attack logs and IP bans to disk before returning <code>OK</code>.</td></tr>
+        <tr><td><strong>A &ndash; Atomicity</strong></td><td>All statements succeed together or roll back completely (all-or-nothing).</td><td>If inserting into <code>blocked_ips</code> fails, <code>ROLLBACK</code> reverts the paired <code>attack_logs</code> insert via InnoDB undo logs.</td></tr>
+        <tr><td><strong>C &ndash; Consistency</strong></td><td>Database moves from one valid schema state to another obeying all constraints.</td><td><code>ENUM</code>, <code>NOT NULL</code>, <code>uniq_org_ip</code>, and FKs prevent orphan logs or invalid action values.</td></tr>
+        <tr><td><strong>I &ndash; Isolation</strong></td><td>Concurrent transactions run without exposing uncommitted intermediate writes.</td><td>InnoDB default <code>REPEATABLE READ</code> prevents dirty reads across 4 concurrent Try Mode threads.</td></tr>
+        <tr><td><strong>D &ndash; Durability</strong></td><td>Once committed, changes persist permanently across crashes or restarts.</td><td>InnoDB redo log (WAL) flushes committed attack logs and IP bans to disk before returning <code>OK</code>.</td></tr>
       </tbody>
     </table>
-    <div class="caption">Figure 37: Transactional Workflow and ACID Guarantees</div>
-    <div class="page-footer"><strong>38</strong> | P a g e</div>
+    <div class="caption">Figure 28: Transactional Workflow and ACID Guarantees</div>
+    <div class="page-footer"><strong>25</strong> | P a g e</div>
   </section>
 
 </body>
