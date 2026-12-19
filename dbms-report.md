@@ -4,7 +4,7 @@
 > **Project:** **ThreatGate – Web Application Firewall & Threat Console**  
 > **Subtitle:** A Full-Stack Java & React Web Application Firewall integrated with MySQL  
 > **Department:** Department of Computer Science and Engineering, Chitkara University Institute of Engineering & Technology, Chitkara University, Punjab  
-> **Supervised By:** `[Supervisor Name]`  
+> **Supervised By:** Dr. Shikha  
 > **Submitted By:** Krishna Walia, `[Roll Number]`  
 > **Print-Ready Report:** [docs/ThreatGate_DBMS_Report.pdf](docs/ThreatGate_DBMS_Report.pdf) · [HTML Source](docs/ThreatGate_DBMS_Report.html)
 
